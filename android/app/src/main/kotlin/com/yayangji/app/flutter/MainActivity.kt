@@ -1,0 +1,157 @@
+package com.yayangji.app.flutter
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationManagerCompat
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+
+class MainActivity : FlutterActivity() {
+    companion object {
+        private const val PERMISSION_REQUEST = 4311
+    }
+
+    private var permissionResult: MethodChannel.Result? = null
+
+    /** 通知动作通道：只转发「换侧」。 */
+    private var actionChannel: MethodChannel? = null
+
+    /** Dart 还没注册处理器时暂存，等它启动后主动来取。 */
+    private var pendingTimerAction: Map<String, String>? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        actionChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "yayangji/timer_action",
+        ).apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    // Dart 注册好处理器后会主动报到，这时再补发暂存的动作。
+                    "actionReady" -> {
+                        deliverPendingAction()
+                        result.success(true)
+                    }
+                    "takePendingTimerAction" -> {
+                        val pending = pendingTimerAction
+                        pendingTimerAction = null
+                        result.success(pending)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+        handleTimerAction(intent)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NotifyPlugin.CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "check" -> result.success(
+                        if (notificationsEnabled()) "granted" else "denied"
+                    )
+                    "request" -> requestNotificationPermission(result)
+                    "show" -> {
+                        val payload = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
+                        NotifyPlugin.show(applicationContext, payload)
+                        result.success(true)
+                    }
+                    "showTimer" -> {
+                        val payload = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
+                        NotifyPlugin.showTimer(applicationContext, payload)
+                        result.success(true)
+                    }
+                    "cancel" -> {
+                        val id = (call.argument<Int>("id")) ?: 0
+                        NotifyPlugin.cancel(applicationContext, id)
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleTimerAction(intent)
+    }
+
+    /**
+     * 只处理计时通知的「换侧」：交给 Dart 执行，原生不改数据、不开后台任务。
+     * Dart 尚未注册处理器时先暂存，等它启动后调用 takePendingTimerAction 取回。
+     */
+    private fun handleTimerAction(intent: Intent?) {
+        if (intent?.action != NotifyPlugin.ACTION_SWITCH_SIDE) return
+        val timerId = intent.getStringExtra(NotifyPlugin.EXTRA_TIMER_ID) ?: return
+        // 清掉动作，避免配置变更重建 Activity 时重复执行。
+        intent.action = null
+        pushAction(mapOf("action" to "switchSide", "id" to timerId))
+    }
+
+    private fun pushAction(payload: Map<String, String>) {
+        val channel = actionChannel
+        if (channel == null) {
+            pendingTimerAction = payload
+            return
+        }
+        channel.invokeMethod("switchSide", payload, object : MethodChannel.Result {
+            override fun success(result: Any?) = Unit
+            override fun error(code: String, message: String?, details: Any?) {
+                pendingTimerAction = payload
+            }
+            override fun notImplemented() {
+                pendingTimerAction = payload
+            }
+        })
+    }
+
+    private fun deliverPendingAction() {
+        val pending = pendingTimerAction ?: return
+        pendingTimerAction = null
+        pushAction(pending)
+    }
+
+    private fun notificationsEnabled(): Boolean =
+        NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()
+
+    /**
+     * 只由设置页按钮主动触发。这里不会跳系统设置页，也不会重复弹窗。
+     */
+    private fun requestNotificationPermission(result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            result.success(if (notificationsEnabled()) "granted" else "denied")
+            return
+        }
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            result.success("granted")
+            return
+        }
+        if (permissionResult != null) {
+            // 已有弹窗在路上，不叠加第二个。
+            result.success("denied")
+            return
+        }
+        permissionResult = result
+        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), PERMISSION_REQUEST)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (requestCode == PERMISSION_REQUEST) {
+            val result = permissionResult
+            permissionResult = null
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            result?.success(if (granted) "granted" else "denied")
+            return
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+}

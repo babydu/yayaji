@@ -1,0 +1,77 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Widget Preview related
+.widget_preview/
+
+# release 签名材料（放在仓库外，这里只做兜底忽略）
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+keystore.properties
+android/local.properties
+
+# 凭据 / 环境变量兜底
+.env
+.env.*
+secrets.*
+credentials.*
+
+# 打包产物：只留本地，不入库
+/dist/
+*.apk
+*.aab
+
+# Gradle 与本机缓存
+/android/.gradle/
+/android/app/*.iml
+
+# 测试失败时的对比图与临时产物
+/test/golden/failures/
+/screenshots/
+.screenshots/

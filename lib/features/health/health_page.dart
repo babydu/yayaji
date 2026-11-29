@@ -1,0 +1,545 @@
+import 'package:flutter/material.dart';
+
+import '../../core/health/health_rules.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/theme/yaya_theme.dart';
+import '../../state/app_scope.dart';
+import '../../widgets/m_card.dart';
+import '../../widgets/m_note.dart';
+import '../../widgets/m_toast.dart';
+import '../record/category_picker.dart';
+import '../record/record_sheet.dart';
+import 'health_events_card.dart';
+
+class HealthPage extends StatelessWidget {
+  const HealthPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final t = context.tokens;
+    final health = evaluateHealth(
+      todayEntries: state.todayEntries,
+      vaxEntries: state.vaxEntries,
+      birth: state.baby?.birth ?? '',
+      ageDays: state.ageDays,
+      now: state.now,
+      leadDays: state.vaxLeadDays,
+      overdueDays: state.vaxOverdueDays,
+    );
+    final birthFilled = (state.baby?.birth ?? '').isNotEmpty;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(13, 13, 13, 56),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MCard(
+            title: '健康信号',
+            meta: birthFilled
+                ? '${state.ageLabel} · '
+                    '${health.young ? '0–3 月龄' : '3 月龄以上'}'
+                : state.ageLabel,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!health.hasData)
+                  _EmptyState(
+                    onRecord: () async {
+                      await openCategoryPicker(context);
+                    },
+                  )
+                else ...[
+                  if (!birthFilled)
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: t.accentSoft,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '还没填出生日期',
+                            style: YayaText.body(t, 13,
+                                weight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            '体温、尿量与睡眠的阈值会随月龄不同，补上出生日期后'
+                            '才能按年龄段提示；补全前不做婴儿档的默认判断。'
+                            '大便性状不受月龄影响，仍会照常提示。'
+                            '可以在「我的 → 宝宝档案」里补上。',
+                            style: YayaText.body(t, 11.5,
+                                color: t.muted, height: 1.5),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (health.signals.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: t.accentSoft,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('今天没有触发提醒',
+                              style: YayaText.body(t, 13,
+                                  weight: FontWeight.w600)),
+                          const SizedBox(height: 5),
+                          Text(
+                            '${health.checkedText}。不出现提醒不代表绝对健康，'
+                            '宝宝状态以现场观察和医生判断为准。',
+                            style: YayaText.body(t, 11.5,
+                                color: t.muted, height: 1.5),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    for (var i = 0; i < health.signals.length; i++)
+                      _SignalRow(
+                        signal: health.signals[i],
+                        showDivider: i > 0,
+                        onTap: () =>
+                            _openSignal(context, health.signals[i]),
+                      ),
+                  if (health.signals.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      health.checkedText,
+                      style:
+                          YayaText.body(t, 11, color: t.muted, height: 1.45),
+                    ),
+                  ],
+                ],
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () => _showRules(context),
+                    child: const Text('判断标准与依据'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Gap.v9,
+          MCard(
+            title: '疫苗计划',
+            meta: birthFilled
+                ? '已接种 ${health.plan.done.length} · '
+                    '已预约 ${health.plan.booked.length} · '
+                    '待接种 ${health.plan.upcoming.length} · '
+                    '已逾期 ${health.plan.overdue.length}'
+                : '等待出生日期',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!birthFilled)
+                  Text(
+                    '出生日期还没填，填好后才能按应种月龄推算疫苗计划。'
+                    '可以在「我的 → 宝宝档案」里补上。',
+                    style: YayaText.body(t, 12, color: t.muted, height: 1.5),
+                  )
+                else ...[
+                  if (health.plan.booked.isNotEmpty)
+                    _VaxGroup(
+                      title: '已预约',
+                      items: health.plan.booked,
+                      onTap: (item) => _openVax(context, item),
+                    ),
+                  if (health.plan.overdue.isNotEmpty)
+                    _VaxGroup(
+                      title: '已逾期',
+                      items: health.plan.overdue,
+                      onTap: (item) => _openVax(context, item),
+                    ),
+                  if (health.plan.upcoming.isNotEmpty)
+                    _VaxGroup(
+                      title: '待接种',
+                      items: health.plan.upcoming,
+                      onTap: (item) => _openVax(context, item),
+                    ),
+                  if (health.plan.delayed.isNotEmpty)
+                    _VaxGroup(
+                      title: '已推迟',
+                      items: health.plan.delayed,
+                      onTap: (item) => _openVax(context, item),
+                    ),
+                  if (health.plan.done.isNotEmpty)
+                    _VaxGroup(
+                      title: '已接种',
+                      items: health.plan.done,
+                      onTap: (item) => _openVax(context, item),
+                    ),
+                  const SizedBox(height: 8),
+                  MNote(
+                    '建议提前 ${state.vaxLeadDays} 天安排；逾期超过 '
+                    '${state.vaxOverdueDays} 天会升级为「建议咨询医生」。'
+                    '疫苗提醒只按出生日期推算，不替代接种门诊的安排。',
+                    hintId: 'health.vax',
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Gap.v9,
+          const HealthEventsCard(),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openSignal(BuildContext context, HealthSignal signal) async {
+    final state = AppScope.of(context);
+    bool? saved;
+    if (signal.vaxName.isNotEmpty) {
+      saved = await openRecordSheet(
+        context,
+        category: 'vax',
+        vaxName: signal.vaxName,
+        vaxDose: signal.doseNo,
+      );
+    } else if (signal.entryId.isNotEmpty) {
+      final entry = state.entryById(signal.entryId);
+      if (entry != null) {
+        saved = await openRecordSheet(
+          context,
+          category: entry.category,
+          entry: entry,
+        );
+      } else {
+        saved = await openRecordSheet(
+          context,
+          category: signal.kind == 'urine' ? 'diaper' : signal.kind,
+        );
+      }
+    } else {
+      saved = await openRecordSheet(
+        context,
+        category: signal.kind == 'urine' ? 'diaper' : signal.kind,
+      );
+    }
+    if (saved == true && context.mounted) {
+      showToast(context, '已保存记录');
+    }
+  }
+
+  Future<void> _openVax(BuildContext context, VaxItem item) async {
+    final state = AppScope.of(context);
+    final entry =
+        item.sourceId.isEmpty ? null : state.entryById(item.sourceId);
+    final saved = entry != null
+        ? await openRecordSheet(
+            context,
+            category: 'vax',
+            entry: entry,
+          )
+        : await openRecordSheet(
+            context,
+            category: 'vax',
+            vaxName: item.name,
+            vaxDose: item.dose,
+          );
+    if (saved == true && context.mounted) {
+      showToast(context, '已保存记录');
+    }
+  }
+
+  void _showRules(BuildContext context) {
+    final t = context.tokens;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('判断标准与依据'),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _rulesSection(t, '体温', [
+                '0–3 月龄：37.2°C 起留意，37.5°C 起建议咨询医生，低于 35.5°C 也要关注。',
+                '3 月龄以上：37.5°C 起留意，38.5°C 起建议咨询医生。',
+                '耳温减 0.3°C、额温加 0.1°C、肛温减 0.5°C 后，统一按腋温比较。',
+              ]),
+              _rulesSection(t, '尿裤与大便', [
+                '0–3 月龄每天少于 6 次尿裤、3 月龄以上少于 5 次会提示；'
+                    '比参考少 2 次及以上升级为建议咨询医生。',
+                '一天 3 次及以上「偏稀」大便提示观察；出现「有血丝」或「有黏液」直接建议咨询医生。',
+              ]),
+              _rulesSection(t, '睡眠', [
+                '0–3 月龄：低于 12 小时留意，低于 10 小时建议咨询医生。',
+                '3 月龄以上：低于 11 小时留意，低于 9 小时建议咨询医生。',
+              ]),
+              _rulesSection(t, '疫苗', [
+                '按国家免疫规划常见程序与出生日期推算应种日。',
+                '提前 1 / 3 / 7 天进入提醒期；已推迟记录会标注原因。',
+                '超过设定的逾期天数会升级为建议咨询医生，具体安排以接种门诊为准。',
+              ]),
+              _rulesSection(t, '出牙', [
+                '出牙是正常发育，不是异常信号，所以这里不会因为它给提醒。',
+                '第一颗牙大多在 4–10 个月之间出，一岁半还没有出牙建议看儿保医生；'
+                    '出牙时间与顺序可以在「成长 → 出牙」里记。',
+                '出牙期流口水、爱咬东西、轻微烦躁都常见；如果发热到 38°C 以上，按体温那条判断。',
+              ]),
+              const SizedBox(height: 4),
+              Text('数据来源', style: YayaText.body(t, 12, weight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              for (final s in kHealthSources)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 5),
+                  child: Text(
+                    '· ${s.label}：${s.note}',
+                    style: YayaText.body(t, 11, color: t.muted, height: 1.45),
+                  ),
+                ),
+              const SizedBox(height: 2),
+              Text(
+                '这些提示只根据本机记录做粗略提醒，不构成诊断，也不能替代医生。',
+                style: YayaText.body(t, 11, color: t.muted, height: 1.45),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('知道了'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _rulesSection(AppTokens t, String title, List<String> lines) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: YayaText.body(t, 12, weight: FontWeight.w600)),
+          const SizedBox(height: 3),
+          for (final line in lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Text(
+                '· $line',
+                style: YayaText.body(t, 11, color: t.muted, height: 1.45),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.onRecord});
+
+  final VoidCallback onRecord;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '今天还没有体温、尿裤或睡眠记录，暂时无从判断。'
+          '补一条体温或尿裤后，这里会自动给出提示。',
+          style: YayaText.body(t, 12, color: t.muted, height: 1.5),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton(onPressed: onRecord, child: const Text('去记一条')),
+      ],
+    );
+  }
+}
+
+class _SignalRow extends StatelessWidget {
+  const _SignalRow({
+    required this.signal,
+    required this.showDivider,
+    required this.onTap,
+  });
+
+  final HealthSignal signal;
+  final bool showDivider;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final color = signal.isConsult ? t.alert : t.sun;
+    final fill = signal.isConsult
+        ? t.alert.withValues(alpha: t.isDark ? 0.20 : 0.10)
+        : t.sun.withValues(alpha: t.isDark ? 0.20 : 0.10);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          border: showDivider ? Border(top: BorderSide(color: t.border)) : null,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 3,
+              height: 40,
+              margin: const EdgeInsets.only(right: 9, top: 1),
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        signal.title,
+                        style: YayaText.body(t, 13, weight: FontWeight.w600),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: fill,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        child: Text(
+                          signal.levelText,
+                          style: YayaText.body(t, 10, color: color),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    signal.body,
+                    style: YayaText.body(t, 11.5, height: 1.5),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    signal.sourceText,
+                    style: YayaText.mono(t, 10, color: t.muted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(Icons.chevron_right, size: 18, color: t.muted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _VaxGroup extends StatelessWidget {
+  const _VaxGroup({
+    required this.title,
+    required this.items,
+    required this.onTap,
+  });
+
+  final String title;
+  final List<VaxItem> items;
+  final void Function(VaxItem) onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final shown = items.take(4).toList();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 9),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '$title · ${items.length}',
+            style: YayaText.body(t, 11, color: t.muted),
+          ),
+          for (var i = 0; i < shown.length; i++)
+            InkWell(
+              onTap: () => onTap(shown[i]),
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                decoration: BoxDecoration(
+                  border: i == 0
+                      ? null
+                      : Border(top: BorderSide(color: t.border)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${shown[i].name} 第 ${shown[i].dose} 剂',
+                            style: YayaText.body(t, 12,
+                                weight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '应种 ${shortDate(shown[i].due)}'
+                            '${shown[i].lastDate.isNotEmpty ? ' · 上次 ${shown[i].lastDate}' : ''}',
+                            style: YayaText.mono(t, 10, color: t.muted),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      shown[i].status == 'done'
+                          ? '${shown[i].date} 已接种'
+                          : shown[i].status == 'delayed'
+                              ? '已推迟'
+                              : shown[i].statusText,
+                      style: YayaText.body(
+                        t,
+                        10.5,
+                        color: shown[i].status == 'delayed' ||
+                                (shown[i].status == 'upcoming' &&
+                                    shown[i].dueDays < 0)
+                            ? t.alertText
+                            : t.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (items.length > 4)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                '另有 ${items.length - 4} 项，临近提醒时会显示在前面',
+                style: YayaText.body(t, 10.5, color: t.muted),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "version": 5,
+  "demo": true,
+  "savedAt": 1773837000000,
+  "seq": 14,
+  "babies": [
+    {
+      "id": "baby-1",
+      "name": "小满",
+      "gender": "女宝",
+      "birth": "2025-12-20",
+      "avatar": "",
+      "color": "#2b6b74"
+    }
+  ],
+  "currentBabyId": "baby-1",
+  "baby": {
+    "id": "baby-1",
+    "name": "小满",
+    "gender": "女宝",
+    "birth": "2025-12-20",
+    "avatar": "",
+    "color": "#2b6b74"
+  },
+  "bases": {
+    "baby-1": {
+      "milk": 500,
+      "feed": 3,
+      "diaper": 2,
+      "sleepMin": 0,
+      "breastMin": 0,
+      "waterMl": 0,
+      "sunMin": 0
+    }
+  },
+  "entries": [
+    {
+      "id": "e-milk-1",
+      "babyId": "baby-1",
+      "ts": 1773792000000,
+      "seq": 1,
+      "key": "milk",
+      "type": "配方奶",
+      "time": "08:00",
+      "date": "2026-03-18",
+      "amount": 120,
+      "attrs": {},
+      "attachments": [
+        { "id": "att-1", "kind": "image", "path": "yayangji/attachments/e-milk-1/a.jpg", "mime": "image/jpeg", "size": 102400 },
+        { "id": "att-2", "kind": "video", "path": "yayangji/attachments/e-milk-1/b.mp4", "mime": "video/mp4", "size": 204800 }
+      ],
+      "operator": "妈妈",
+      "note": "喝得很快"
+    },
+    {
+      "id": "e-milk-2",
+      "babyId": "baby-1",
+      "ts": 1773802800000,
+      "seq": 2,
+      "key": "milk",
+      "type": "母乳左",
+      "time": "11:00",
+      "date": "2026-03-18",
+      "amount": 15,
+      "side": "左",
+      "attrs": {},
+      "operator": "妈妈"
+    },
+    {
+      "id": "e-sleep-1",
+      "babyId": "baby-1",
+      "ts": 1773815400000,
+      "seq": 3,
+      "key": "sleep",
+      "type": "自然入睡",
+      "time": "14:30",
+      "date": "2026-03-18",
+      "amount": 90,
+      "durationMin": 90,
+      "startTime": "13:00",
+      "endTime": "14:30",
+      "startTs": 1773810000000,
+      "endTs": 1773815400000,
+      "attrs": { "自主接觉": true },
+      "operator": "妈妈"
+    },
+    {
+      "id": "e-diaper-1",
+      "babyId": "baby-1",
+      "ts": 1773817800000,
+      "seq": 4,
+      "key": "diaper",
+      "type": "尿尿",
+      "time": "15:10",
+      "date": "2026-03-18",
+      "amount": 0,
+      "colorAttr": "清亮",
+      "attrs": { "尿量": "多" },
+      "operator": "妈妈"
+    },
+    {
+      "id": "e-water-1",
+      "babyId": "baby-1",
+      "ts": 1773820800000,
+      "seq": 5,
+      "key": "water",
+      "type": "白开水",
+      "time": "16:00",
+      "date": "2026-03-18",
+      "amount": 60,
+      "attrs": {},
+      "operator": "妈妈"
+    },
+    {
+      "id": "e-sun-1",
+      "babyId": "baby-1",
+      "ts": 1773824400000,
+      "seq": 6,
+      "key": "sun",
+      "type": "户外",
+      "time": "17:00",
+      "date": "2026-03-18",
+      "amount": 20,
+      "attrs": {},
+      "operator": "妈妈"
+    },
+    {
+      "id": "e-custom-1",
+      "babyId": "baby-1",
+      "ts": 1773828000000,
+      "seq": 7,
+      "key": "custom:c1",
+      "type": "抚触",
+      "time": "18:00",
+      "date": "2026-03-18",
+      "amount": 10,
+      "unit": "分",
+      "attrs": {},
+      "operator": "妈妈"
+    },
+    {
+      "id": "e-yesterday-1",
+      "babyId": "baby-1",
+      "ts": 1773761400000,
+      "seq": 8,
+      "key": "milk",
+      "type": "配方奶",
+      "time": "23:30",
+      "date": "2026-03-17",
+      "amount": 200,
+      "attrs": {},
+      "operator": "妈妈"
+    }
+  ],
+  "family": [
+    { "name": "妈妈", "role": "主要照护", "share": 60 },
+    { "name": "爸爸", "role": "辅助", "share": 30 }
+  ],
+  "milestones": [
+    { "name": "第一次抬头", "done": true, "date": "2026-03-10", "babyId": "baby-1", "demo": true },
+    { "name": "会翻身", "done": false, "date": "", "babyId": "baby-1", "demo": false }
+  ],
+  "customCats": [
+    {
+      "id": "c1",
+      "label": "抚触",
+      "icon": "🧴",
+      "color": "care",
+      "measure": "duration",
+      "unit": "分",
+      "amount": 10,
+      "step": 5,
+      "min": 0,
+      "max": 60,
+      "decimals": 0,
+      "span": true,
+      "presets": [10, 15],
+      "home": true
+    }
+  ],
+  "settings": {
+    "theme": "cool",
+    "units": "metric",
+    "defaultOperator": "妈妈",
+    "remindLeadMin": 10,
+    "quietOn": true,
+    "quietStart": 22,
+    "quietEnd": 6,
+    "leadDays": 7,
+    "leadHour": 20,
+    "vaxOverdueDays": 14,
+    "vaxNotify": true,
+    "trackNotify": true,
+    "summaryOn": true,
+    "predictOn": true,
+    "weeklyOn": false
+  },
+  "thresholds": {},
+  "running": {
+    "key": "sleep",
+    "babyId": "baby-1",
+    "startTs": 1773831600000,
+    "type": "自然入睡",
+    "side": "左",
+    "leftSec": 0,
+    "rightSec": 0,
+    "sideStartTs": 1773831600000
+  },
+  "lastUsed": {
+    "baby-1": {
+      "milk:breast": { "type": "母乳左", "amount": 15, "side": "左", "attrs": {}, "colorAttr": "" },
+      "milk:bottle": { "type": "配方奶", "amount": 120, "attrs": {} }
+    }
+  }
+}
