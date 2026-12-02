@@ -31,6 +31,9 @@ class GrowthPage extends StatefulWidget {
 class _GrowthPageState extends State<GrowthPage> {
   String _metric = 'height';
 
+  /// 早产儿默认按矫正月龄看曲线，也可以切回实际月龄。
+  bool _corrected = true;
+
   static const _keys = ['height', 'weight', 'head'];
 
   @override
@@ -40,6 +43,12 @@ class _GrowthPageState extends State<GrowthPage> {
     final sex = (state.baby?.gender ?? '').contains('男') ? 'male' : 'female';
     final def = _GrowthMetric.of(_metric, state.isImperial);
     final birth = state.baby?.birth ?? '';
+    final dueDate = state.baby?.dueDate ?? '';
+    final birthDate = DateTime.tryParse(birth);
+    final due = DateTime.tryParse(dueDate);
+    final preterm =
+        birthDate != null && due != null && due.isAfter(birthDate);
+    final useCorrected = preterm && _corrected;
     // 没填出生日期时无法换算月龄，曲线与百分位一律不给，只提示先补生日。
     final hasBirth = birth.isNotEmpty;
     final series = <_GrowthPoint>[];
@@ -47,11 +56,14 @@ class _GrowthPageState extends State<GrowthPage> {
       final value = def.rawValue(e);
       if (value == null || value <= 0) continue;
       final ts = DateTime.fromMillisecondsSinceEpoch(e.ts);
-      series.add(_GrowthPoint(
-        ageDays: ageDaysOf(birth, now: ts).toDouble(),
-        value: value,
-        entry: e,
-      ));
+      final ageDays = useCorrected
+          ? correctedAgeDays(
+              birth: birthDate,
+              dueDate: dueDate,
+              at: ts,
+            )
+          : ageDaysOf(birth, now: ts).toDouble();
+      series.add(_GrowthPoint(ageDays: ageDays, value: value, entry: e));
     }
     final latest = series.isEmpty ? null : series.last;
     final latestPercentile = (!hasBirth || latest == null)
@@ -64,7 +76,7 @@ class _GrowthPageState extends State<GrowthPage> {
           );
     final maxAge = series.isEmpty ? 0.0 : series.last.ageDays;
     final endMonths = math
-        .min(24, math.max(6, ((maxAge / kAvgMonthDays + 3) / 3).ceil() * 3))
+        .min(60, math.max(6, ((maxAge / kAvgMonthDays + 3) / 3).ceil() * 3))
         .toInt();
 
     final latestHeight = _latestRaw(state.measureEntries, 'height');
@@ -89,13 +101,37 @@ class _GrowthPageState extends State<GrowthPage> {
               ],
             ],
           ),
+          if (preterm) ...[
+            const SizedBox(height: 7),
+            Row(
+              children: [
+                Text(
+                  tr('月龄口径'),
+                  style: YayaText.body(t, 11, color: t.muted),
+                ),
+                const SizedBox(width: 8),
+                _GrowthChip(
+                  label: tr('矫正月龄'),
+                  selected: _corrected,
+                  onTap: () => setState(() => _corrected = true),
+                ),
+                const SizedBox(width: 6),
+                _GrowthChip(
+                  label: tr('实际月龄'),
+                  selected: !_corrected,
+                  onTap: () => setState(() => _corrected = false),
+                ),
+              ],
+            ),
+          ],
           Gap.v9,
           MCard(
             title: tr('成长曲线'),
             meta: hasBirth
-                ? tr('{range} · {sex}', {
+                ? tr('{range} · {sex}{corrected}', {
                     'range': fmtMonthRange(0, endMonths),
                     'sex': tr(state.baby?.gender ?? ''),
+                    'corrected': useCorrected ? tr(' · 矫正月龄') : '',
                   })
                 : tr('先补出生日期'),
             child: hasBirth
@@ -152,6 +188,10 @@ class _GrowthPageState extends State<GrowthPage> {
                             text: 'P3 / P97',
                           ),
                           _ChartLegend(
+                            color: t.measure.withValues(alpha: 0.30),
+                            text: 'P15 / P85',
+                          ),
+                          _ChartLegend(
                             color: t.accent,
                             text: tr('宝宝的测量'),
                             dot: true,
@@ -164,15 +204,16 @@ class _GrowthPageState extends State<GrowthPage> {
                           def,
                           latest,
                           latestPercentile,
+                          corrected: useCorrected,
                         ),
                         style: YayaText.body(t, 12, height: 1.55),
                       ),
                       const SizedBox(height: 7),
                       MNote(
                         tr(
-                          '阴影带为 WHO {sex} P3–P97 的近似值，'
-                          '线条是宝宝的每一条真实测量。百分位为粗略估算，只作趋势参考，'
-                          '不构成医学结论。',
+                          '阴影带为 WHO 0–5 岁{sex} P3–P97 的近似值，'
+                          '内层细线为 P15 / P85；线条是宝宝的每一条真实测量。'
+                          '百分位由 LMS 近似估算，只作趋势参考，不构成医学结论。',
                           {'sex': sex == 'male' ? tr('男童') : tr('女童')},
                         ),
                         hintId: 'growth.curve',
@@ -765,7 +806,9 @@ class _GrowthPageState extends State<GrowthPage> {
       out.add(_PlotPoint(
         day: days,
         value: def.display(ref.p3),
+        p15: def.display(ref.p15),
         p50: def.display(ref.p50),
+        p85: def.display(ref.p85),
         p97: def.display(ref.p97),
       ));
     }
@@ -775,15 +818,18 @@ class _GrowthPageState extends State<GrowthPage> {
   String _percentileText(
     _GrowthMetric def,
     _GrowthPoint? latest,
-    int? percentile,
-  ) {
+    int? percentile, {
+    bool corrected = false,
+  }) {
     if (latest == null) {
       return tr('还没有{v}记录，记一次就能看到百分位。', {'v': displayField(def.label)});
     }
     final date = DateTime.fromMillisecondsSinceEpoch(latest.entry.ts);
     final value = trimNumber(def.display(latest.value));
     final age = (latest.ageDays / kAvgMonthDays).toStringAsFixed(1);
-    final ageText = tr('{n} 月龄', {'n': age});
+    final ageText = corrected
+        ? tr('{n} 月龄（矫正）', {'n': age})
+        : tr('{n} 月龄', {'n': age});
     if (percentile == null) {
       return tr(
         '最新一次{v}为 {value} {unit}（{date}，{age}），暂时估算不出百分位。',
@@ -911,13 +957,17 @@ class _PlotPoint {
   const _PlotPoint({
     required this.day,
     required this.value,
+    this.p15 = 0,
     this.p50 = 0,
+    this.p85 = 0,
     this.p97 = 0,
   });
 
   final double day;
   final double value;
+  final double p15;
   final double p50;
+  final double p85;
   final double p97;
 }
 
@@ -959,7 +1009,7 @@ class _GrowthPainter extends CustomPainter {
     if (w <= 0 || h <= 0) return;
 
     final all = <double>[
-      for (final r in refs) ...[r.value, r.p50, r.p97],
+      for (final r in refs) ...[r.value, r.p15, r.p50, r.p85, r.p97],
       for (final p in points) p.value,
     ];
     var minV = all.fold<double>(double.infinity, math.min);
@@ -1016,6 +1066,22 @@ class _GrowthPainter extends CustomPainter {
       canvas.drawPath(low, refPaint);
       canvas.drawPath(high, refPaint);
       canvas.drawPath(mid, p50Paint);
+
+      // P15 / P85：更细的内层参考线，帮助判断「是否在常见范围内」。
+      final innerPaint = Paint()
+        ..color = refColor.withValues(alpha: 0.28)
+        ..strokeWidth = 0.9
+        ..style = PaintingStyle.stroke;
+      final lowInner = Path()
+        ..moveTo(xOf(refs.first.day), yOf(refs.first.p15));
+      final highInner = Path()
+        ..moveTo(xOf(refs.first.day), yOf(refs.first.p85));
+      for (var i = 1; i < refs.length; i++) {
+        lowInner.lineTo(xOf(refs[i].day), yOf(refs[i].p15));
+        highInner.lineTo(xOf(refs[i].day), yOf(refs[i].p85));
+      }
+      canvas.drawPath(lowInner, innerPaint);
+      canvas.drawPath(highInner, innerPaint);
     }
 
     if (points.isNotEmpty) {

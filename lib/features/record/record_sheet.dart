@@ -139,6 +139,8 @@ class _RecordSheetState extends State<RecordSheet> {
   final _doseCtrl = TextEditingController();
   final _clinicCtrl = TextEditingController();
   final _batchCtrl = TextEditingController();
+  final _visitDiagnosisCtrl = TextEditingController();
+  final _visitAdviceCtrl = TextEditingController();
   final _metricCtrls = <String, TextEditingController>{};
 
   /// 即时记录的时间。
@@ -161,6 +163,7 @@ class _RecordSheetState extends State<RecordSheet> {
   final _orphanAttrs = <String>{};
 
   String _vaxName = '';
+  String _followUp = '';
   bool _routine = false;
   bool _saving = false;
   bool _inited = false;
@@ -251,6 +254,9 @@ class _RecordSheetState extends State<RecordSheet> {
       _clinicCtrl.text = e.clinic;
       _batchCtrl.text = e.batch;
       _medNameCtrl.text = e.medName;
+      _visitDiagnosisCtrl.text = e.visitDiagnosis;
+      _visitAdviceCtrl.text = e.visitAdvice;
+      _followUp = e.followUp;
       _routine = e.routine;
       _noteCtrl.text = e.note;
       if (_def.key == 'milk' && _type.kind == 'breast') {
@@ -414,6 +420,8 @@ class _RecordSheetState extends State<RecordSheet> {
     _doseCtrl.dispose();
     _clinicCtrl.dispose();
     _batchCtrl.dispose();
+    _visitDiagnosisCtrl.dispose();
+    _visitAdviceCtrl.dispose();
     for (final c in _metricCtrls.values) {
       c.dispose();
     }
@@ -861,9 +869,16 @@ class _RecordSheetState extends State<RecordSheet> {
               (vaxDone || _type.kind == 'booked' || _type.kind == 'plan')
           ? dose
           : null,
-      clinic: _def.key == 'vax' ? _clinicCtrl.text.trim() : '',
+      clinic: (_def.key == 'vax' || _def.key == 'visit')
+          ? _clinicCtrl.text.trim()
+          : '',
       batch: _def.key == 'vax' ? _batchCtrl.text.trim() : '',
       medName: _def.key == 'med' ? _medNameCtrl.text.trim() : '',
+      visitDiagnosis: _def.key == 'visit'
+          ? _visitDiagnosisCtrl.text.trim()
+          : '',
+      visitAdvice: _def.key == 'visit' ? _visitAdviceCtrl.text.trim() : '',
+      followUp: _def.key == 'visit' ? _followUp : '',
       routine: _def.key == 'med' &&
           (_def.toggle?.visibleFor(_type) ?? false) &&
           _routine,
@@ -1395,6 +1410,7 @@ class _RecordSheetState extends State<RecordSheet> {
                     if (group.visibleFor(_type)) _attrSection(t, group),
                   if (_orphanAttrs.isNotEmpty) _orphanSection(t),
                   if (_def.key == 'vax') ..._vaxSection(t),
+                  if (_def.key == 'visit') ..._visitSection(t),
                   if (_def.fields.isNotEmpty) ..._measureSection(t),
                   if (_def.toggle != null && _def.toggle!.visibleFor(_type))
                     _toggleSection(t, _def.toggle!),
@@ -2331,6 +2347,72 @@ class _RecordSheetState extends State<RecordSheet> {
       const SizedBox(height: 10),
       _textField(t, tr('批号'), _batchCtrl, hint: tr('选填')),
     ];
+  }
+
+  List<Widget> _visitSection(AppTokens t) {
+    final follow = parseDayKey(_followUp);
+    return [
+      const SizedBox(height: 14),
+      _textField(
+        t,
+        tr('机构 / 科室'),
+        _clinicCtrl,
+        hint: tr('选填，如：市妇幼 儿科'),
+      ),
+      const SizedBox(height: 10),
+      _textField(
+        t,
+        tr('诊断'),
+        _visitDiagnosisCtrl,
+        hint: tr('选填，如：急性上呼吸道感染'),
+      ),
+      const SizedBox(height: 10),
+      _textField(
+        t,
+        tr('医嘱'),
+        _visitAdviceCtrl,
+        hint: tr('选填，如：多喝水，观察三天'),
+      ),
+      const SizedBox(height: 14),
+      _label(t, tr('复诊日期')),
+      Row(
+        children: [
+          _boxButton(
+            t,
+            follow == null ? tr('未设置') : fmtMonthDayCompact(follow),
+            _pickFollowUp,
+          ),
+          if (follow != null) ...[
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: _saving
+                  ? null
+                  : () => setState(() => _followUp = ''),
+              child: Text(tr('清除')),
+            ),
+          ],
+        ],
+      ),
+      const SizedBox(height: 4),
+      Text(
+        tr('复诊日期可以选未来的一天，健康页会按日期提示。'),
+        style: YayaText.body(t, 10.5, color: t.muted),
+      ),
+    ];
+  }
+
+  Future<void> _pickFollowUp() async {
+    final now = _state.now;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: parseDayKey(_followUp) ?? now,
+      firstDate: DateTime(now.year - 2),
+      lastDate: DateTime(now.year + 3, 12, 31),
+      helpText: tr('选择复诊日期'),
+    );
+    if (picked != null) {
+      setState(() => _followUp = calendarKey(picked));
+    }
   }
 
   List<Widget> _measureSection(AppTokens t) {

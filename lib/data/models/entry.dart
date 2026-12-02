@@ -29,6 +29,9 @@ class Entry {
     this.clinic = '',
     this.batch = '',
     this.medName = '',
+    this.visitDiagnosis = '',
+    this.visitAdvice = '',
+    this.followUp = '',
     this.routine = false,
     this.note = '',
     this.operator = '',
@@ -76,6 +79,11 @@ class Entry {
   final String medName;
   final bool routine;
 
+  /// 就诊：诊断与医嘱；复诊日期为 dayKey 字符串，空表示未安排。
+  final String visitDiagnosis;
+  final String visitAdvice;
+  final String followUp;
+
   final String note;
   final String operator;
   final int createdAt;
@@ -116,6 +124,9 @@ class Entry {
       clinic: (row['clinic'] as String?) ?? '',
       batch: (row['batch'] as String?) ?? '',
       medName: (row['med_name'] as String?) ?? '',
+      visitDiagnosis: (row['visit_diagnosis'] as String?) ?? '',
+      visitAdvice: (row['visit_advice'] as String?) ?? '',
+      followUp: (row['follow_up'] as String?) ?? '',
       routine: ((row['routine'] as int?) ?? 0) == 1,
       note: (row['note'] as String?) ?? '',
       operator: (row['operator'] as String?) ?? '',
@@ -150,6 +161,9 @@ class Entry {
         'clinic': clinic,
         'batch': batch,
         'med_name': medName,
+        'visit_diagnosis': visitDiagnosis,
+        'visit_advice': visitAdvice,
+        'follow_up': followUp,
         'routine': routine ? 1 : 0,
         'note': note,
         'operator': operator,
@@ -182,6 +196,9 @@ class Entry {
         clinic: clinic,
         batch: batch,
         medName: medName,
+        visitDiagnosis: visitDiagnosis,
+        visitAdvice: visitAdvice,
+        followUp: followUp,
         routine: routine,
         note: note,
         operator: operator,

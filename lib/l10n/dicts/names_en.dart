@@ -373,4 +373,17 @@ const Map<String, String> kEnNames = <String, String>{
   '身长 {v} cm': 'Length {v} cm',
   '体重 {v} kg': 'Weight {v} kg',
   '头围 {v} cm': 'Head {v} cm',
+
+  // ---- 就诊 ----
+  '就诊': 'Visit',
+  '记录就诊': 'Record visit',
+  '复诊': 'Follow-up',
+  '复诊预约': 'Follow-up booking',
+  '科室': 'Department',
+  '儿科': 'Pediatrics',
+  '儿保科': 'Well-child care',
+  '急诊': 'Emergency',
+  '皮肤科': 'Dermatology',
+  '眼科': 'Ophthalmology',
+  '口腔科': 'Dentistry',
 };

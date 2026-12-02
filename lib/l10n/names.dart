@@ -19,6 +19,7 @@ const Map<String, String> kBuiltinCategoryLabels = {
   'temp': '体温',
   'measure': '测量',
   'med': '用药',
+  'visit': '就诊',
   'care': '洗护',
   'tooth': '出牙',
   'journal': '随手记',

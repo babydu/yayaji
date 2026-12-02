@@ -2,9 +2,15 @@
 /// 数值范围、增减幅度、默认量、预设与属性可见条件都不重新发明。
 library;
 
-/// 非日常的健康事项：出牙、测量、用药、疫苗。
+/// 非日常的健康事项：出牙、测量、用药、疫苗、就诊。
 /// 这类记录稀疏、周期长，不跟随统计区间，改为按事项罗列。
-const List<String> kHealthEventCategories = ['tooth', 'measure', 'med', 'vax'];
+const List<String> kHealthEventCategories = [
+  'tooth',
+  'measure',
+  'med',
+  'vax',
+  'visit',
+];
 
 /// 一个可选类型，如「母乳左」「配方奶」。
 class EntryType {
@@ -232,6 +238,7 @@ const kCategoryOrder = <String>[
   'temp',
   'measure',
   'med',
+  'visit',
   'care',
   'tooth',
 ];
@@ -247,6 +254,7 @@ const kCategoryIcons = <String, String>{
   'temp': '🌡️',
   'measure': '📏',
   'med': '💊',
+  'visit': '🏥',
   'care': '🛁',
   'tooth': '🦷',
 };
@@ -849,6 +857,23 @@ final Map<String, CategoryDef> kCategories = {
       label: '药品名称',
       hint: '选填',
       placeholder: '如：布洛芬混悬液',
+    ),
+  ),
+  'visit': const CategoryDef(
+    key: 'visit',
+    title: '记录就诊',
+    label: '就诊',
+    dateField: true,
+    allowFutureKinds: ['booking'],
+    types: [
+      EntryType(value: '就诊', kind: 'visit'),
+      EntryType(value: '复诊', kind: 'followup'),
+      EntryType(value: '复诊预约', kind: 'booking'),
+    ],
+    attrs: AttrDef(
+      id: 'visitDept',
+      label: '科室',
+      options: ['儿科', '儿保科', '急诊', '皮肤科', '眼科', '口腔科', '其他'],
     ),
   ),
   'care': const CategoryDef(

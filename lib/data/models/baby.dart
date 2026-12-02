@@ -14,6 +14,7 @@ class Baby {
     required this.name,
     required this.gender,
     required this.birth,
+    this.dueDate = '',
     this.avatarPath = '',
     this.color = '',
     this.sortOrder = 0,
@@ -25,6 +26,10 @@ class Baby {
 
   /// 出生日期 yyyy-MM-dd；空串表示未填写。
   final String birth;
+
+  /// 预产期 yyyy-MM-dd；空串表示足月或未填。晚于出生日期时按早产处理，
+  /// 成长页可用矫正月龄。只作参考，不构成医学结论。
+  final String dueDate;
   final String avatarPath;
   final String color;
   final int sortOrder;
@@ -34,6 +39,7 @@ class Baby {
         name: row['name'] as String,
         gender: (row['gender'] as String?) ?? '女宝',
         birth: (row['birth'] as String?) ?? '',
+        dueDate: (row['due_date'] as String?) ?? '',
         avatarPath: (row['avatar_path'] as String?) ?? '',
         color: (row['color'] as String?) ?? '',
         sortOrder: (row['sort_order'] as int?) ?? 0,
@@ -44,6 +50,7 @@ class Baby {
         'name': name,
         'gender': gender,
         'birth': birth,
+        'due_date': dueDate,
         'avatar_path': avatarPath,
         'color': color,
         'sort_order': sortOrder,

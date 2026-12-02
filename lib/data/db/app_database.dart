@@ -4,7 +4,7 @@ import 'package:sqflite/sqflite.dart';
 import '../../core/time/day_window.dart';
 import '../seed/seed_data.dart';
 
-const int kSchemaVersion = 5;
+const int kSchemaVersion = 7;
 
 /// 只在缺列时加列：迁移可重入，测试里用新库伪装旧版本也不会撞重复列。
 Future<void> _ensureColumn(
@@ -25,6 +25,7 @@ const List<String> _schemaStatements = [
     name TEXT NOT NULL,
     gender TEXT NOT NULL DEFAULT '女宝',
     birth TEXT NOT NULL DEFAULT '',
+    due_date TEXT NOT NULL DEFAULT '',
     avatar_path TEXT NOT NULL DEFAULT '',
     color TEXT NOT NULL DEFAULT '',
     sort_order INTEGER NOT NULL DEFAULT 0,
@@ -58,6 +59,9 @@ const List<String> _schemaStatements = [
     clinic TEXT NOT NULL DEFAULT '',
     batch TEXT NOT NULL DEFAULT '',
     med_name TEXT NOT NULL DEFAULT '',
+    visit_diagnosis TEXT NOT NULL DEFAULT '',
+    visit_advice TEXT NOT NULL DEFAULT '',
+    follow_up TEXT NOT NULL DEFAULT '',
     routine INTEGER NOT NULL DEFAULT 0,
     note TEXT NOT NULL DEFAULT '',
     operator TEXT NOT NULL DEFAULT '',
@@ -298,6 +302,36 @@ class AppDatabase {
             'running_timers',
             'side_started_at',
             'side_started_at INTEGER',
+          );
+        }
+        if (oldVersion < 6) {
+          // v6：早产儿可填预产期，成长页据此计算矫正月龄。
+          await _ensureColumn(
+            db,
+            'babies',
+            'due_date',
+            "due_date TEXT NOT NULL DEFAULT ''",
+          );
+        }
+        if (oldVersion < 7) {
+          // v7：就诊记录补充诊断、医嘱与复诊日期；机构复用 clinic 列。
+          await _ensureColumn(
+            db,
+            'entries',
+            'visit_diagnosis',
+            "visit_diagnosis TEXT NOT NULL DEFAULT ''",
+          );
+          await _ensureColumn(
+            db,
+            'entries',
+            'visit_advice',
+            "visit_advice TEXT NOT NULL DEFAULT ''",
+          );
+          await _ensureColumn(
+            db,
+            'entries',
+            'follow_up',
+            "follow_up TEXT NOT NULL DEFAULT ''",
           );
         }
       },

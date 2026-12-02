@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../core/health/health_rules.dart';
+import '../core/notify/custom_reminder.dart';
 import '../core/notify/reminder_rules.dart';
 import '../core/time/day_window.dart';
+import '../data/dao/entry_dao.dart';
+import '../l10n/names.dart';
 import '../l10n/tr.dart';
 import '../services/notification_service.dart';
 import 'app_state.dart';
@@ -97,6 +100,7 @@ class ReminderController extends ChangeNotifier {
     await _checkFeed(now);
     await _checkVax(now);
     await _checkMed(now);
+    await _checkCustom(now);
   }
 
   Future<void> _checkFeed(DateTime now) async {
@@ -171,6 +175,69 @@ class ReminderController extends ChangeNotifier {
       title: '芽芽记 · ${tr('用药提醒')}',
       body: tr('今天的常规补剂还没记，方便时补一条吧。'),
     );
+  }
+
+  /// 自定义提醒：逐条规则取最近记录，命中后写去重标记，避免每 30 秒重复弹。
+  Future<void> _checkCustom(DateTime now) async {
+    final rules = _state.customReminders.where((r) => r.enabled).toList();
+    for (var i = 0; i < rules.length; i++) {
+      if (_disposed) return;
+      final rule = rules[i];
+      if (!rule.activeOn(now)) continue;
+      final recent = await _state.searchEntries(
+        EntrySearchFilter(
+          categoryKeys: {rule.category},
+          limit: 20,
+        ),
+      );
+      if (_disposed) return;
+      final matched = rule.type.isEmpty
+          ? recent
+          : recent.where((e) => e.type == rule.type).toList();
+      final name = _ruleName(rule);
+      final sentKey = 'notifySent:rule:${rule.id}';
+
+      if (rule.trigger == ReminderTrigger.daily) {
+        final dayKey = calendarKey(now);
+        if (matched.any((e) => e.dayKey == dayKey)) continue;
+        final minutes = now.hour * 60 + now.minute;
+        if (minutes < rule.hour * 60 + rule.minute) continue;
+        if (_state.setting(sentKey) == 'd:$dayKey') continue;
+        await _state.setSetting(sentKey, 'd:$dayKey');
+        if (_disposed) return;
+        await _service.showAlert(
+          id: 20500 + i,
+          title: '芽芽记 · ${tr('{name}提醒', {'name': name})}',
+          body: tr('今天的{name}还没记录，方便时补一条吧。', {'name': name}),
+        );
+        continue;
+      }
+
+      final last = matched.isEmpty ? null : matched.first;
+      if (last == null) continue;
+      final due = last.ts + rule.intervalMinutes * 60 * 1000;
+      final delta = now.millisecondsSinceEpoch - due;
+      // 提前 10 分钟到逾期 60 分钟内提醒一次；更早不预告，更晚不补弹。
+      if (delta < -10 * 60 * 1000 || delta > 60 * 60 * 1000) continue;
+      final token = 'i:$due';
+      if (_state.setting(sentKey) == token) continue;
+      await _state.setSetting(sentKey, token);
+      if (_disposed) return;
+      final gap = ((now.millisecondsSinceEpoch - last.ts) / 60000).round();
+      await _service.showAlert(
+        id: 20500 + i,
+        title: '芽芽记 · ${tr('{name}提醒', {'name': name})}',
+        body: tr('距离上次{name}已 {n} 分钟。', {'name': name, 'n': gap}),
+      );
+    }
+  }
+
+  String _ruleName(CustomReminder rule) {
+    final base = rule.isCustomCategory
+        ? (_state.customCategoryById(rule.customCategoryId)?.label ??
+              tr('自定义记录'))
+        : displayCategoryLabel(rule.category);
+    return rule.type.isEmpty ? base : '$base · ${displayType(rule.type)}';
   }
 
   @override

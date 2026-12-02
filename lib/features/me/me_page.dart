@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/media/avatar_image.dart';
 
+import '../../core/notify/custom_reminder.dart';
 import '../../core/notify/reminder_rules.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
@@ -30,6 +31,7 @@ import '../../widgets/m_toast.dart';
 import '../record/custom_category_sheet.dart';
 import '../growth/growth_peek.dart';
 import '../history/history_search_page.dart';
+import 'custom_reminder_sheet.dart';
 import 'avatar_editor_sheet.dart';
 
 class MePage extends StatelessWidget {
@@ -877,6 +879,10 @@ class MePage extends StatelessWidget {
             value: state.quietOn,
             onChanged: (v) => state.setToggle('quietOn', v),
           ),
+          const SizedBox(height: 8),
+          Divider(height: 1, color: t.border),
+          const SizedBox(height: 8),
+          _customRulesSection(context, state, t),
           const SizedBox(height: 6),
           Divider(height: 1, color: t.border),
           const SizedBox(height: 8),
@@ -898,6 +904,179 @@ class MePage extends StatelessWidget {
       ),
     );
   }
+
+  static const Map<int, String> _weekdayLabels = {
+    1: '周一',
+    2: '周二',
+    3: '周三',
+    4: '周四',
+    5: '周五',
+    6: '周六',
+    7: '周日',
+  };
+
+  Widget _customRulesSection(
+    BuildContext context,
+    AppState state,
+    AppTokens t,
+  ) {
+    final rules = state.customReminders;
+    final canAdd = rules.length < AppState.kMaxCustomReminders;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                tr('自定义提醒'),
+                style: YayaText.body(t, 13, weight: FontWeight.w600),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: canAdd
+                  ? () => _editCustomRule(context, state, null)
+                  : null,
+              icon: const Icon(Icons.add, size: 15),
+              label: Text(tr('新增'), style: YayaText.body(t, 12)),
+              style: TextButton.styleFrom(
+                foregroundColor: t.accent,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ],
+        ),
+        if (rules.isEmpty)
+          Text(
+            tr('按自己的节奏配置间隔或每天固定时刻，最多 12 条。'),
+            style: YayaText.body(t, 11, color: t.muted, height: 1.55),
+          )
+        else
+          for (final rule in rules) _customRuleTile(context, state, t, rule),
+      ],
+    );
+  }
+
+  Widget _customRuleTile(
+    BuildContext context,
+    AppState state,
+    AppTokens t,
+    CustomReminder rule,
+  ) {
+    final name = _customRuleName(state, rule);
+    final trigger = rule.trigger == ReminderTrigger.interval
+        ? tr('每 {n} 分钟', {'n': rule.intervalMinutes})
+        : tr('每天 {time}', {'time': _fmtRuleTime(rule)});
+    final repeat = rule.weekdays.isEmpty
+        ? tr('每天')
+        : tr('每周 {days}', {
+            'days': (rule.weekdays.toList()..sort())
+                .map((d) => _weekdayLabels[d] ?? '')
+                .join('、'),
+          });
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: Row(
+        children: [
+          Switch(
+            value: rule.enabled,
+            onChanged: (v) =>
+                state.saveCustomReminder(rule.copyWith(enabled: v)),
+          ),
+          Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => _editCustomRule(context, state, rule),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: YayaText.body(
+                        t,
+                        12.5,
+                        color: rule.enabled ? t.fg : t.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      rule.enabled
+                          ? '$trigger · $repeat'
+                          : tr('已关闭 · {summary}', {'summary': trigger}),
+                      style: YayaText.body(t, 10.5, color: t.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            icon: Icon(Icons.delete_outline, size: 17, color: t.muted),
+            onPressed: () => _deleteCustomRule(context, state, rule),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _editCustomRule(
+    BuildContext context,
+    AppState state,
+    CustomReminder? rule,
+  ) async {
+    final saved = await showCustomReminderSheet(
+      context,
+      state: state,
+      initial: rule,
+    );
+    if (saved != null) await state.saveCustomReminder(saved);
+  }
+
+  Future<void> _deleteCustomRule(
+    BuildContext context,
+    AppState state,
+    CustomReminder rule,
+  ) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('删除提醒')),
+        content: Text(
+          tr('确定删除「{name}」这条提醒吗？', {
+            'name': _customRuleName(state, rule),
+          }),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(tr('取消')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(tr('删除')),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await state.removeCustomReminder(rule.id);
+  }
+
+  String _customRuleName(AppState state, CustomReminder rule) {
+    final base = rule.isCustomCategory
+        ? (state.customCategoryById(rule.customCategoryId)?.label ??
+              tr('自定义记录'))
+        : displayCategoryLabel(rule.category);
+    return rule.type.isEmpty ? base : '$base · ${displayType(rule.type)}';
+  }
+
+  String _fmtRuleTime(CustomReminder rule) =>
+      '${rule.hour.toString().padLeft(2, '0')}:'
+      '${rule.minute.toString().padLeft(2, '0')}';
 
   Widget _permissionRow(
     BuildContext context,
@@ -1715,6 +1894,7 @@ class MePage extends StatelessWidget {
     final nameCtrl = TextEditingController(text: baby?.name ?? '');
     var gender = baby?.gender ?? '女宝';
     var birth = baby?.birth ?? '';
+    var dueDate = baby?.dueDate ?? '';
     var error = '';
     final saved = await showDialog<bool>(
       context: context,
@@ -1780,7 +1960,52 @@ class MePage extends StatelessWidget {
                       ),
                       if (birth.isNotEmpty)
                         TextButton(
-                          onPressed: () => setLocal(() => birth = ''),
+                          onPressed: () => setLocal(() {
+                            birth = '';
+                            dueDate = '';
+                          }),
+                          child: Text(tr('清除')),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          dueDate.isEmpty
+                              ? tr('未填预产期（早产儿可填）')
+                              : tr('预产期 {date}', {'date': dueDate}),
+                          style: YayaText.body(t, 12.5, color: t.muted),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () async {
+                          final now = state.now;
+                          final earliest =
+                              DateTime.tryParse(birth) ??
+                              DateTime(now.year - 10);
+                          final picked = await showDatePicker(
+                            context: ctx,
+                            initialDate:
+                                DateTime.tryParse(dueDate) ??
+                                (earliest.isAfter(now) ? earliest : now),
+                            firstDate: earliest,
+                            lastDate: DateTime(now.year + 1, 12, 31),
+                            helpText: tr('选择预产期'),
+                          );
+                          if (picked != null) {
+                            setLocal(() {
+                              dueDate = calendarKey(picked);
+                              if (birth.isEmpty) birth = calendarKey(picked);
+                            });
+                          }
+                        },
+                        child: Text(tr('选择日期')),
+                      ),
+                      if (dueDate.isNotEmpty)
+                        TextButton(
+                          onPressed: () => setLocal(() => dueDate = ''),
                           child: Text(tr('清除')),
                         ),
                     ],
@@ -1811,6 +2036,7 @@ class MePage extends StatelessWidget {
                     err = await state.addBaby(
                       name: name,
                       birth: birth,
+                      dueDate: dueDate,
                       gender: gender,
                     );
                   } else if (name.isEmpty) {
@@ -1822,6 +2048,7 @@ class MePage extends StatelessWidget {
                         name: name,
                         gender: gender,
                         birth: birth,
+                        dueDate: dueDate,
                         avatarPath: baby.avatarPath,
                         color: baby.color,
                         sortOrder: baby.sortOrder,

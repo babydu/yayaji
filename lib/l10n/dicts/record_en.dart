@@ -129,6 +129,21 @@ const Map<String, String> kEnRecord = <String, String>{
   '备注': 'Note',
   '选填，如：吃完就睡了': 'Optional, e.g. fell asleep right after eating',
 
+  // ---- 就诊 ----
+  '机构 / 科室': 'Clinic / department',
+  '选填，如：市妇幼 儿科': 'Optional, e.g. City MCH, Pediatrics',
+  '诊断': 'Diagnosis',
+  '选填，如：急性上呼吸道感染':
+      'Optional, e.g. acute upper respiratory infection',
+  '医嘱': 'Doctor’s advice',
+  '选填，如：多喝水，观察三天':
+      'Optional, e.g. drink water, watch for three days',
+  '复诊日期': 'Follow-up date',
+  '未设置': 'Not set',
+  '复诊日期可以选未来的一天，健康页会按日期提示。':
+      'The follow-up date can be in the future; the health page will remind you.',
+  '选择复诊日期': 'Select the follow-up date',
+
   // ---- 保存 / 删除 ----
   '保存中…': 'Saving…',
   '保存修改': 'Save changes',

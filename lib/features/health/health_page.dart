@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/health/health_rules.dart';
+import '../../core/format/entry_text.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
+import '../../core/time/day_window.dart';
+import '../../data/models/entry.dart';
 import '../../l10n/formats.dart';
 import '../../l10n/names.dart';
 import '../../l10n/tr.dart';
@@ -213,6 +216,8 @@ class HealthPage extends StatelessWidget {
               ],
             ),
           ),
+          Gap.v9,
+          const _VisitCard(),
           Gap.v9,
           const HealthEventsCard(),
         ],
@@ -579,5 +584,205 @@ class _VaxGroup extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// 就诊记录：最近几次就诊 + 复诊临期提示。
+///
+/// 就诊属于稀疏的健康事项，不进趋势统计；复诊日期只用来做健康页提示。
+class _VisitCard extends StatelessWidget {
+  const _VisitCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final t = context.tokens;
+    final visits = [
+      for (final e in state.healthEntries)
+        if (e.category == 'visit') e,
+    ];
+    final today = parseDayKey(state.todayKey) ?? state.now;
+
+    Entry? notice;
+    int? noticeDays;
+    for (final e in visits) {
+      final date = parseDayKey(e.followUp);
+      if (date == null) continue;
+      final days = date
+          .difference(DateTime(today.year, today.month, today.day))
+          .inDays;
+      if (noticeDays == null) {
+        notice = e;
+        noticeDays = days;
+      } else if (days >= 0 && (noticeDays < 0 || days < noticeDays)) {
+        // 优先展示最近一次尚未到期的复诊。
+        notice = e;
+        noticeDays = days;
+      } else if (days < 0 && noticeDays < 0 && days > noticeDays) {
+        // 都已逾期时，展示最近那条。
+        notice = e;
+        noticeDays = days;
+      }
+    }
+
+    return MCard(
+      title: tr('就诊记录'),
+      meta: tr('共 {n} 条', {'n': visits.length}),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (visits.isEmpty)
+            MNote(tr('还没有就诊记录。就诊、复诊与复诊预约可以记在这里，复诊日期临近时会在上面提示。'))
+          else ...[
+            if (notice != null && noticeDays != null)
+              _followUpNotice(t, notice, noticeDays),
+            for (var i = 0; i < visits.length && i < 3; i++) ...[
+              if (i > 0 || notice != null)
+                Divider(height: 1, color: t.border.withValues(alpha: 0.6)),
+              _visitRow(context, t, visits[i], today),
+            ],
+            if (visits.length > 3)
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text(
+                  tr('另有 {n} 条，可在下方健康事项里查看', {'n': visits.length - 3}),
+                  style: YayaText.body(t, 10.5, color: t.muted),
+                ),
+              ),
+          ],
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => _open(context, null),
+              icon: const Icon(Icons.add, size: 15),
+              label: Text(tr('记一次就诊')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _followUpNotice(AppTokens t, Entry entry, int days) {
+    final overdue = days < 0;
+    final color = overdue || days == 0 ? t.alert : t.accent;
+    final fill = color.withValues(alpha: t.isDark ? 0.20 : 0.10);
+    final text = days < 0
+        ? trn(-days, '复诊已逾期 1 天', '复诊已逾期 {n} 天')
+        : days == 0
+            ? tr('今天复诊')
+            : trn(days, '复诊还剩 1 天', '复诊还剩 {n} 天');
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.event_available_outlined, size: 15, color: color),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              '$text · ${shortDate(entry.followUp)}',
+              style: YayaText.body(t, 12, color: color, weight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _visitRow(
+    BuildContext context,
+    AppTokens t,
+    Entry entry,
+    DateTime today,
+  ) {
+    final date = parseDayKey(entry.dayKey) ??
+        DateTime.fromMillisecondsSinceEpoch(entry.ts);
+    final detail = [entry.clinic, entry.visitDiagnosis]
+        .where((s) => s.isNotEmpty)
+        .join(' · ');
+    final follow = parseDayKey(entry.followUp);
+    String tail = '';
+    Color? tailColor;
+    if (follow != null) {
+      final days =
+          follow.difference(DateTime(today.year, today.month, today.day)).inDays;
+      tail = days < 0
+          ? tr('已逾期 {n} 天', {'n': -days})
+          : days == 0
+              ? tr('今天')
+              : tr('还剩 {n} 天', {'n': days});
+      tailColor = days <= 0 ? t.alertText : t.muted;
+    }
+
+    return InkWell(
+      onTap: () => _open(context, entry),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 46,
+              child: Text(
+                fmtMonthDay(date),
+                style: YayaText.mono(t, 10, color: t.muted),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entryTitle(entry),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: YayaText.body(
+                      t,
+                      12.5,
+                      color: t.fg,
+                      weight: FontWeight.w600,
+                    ),
+                  ),
+                  if (detail.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      detail,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          YayaText.body(t, 10.5, color: t.muted, height: 1.35),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (tail.isNotEmpty) ...[
+              const SizedBox(width: 6),
+              Text(
+                tail,
+                style: YayaText.body(t, 10.5, color: tailColor),
+              ),
+            ],
+            Icon(Icons.chevron_right, size: 14, color: t.muted),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _open(BuildContext context, Entry? entry) async {
+    final saved = await openRecordSheet(
+      context,
+      category: 'visit',
+      entry: entry,
+    );
+    if (saved == true && context.mounted) {
+      showToast(context, tr('已保存记录'));
+    }
   }
 }

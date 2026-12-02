@@ -19,6 +19,8 @@ String entryTitle(Entry e) {
   if (e.category == 'custom') return categoryLabel(e);
   // 随手记只有一个固定类型，标题不必重复成「随手记 · 随手记」。
   if (e.category == 'journal') return categoryLabel(e);
+  // 就诊的默认类型与类别同名，不重复成「就诊 · 就诊」。
+  if (e.category == 'visit' && e.type == '就诊') return categoryLabel(e);
   final type = displayType(e.type);
   if (e.category == 'vax') {
     final name = e.vaxName.isEmpty
@@ -58,6 +60,7 @@ String entryValue(Entry e, {bool imperial = false}) {
       return durationText(e.durationMin ?? e.amount.round());
     case 'diaper':
     case 'tooth':
+    case 'visit':
       return '—';
     case 'vax':
       return e.doseNo == null ? '—' : fmtDose(e.doseNo!);
@@ -82,6 +85,20 @@ String entryMeta(Entry e) {
     final start = DateTime.fromMillisecondsSinceEpoch(e.startTs!);
     final end = DateTime.fromMillisecondsSinceEpoch(e.endTs!);
     parts.add('${clockOf(start)}–${clockOf(end)}');
+  }
+  if (e.category == 'visit') {
+    if (e.clinic.isNotEmpty) parts.add(e.clinic);
+    if (e.visitDiagnosis.isNotEmpty) {
+      parts.add(tr('诊断 {v}', {'v': e.visitDiagnosis}));
+    }
+    if (e.visitAdvice.isNotEmpty) {
+      parts.add(tr('医嘱 {v}', {'v': e.visitAdvice}));
+    }
+    if (e.followUp.isNotEmpty) {
+      parts.add(tr('复诊 {date}', {'date': e.followUp}));
+    }
+    if (e.note.isNotEmpty) parts.add(e.note);
+    return parts.join(' · ');
   }
   if (e.category == 'measure') {
     final metrics = <String>[];

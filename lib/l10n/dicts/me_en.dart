@@ -408,4 +408,48 @@ const Map<String, String> kEnMe = <String, String>{
   '换个关键词，或放宽类别与日期范围。':
       'Try another keyword, or widen the category and date range.',
   '共 {n} 条': '{n} in total',
+
+  // ---- 自定义提醒 ----
+  '自定义提醒': 'Custom reminders',
+  '新增': 'Add',
+  '按自己的节奏配置间隔或每天固定时刻，最多 12 条。':
+      'Set your own intervals or a daily time, up to 12 reminders.',
+  '每 {n} 分钟': 'Every {n} min',
+  '每天 {time}': 'Daily at {time}',
+  '每周 {days}': 'Weekly on {days}',
+  '每天': 'Every day',
+  '已关闭 · {summary}': 'Off · {summary}',
+  '新增提醒': 'New reminder',
+  '编辑提醒': 'Edit reminder',
+  '类别': 'Category',
+  '类型': 'Type',
+  '全部类型': 'All types',
+  '触发方式': 'Trigger',
+  '距上次记录': 'Since last record',
+  '每天固定时刻': 'Daily at a fixed time',
+  '间隔（分钟）': 'Interval (minutes)',
+  '提醒时刻': 'Reminder time',
+  '重复': 'Repeat',
+  '不选表示每天；提醒只在 App 运行时检查。':
+      'Leave empty for every day. Reminders are checked only while the app '
+          'is running.',
+  '间隔请填 15–720 分钟': 'Enter an interval of 15–720 minutes',
+  '删除提醒': 'Delete reminder',
+  '确定删除「{name}」这条提醒吗？': 'Delete the reminder "{name}"?',
+  '{name}提醒': '{name} reminder',
+  '距离上次{name}已 {n} 分钟。': '{n} minutes since the last {name}.',
+  '今天的{name}还没记录，方便时补一条吧。':
+      'No {name} recorded today yet. Add one when convenient.',
+  '周一': 'Mon',
+  '周二': 'Tue',
+  '周三': 'Wed',
+  '周四': 'Thu',
+  '周五': 'Fri',
+  '周六': 'Sat',
+  '周日': 'Sun',
+
+  // ---- 预产期 / 早产矫正 ----
+  '未填预产期（早产儿可填）': 'No due date (optional for preemies)',
+  '预产期 {date}': 'Due date {date}',
+  '选择预产期': 'Select the due date',
 };

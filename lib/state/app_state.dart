@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 
 import '../core/health/health_rules.dart';
+import '../core/notify/custom_reminder.dart';
 import '../core/time/day_window.dart';
 import '../l10n/app_lang.dart';
 import '../l10n/formats.dart';
@@ -392,6 +393,30 @@ class AppState extends ChangeNotifier {
   bool get vaxNotifyOn => settingOn('vaxNotify', fallback: true);
 
   bool get medRemindOn => settingOn('medRemindOn', fallback: true);
+
+  /// 自定义提醒：JSON 存在 settings 里，最多 [kMaxCustomReminders] 条。
+  static const int kMaxCustomReminders = 12;
+
+  List<CustomReminder> get customReminders =>
+      CustomReminder.decodeList(setting('customReminders'));
+
+  Future<void> saveCustomReminder(CustomReminder reminder) async {
+    final list = [...customReminders];
+    final index = list.indexWhere((r) => r.id == reminder.id);
+    if (index >= 0) {
+      list[index] = reminder;
+    } else {
+      if (list.length >= kMaxCustomReminders) return;
+      list.add(reminder);
+    }
+    await setSetting('customReminders', CustomReminder.encodeList(list));
+  }
+
+  Future<void> removeCustomReminder(String id) async {
+    final list = customReminders.where((r) => r.id != id).toList();
+    await setSetting('customReminders', CustomReminder.encodeList(list));
+    await _settings.remove('notifySent:rule:$id');
+  }
 
   bool get quietOn => settingOn('quietOn', fallback: true);
 
@@ -1180,6 +1205,7 @@ class AppState extends ChangeNotifier {
           name: baby.name,
           gender: baby.gender,
           birth: baby.birth,
+          dueDate: baby.dueDate,
           avatarPath: relative,
           color: baby.color,
           sortOrder: baby.sortOrder,
@@ -1467,6 +1493,7 @@ class AppState extends ChangeNotifier {
   Future<String?> addBaby({
     required String name,
     required String birth,
+    String dueDate = '',
     String gender = '女宝',
   }) async {
     final trimmed = name.trim();
@@ -1482,6 +1509,7 @@ class AppState extends ChangeNotifier {
         name: trimmed,
         gender: gender,
         birth: birth,
+        dueDate: dueDate,
         color: kBabyColors[_babyList.length % kBabyColors.length],
         sortOrder: _babyList.length,
       ),
@@ -1512,6 +1540,7 @@ class AppState extends ChangeNotifier {
           name: baby.name,
           gender: baby.gender,
           birth: baby.birth,
+          dueDate: baby.dueDate,
           avatarPath: relative,
           color: baby.color,
           sortOrder: baby.sortOrder,

@@ -163,7 +163,7 @@ void main() {
 
   group('类别定义', () {
     test('类别顺序与类型桶齐全，且每个类别都有默认类型', () {
-      expect(kCategoryOrder.length, 12);
+      expect(kCategoryOrder.length, 13);
       for (final key in kCategoryOrder) {
         final def = kCategories[key]!;
         expect(def.types, isNotEmpty, reason: key);

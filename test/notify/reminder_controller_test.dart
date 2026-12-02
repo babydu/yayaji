@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yayangji/core/notify/custom_reminder.dart';
 import 'package:yayangji/core/time/day_window.dart';
 import 'package:yayangji/data/categories.dart';
 import 'package:yayangji/services/notification_service.dart';
@@ -134,5 +135,104 @@ void main() {
     await state.setSetting('quietOn', '0');
     await controller.tick();
     expect(fake.alerts, contains(kFeedNotificationId));
+  });
+
+  test('自定义间隔提醒：到点只推一次，记录后重新计时', () async {
+    final env = await createTestEnv();
+    addTearDown(env.dispose);
+    final state = env.state;
+    await state.setSetting('quietOn', '0');
+    await state.setSetting('feedRemindOn', '0');
+    await state.setSetting('medRemindOn', '0');
+    await state.setSetting('vaxNotify', '0');
+
+    final first = DateTime(2026, 3, 18, 10, 0);
+    Future<void> addPump(DateTime at) async {
+      await env.db.db.insert('entries', {
+        'id': 'pump-${at.millisecondsSinceEpoch}',
+        'baby_id': state.baby!.id,
+        'category': 'pump',
+        'type': '吸奶双侧',
+        'type_kind': 'pump',
+        'amount': 120.0,
+        'unit': 'ml',
+        'ts': at.millisecondsSinceEpoch,
+        'day_key': parentingDayKey(at),
+        'created_at': at.millisecondsSinceEpoch,
+        'updated_at': at.millisecondsSinceEpoch,
+      });
+    }
+
+    await addPump(first);
+    await state.load();
+    var now = DateTime(2026, 3, 18, 12, 35);
+    final fake = FakeNotificationService(permission: 'granted');
+    final controller = ReminderController(
+      state,
+      service: fake,
+      clock: () => now,
+    );
+    addTearDown(controller.dispose);
+    await state.saveCustomReminder(
+      const CustomReminder(
+        id: 'r-interval',
+        category: 'pump',
+        intervalMinutes: 150,
+      ),
+    );
+
+    await controller.start();
+    expect(fake.alerts.length, 1, reason: '10:00 + 150 分钟，12:35 应提醒');
+    await controller.tick();
+    expect(fake.alerts.length, 1, reason: '同一个 due 只提醒一次');
+
+    await addPump(DateTime(2026, 3, 18, 12, 40));
+    await state.load();
+    now = DateTime(2026, 3, 18, 15, 10);
+    await controller.tick();
+    expect(fake.alerts.length, 2, reason: '新记录把 due 推到 15:10');
+  });
+
+  test('自定义每天提醒：按天去重，并尊重星期设置', () async {
+    final env = await createTestEnv();
+    addTearDown(env.dispose);
+    final state = env.state;
+    await state.setSetting('quietOn', '0');
+    await state.setSetting('feedRemindOn', '0');
+    await state.setSetting('medRemindOn', '0');
+    await state.setSetting('vaxNotify', '0');
+
+    var now = DateTime(2026, 3, 18, 20, 5); // 周三
+    final fake = FakeNotificationService(permission: 'granted');
+    final controller = ReminderController(
+      state,
+      service: fake,
+      clock: () => now,
+    );
+    addTearDown(controller.dispose);
+    await state.saveCustomReminder(
+      const CustomReminder(
+        id: 'r-daily',
+        category: 'pump',
+        trigger: ReminderTrigger.daily,
+        hour: 20,
+        weekdays: {3},
+      ),
+    );
+
+    await controller.start();
+    expect(fake.alerts.length, 1);
+    await controller.tick();
+    expect(fake.alerts.length, 1, reason: '同一天不漏推也不重推');
+
+    now = DateTime(2026, 3, 19, 20, 5); // 周四不在重复日
+    await controller.tick();
+    expect(fake.alerts.length, 1);
+
+    await state.saveCustomReminder(
+      state.customReminders.first.copyWith(weekdays: const <int>{}),
+    );
+    await controller.tick();
+    expect(fake.alerts.length, 2, reason: '改成每天后，周四应提醒');
   });
 }

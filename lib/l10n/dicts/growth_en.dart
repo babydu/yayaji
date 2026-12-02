@@ -239,6 +239,25 @@ const Map<String, String> kEnGrowth = <String, String>{
   '还没有健康事项。出牙、测量、用药、疫苗会在这里按时间排好，不受 7 天窗口限制。':
       'No health items yet. Teething, measurements, medicine and vaccines '
           'will be listed here by time, not limited to the 7-day window.',
+  '还没有健康事项。出牙、测量、用药、疫苗、就诊会在这里按时间排好，不受 7 天窗口限制。':
+      'No health items yet. Teething, measurements, medicine, vaccines and '
+          'visits will be listed here by time, not limited to the 7-day window.',
+  '就诊记录': 'Visit records',
+  '共 {n} 条': '{n} records',
+  '还没有就诊记录。就诊、复诊与复诊预约可以记在这里，复诊日期临近时会在上面提示。':
+      'No visits yet. Record visits, follow-ups and follow-up bookings here; '
+          'upcoming follow-up dates will be highlighted above.',
+  '记一次就诊': 'Record a visit',
+  '复诊已逾期 1 天': 'Follow-up 1 day overdue',
+  '复诊已逾期 {n} 天': 'Follow-up {n} days overdue',
+  '今天复诊': 'Follow-up today',
+  '复诊还剩 1 天': '1 day to follow-up',
+  '复诊还剩 {n} 天': '{n} days to follow-up',
+  '另有 {n} 条，可在下方健康事项里查看':
+      '{n} more in health items below',
+  '诊断 {v}': 'Diagnosis: {v}',
+  '医嘱 {v}': 'Advice: {v}',
+  '复诊 {date}': 'Follow-up {date}',
   '这个类别还没有记录。': 'No records in this category yet.',
   '出牙 · {name}': 'Teething · {name}',
   '出牙 · {name} 等 {n} 颗': 'Teething · {name} and {n} teeth in all',
@@ -366,4 +385,17 @@ const Map<String, String> kEnGrowth = <String, String>{
   '共 2 颗': '2 teeth',
   '上下各 2 颗': '2 on each jaw',
   '最后 4 颗': 'The last 4 teeth',
+
+  // ---- 月龄口径（阶段 5） ----
+  '{range} · {sex}{corrected}': '{range} · {sex}{corrected}',
+  ' · 矫正月龄': ' · corrected age',
+  '月龄口径': 'Age basis',
+  '矫正月龄': 'Corrected age',
+  '实际月龄': 'Chronological age',
+  '{n} 月龄（矫正）': '{n} months (corrected)',
+  '阴影带为 WHO 0–5 岁{sex} P3–P97 的近似值，内层细线为 P15 / P85；线条是宝宝的每一条真实测量。百分位由 LMS 近似估算，只作趋势参考，不构成医学结论。':
+      'The shaded band approximates WHO P3–P97 for {sex} aged 0–5 years; '
+          'the thinner inner lines are P15 / P85. Each line is a real '
+          'measurement of your baby. Percentiles are estimated with an LMS '
+          'approximation for trend reference only, not a medical conclusion.',
 };

@@ -75,7 +75,7 @@ class _HealthEventsCardState extends State<HealthEventsCard> {
           if (all.isEmpty)
             MNote(
               tr(
-                '还没有健康事项。出牙、测量、用药、疫苗会在这里按时间排好，'
+                '还没有健康事项。出牙、测量、用药、疫苗、就诊会在这里按时间排好，'
                 '不受 7 天窗口限制。',
               ),
             )
