@@ -76,6 +76,8 @@ class AppTokens {
     switch (key) {
       case 'milk':
         return milk;
+      case 'pump':
+        return care;
       case 'diaper':
         return dry;
       case 'water':

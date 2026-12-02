@@ -7,6 +7,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../core/format/entry_text.dart';
 import '../../core/time/day_window.dart';
+import '../../l10n/tr.dart';
 import '../attachment/attachment_store.dart';
 import '../categories.dart';
 import '../dao/attachment_dao.dart';
@@ -104,23 +105,29 @@ class ImportReport {
 
   String get summary {
     final parts = <String>[
-      '$babies 个宝宝',
-      '$entries 条记录',
-      if (milestones > 0) '$milestones 个里程碑',
-      if (familyMembers > 0) '$familyMembers 位家人',
-      if (restoredFiles > 0) '$restoredFiles 个附件文件',
+      tr('{n} 个宝宝', {'n': babies}),
+      tr('{n} 条记录', {'n': entries}),
+      if (milestones > 0) tr('{n} 个里程碑', {'n': milestones}),
+      if (familyMembers > 0) tr('{n} 位家人', {'n': familyMembers}),
+      if (restoredFiles > 0) tr('{n} 个附件文件', {'n': restoredFiles}),
     ];
     return parts.join(' · ');
   }
 
   String get skippedText {
     final parts = <String>[
-      if (skippedEntries > 0) '跳过 $skippedEntries 条无法识别的记录',
-      if (skippedMilestones > 0) '跳过 $skippedMilestones 个里程碑',
+      if (skippedEntries > 0)
+        tr('跳过 {n} 条无法识别的记录', {'n': skippedEntries}),
+      if (skippedMilestones > 0)
+        tr('跳过 {n} 个里程碑', {'n': skippedMilestones}),
       if (ignoredAttachmentRefs > 0)
-        '旧版附件引用 $ignoredAttachmentRefs 个未迁移（旧文件不含图片本体）',
+        tr('旧版附件引用 {n} 个未迁移（旧文件不含图片本体）', {
+          'n': ignoredAttachmentRefs,
+        }),
       if (missingFiles > 0)
-        '$missingFiles 个附件文件在备份里没有找到，相关图片不显示',
+        tr('{n} 个附件文件在备份里没有找到，相关图片不显示', {
+          'n': missingFiles,
+        }),
       ...warnings,
     ];
     return parts.join('\n');
@@ -375,16 +382,16 @@ class BackupService {
   /// 识别本应用备份或旧版 0.7.2 备份。文件不是备份时抛 [BackupException]。
   Future<ImportReport> importJson(String text, {DateTime? now}) async {
     final stamp = now ?? DateTime.now();
-    if (text.trim().isEmpty) throw const BackupException('文件是空的');
+    if (text.trim().isEmpty) throw BackupException(tr('文件是空的'));
 
     Object? decoded;
     try {
       decoded = jsonDecode(text);
     } on FormatException {
-      throw const BackupException('文件不是有效的 JSON，可能已损坏');
+      throw BackupException(tr('文件不是有效的 JSON，可能已损坏'));
     }
     if (decoded is! Map) {
-      throw const BackupException('文件格式不对：根节点不是对象');
+      throw BackupException(tr('文件格式不对：根节点不是对象'));
     }
     final map = <String, Object?>{
       for (final entry in decoded.entries) '${entry.key}': entry.value,
@@ -407,7 +414,7 @@ class BackupService {
     }
     final rawEntries = map['entries'];
     if (rawEntries is List && rawEntries.isNotEmpty && backup.entries.isEmpty) {
-      throw const BackupException('没有找到可导入的记录，文件可能不是羊羊记备份');
+      throw BackupException(tr('没有找到可导入的记录，文件可能不是羊羊记备份'));
     }
 
     // 头像先落文件：失败不算导入失败，只丢头像。
@@ -422,7 +429,9 @@ class BackupService {
           avatarPath = await _writeAvatar(baby.id, dataUrl, stamp);
           writtenAvatars.add(avatarPath);
         } catch (_) {
-          warnings.add('${baby.name} 的头像图片无法解码，已跳过');
+          warnings.add(
+            tr('{name} 的头像图片无法解码，已跳过', {'name': baby.name}),
+          );
         }
       }
       babies.add(
@@ -466,7 +475,9 @@ class BackupService {
           // 回滚时清理失败也不影响原数据。
         }
       }
-      throw BackupException('导入失败，原数据已保留：$e');
+      throw BackupException(
+        tr('导入失败，原数据已保留：{error}', {'error': '$e'}),
+      );
     }
 
     await _cleanupLegacyFiles(writtenAvatars);
@@ -493,7 +504,7 @@ class BackupService {
     final stamp = now ?? DateTime.now();
     final file = File(filePath);
     if (!await file.exists()) {
-      throw const BackupException('找不到备份文件');
+      throw BackupException(tr('找不到备份文件'));
     }
 
     var isZip = false;
@@ -510,19 +521,21 @@ class BackupService {
         await raf.close();
       }
     } catch (_) {
-      throw const BackupException('无法读取备份文件');
+      throw BackupException(tr('无法读取备份文件'));
     }
 
     if (!isZip) {
       const maxJson = 32 * 1024 * 1024;
       if (await file.length() > maxJson) {
-        throw const BackupException('数据文件超过 32 MB，请用完整备份（zip）导入');
+        throw BackupException(
+          tr('数据文件超过 32 MB，请用完整备份（zip）导入'),
+        );
       }
       final String text;
       try {
         text = await file.readAsString();
       } catch (_) {
-        throw const BackupException('无法读取备份文件');
+        throw BackupException(tr('无法读取备份文件'));
       }
       return importJson(text, now: stamp);
     }
@@ -535,19 +548,21 @@ class BackupService {
       await _extract(zip, dir);
       final manifest = File(p.join(dir.path, kBundleManifest));
       if (!await manifest.exists()) {
-        throw const BackupException('备份包里没有数据文件，可能不是本应用的完整备份');
+        throw BackupException(
+          tr('备份包里没有数据文件，可能不是本应用的完整备份'),
+        );
       }
       if (await manifest.length() > 32 * 1024 * 1024) {
-        throw const BackupException('备份数据超过 32 MB，已取消导入');
+        throw BackupException(tr('备份数据超过 32 MB，已取消导入'));
       }
       final Object? decoded;
       try {
         decoded = jsonDecode(await manifest.readAsString());
       } on FormatException {
-        throw const BackupException('备份包里的数据已损坏');
+        throw BackupException(tr('备份包里的数据已损坏'));
       }
       if (decoded is! Map || decoded['format'] != kExportFormat) {
-        throw const BackupException('备份包里的数据格式不认识');
+        throw BackupException(tr('备份包里的数据格式不认识'));
       }
       final map = <String, Object?>{
         for (final entry in decoded.entries) '${entry.key}': entry.value,
@@ -572,7 +587,7 @@ class BackupService {
       try {
         archive = ZipDecoder().decodeStream(input);
       } catch (_) {
-        throw const BackupException('备份包已损坏，无法解压');
+        throw BackupException(tr('备份包已损坏，无法解压'));
       }
       var count = 0;
       var total = 0;
@@ -581,11 +596,11 @@ class BackupService {
         count++;
         total += entry.size;
         if (count > maxEntries || total > maxTotal) {
-          throw const BackupException('备份包内容异常，已取消导入');
+          throw BackupException(tr('备份包内容异常，已取消导入'));
         }
         final name = entry.name.replaceAll('\\', '/');
         if (name.startsWith('/') || name.split('/').contains('..')) {
-          throw const BackupException('备份包路径异常，已取消导入');
+          throw BackupException(tr('备份包路径异常，已取消导入'));
         }
         final out = File(p.join(dir.path, name));
         await out.parent.create(recursive: true);
@@ -594,7 +609,7 @@ class BackupService {
           entry.writeContent(stream);
           stream.flush();
         } catch (_) {
-          throw const BackupException('备份包解压失败，可能已损坏');
+          throw BackupException(tr('备份包解压失败，可能已损坏'));
         } finally {
           await stream.close();
         }
@@ -611,12 +626,12 @@ class BackupService {
   }) async {
     final schema = _intOf(map['schemaVersion']) ?? 0;
     if (schema > kExportSchema) {
-      throw const BackupException('备份来自更高版本的应用，请先升级再导入');
+      throw BackupException(tr('备份来自更高版本的应用，请先升级再导入'));
     }
     final rawBabies = map['babies'];
     final rawEntries = map['entries'];
     if (rawBabies is! List || rawEntries is! List) {
-      throw const BackupException('备份缺少宝宝或记录列表');
+      throw BackupException(tr('备份缺少宝宝或记录列表'));
     }
 
     final babies = <Baby>[];
@@ -640,7 +655,7 @@ class BackupService {
       if (babies.length >= 6) break;
     }
     if (babies.isEmpty) {
-      throw const BackupException('备份里没有可用的宝宝档案');
+      throw BackupException(tr('备份里没有可用的宝宝档案'));
     }
     final babyIds = {for (final b in babies) b.id};
     var currentBabyId = map['currentBabyId'] is String
@@ -718,7 +733,7 @@ class BackupService {
       }
     }
     if (rawEntries.isNotEmpty && entries.isEmpty) {
-      throw const BackupException('备份里的记录都无法识别，已取消导入');
+      throw BackupException(tr('备份里的记录都无法识别，已取消导入'));
     }
 
     final custom = <CustomCategory>[];
@@ -867,7 +882,9 @@ class BackupService {
       stagedBabies = restoredAvatars.items;
       restoredFiles += restoredAvatars.restored;
       for (final name in restoredAvatars.missingNames) {
-        warnings.add('「$name」的头像文件不在备份里，已用默认头像');
+        warnings.add(
+          tr('「{name}」的头像文件不在备份里，已用默认头像', {'name': name}),
+        );
       }
       final restored = await _restoreAttachments(attachments, bundle, stamp);
       stagedAttachments = restored.items;
@@ -927,7 +944,9 @@ class BackupService {
           // 清理失败不影响「原数据已保留」。
         }
       }
-      throw BackupException('导入失败，原数据已保留：$e');
+      throw BackupException(
+        tr('导入失败，原数据已保留：{error}', {'error': '$e'}),
+      );
     }
 
     await _pruneAttachments(stagedAttachments, stagedBabies);

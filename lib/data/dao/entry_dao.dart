@@ -2,6 +2,32 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/entry.dart';
 
+/// 全库检索条件。所有字段都是可选条件，空值表示不限。
+class EntrySearchFilter {
+  const EntrySearchFilter({
+    this.keyword = '',
+    this.categoryKeys = const <String>{},
+    this.fromDayKey = '',
+    this.toDayKey = '',
+    this.onlyWithAttachment = false,
+    this.operator = '',
+    this.limit = 300,
+  });
+
+  /// 关键词：命中备注、药品名、疫苗名、类型名、机构、批号、属性选项与自定义类别名。
+  final String keyword;
+
+  /// 内置类别 key 或 `custom:<id>`；为空表示全部类别。
+  final Set<String> categoryKeys;
+  final String fromDayKey;
+  final String toDayKey;
+  final bool onlyWithAttachment;
+  final String operator;
+
+  /// 结果上限，避免「全部时间 + 无关键词」一次读进过多记录。
+  final int limit;
+}
+
 class EntryDao {
   EntryDao(this._db);
 
@@ -141,6 +167,12 @@ class EntryDao {
         return (
           expr: 'SUM(amount)',
           where: "category = 'water'",
+          args: const [],
+        );
+      case 'pump':
+        return (
+          expr: 'SUM(amount)',
+          where: "category = 'pump'",
           args: const [],
         );
       case 'sun':
@@ -313,6 +345,90 @@ class EntryDao {
       result[key] = ((row['last_ts'] as num?) ?? 0).toInt();
     }
     return result;
+  }
+
+  /// 全库检索：关键词 + 类别 + 日期范围 + 附件 / 记录人。
+  ///
+  /// 属性关键词走 entry_attrs 子查询，自定义类别名走 custom_categories；
+  /// 用 EXISTS 而不是 JOIN，避免一条记录命中多个属性时重复出现。
+  Future<List<Entry>> search(String babyId, EntrySearchFilter filter) async {
+    final where = <String>['e.baby_id = ?'];
+    final args = <Object>[babyId];
+
+    if (filter.fromDayKey.isNotEmpty) {
+      where.add('e.day_key >= ?');
+      args.add(filter.fromDayKey);
+    }
+    if (filter.toDayKey.isNotEmpty) {
+      where.add('e.day_key <= ?');
+      args.add(filter.toDayKey);
+    }
+    if (filter.operator.isNotEmpty) {
+      where.add('e.operator = ?');
+      args.add(filter.operator);
+    }
+    if (filter.onlyWithAttachment) {
+      where.add(
+        'EXISTS (SELECT 1 FROM attachments a WHERE a.entry_id = e.id)',
+      );
+    }
+
+    if (filter.categoryKeys.isNotEmpty) {
+      final builtin = <String>[];
+      final customIds = <String>[];
+      for (final key in filter.categoryKeys) {
+        if (key.startsWith('custom:')) {
+          customIds.add(key.substring(7));
+        } else {
+          builtin.add(key);
+        }
+      }
+      final parts = <String>[];
+      if (builtin.isNotEmpty) {
+        parts.add('e.category IN (${List.filled(builtin.length, '?').join(',')})');
+        args.addAll(builtin);
+      }
+      if (customIds.isNotEmpty) {
+        parts.add(
+          "e.category = 'custom' AND e.custom_category_id IN "
+          '(${List.filled(customIds.length, '?').join(',')})',
+        );
+        args.addAll(customIds);
+      }
+      where.add('(${parts.join(' OR ')})');
+    }
+
+    final keyword = filter.keyword.trim();
+    if (keyword.isNotEmpty) {
+      final like = _likePattern(keyword);
+      where.add(
+        "(e.note LIKE ? ESCAPE '\\' OR e.med_name LIKE ? ESCAPE '\\' "
+        "OR e.vax_name LIKE ? ESCAPE '\\' OR e.type LIKE ? ESCAPE '\\' "
+        "OR e.clinic LIKE ? ESCAPE '\\' OR e.batch LIKE ? ESCAPE '\\' "
+        'OR EXISTS (SELECT 1 FROM entry_attrs x WHERE x.entry_id = e.id '
+        "AND x.attr_value LIKE ? ESCAPE '\\') "
+        'OR EXISTS (SELECT 1 FROM custom_categories c '
+        "WHERE c.id = e.custom_category_id AND c.label LIKE ? ESCAPE '\\'))",
+      );
+      args.addAll(List<Object>.filled(8, like));
+    }
+
+    final limit = filter.limit <= 0 ? 300 : filter.limit;
+    final rows = await _db.rawQuery(
+      'SELECT e.* FROM entries e WHERE ${where.join(' AND ')} '
+      'ORDER BY e.ts DESC, e.created_at DESC LIMIT $limit',
+      args,
+    );
+    return _hydrate(rows);
+  }
+
+  /// LIKE 通配符转义，让关键词里的 % 与 _ 按字面匹配。
+  String _likePattern(String keyword) {
+    final escaped = keyword
+        .replaceAll(r'\', r'\\')
+        .replaceAll('%', r'\%')
+        .replaceAll('_', r'\_');
+    return '%$escaped%';
   }
 
   Future<void> _writeAttrs(DatabaseExecutor db, Entry entry) async {

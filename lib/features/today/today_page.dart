@@ -6,6 +6,8 @@ import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
 import '../../core/time/day_window.dart';
 import '../../data/models/entry.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/tr.dart';
 import '../../state/app_scope.dart';
 import '../../state/app_state.dart';
 import '../../widgets/baby_avatar.dart';
@@ -18,6 +20,7 @@ import '../../widgets/m_toast.dart';
 import '../../widgets/yaya_logo.dart';
 import '../record/entry_brief_sheet.dart';
 import '../record/record_sheet.dart';
+import '../history/history_search_page.dart';
 import '../share/day_share_options_sheet.dart';
 import '../share/day_share_service.dart';
 
@@ -196,7 +199,7 @@ class _TodayPageState extends State<TodayPage> {
       _aroundCache.clear();
       await _refreshCurrent();
       if (!mounted) return;
-      showToast(context, entry == null ? '已保存记录' : '已更新记录');
+      showToast(context, entry == null ? tr('已保存记录') : tr('已更新记录'));
     } finally {
       _opening = false;
     }
@@ -221,17 +224,17 @@ class _TodayPageState extends State<TodayPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('删除这条记录？'),
-        content: Text('${entryTitle(entry)} 删除后无法恢复。'),
+        title: Text(tr('删除这条记录？')),
+        content: Text(tr('{title} 删除后无法恢复。', {'title': entryTitle(entry)})),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
+            child: Text(tr('取消')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              '删除',
+              tr('删除'),
               style: TextStyle(color: Theme.of(ctx).colorScheme.error),
             ),
           ),
@@ -248,9 +251,9 @@ class _TodayPageState extends State<TodayPage> {
       setState(() => _selectedId = null);
       await _refreshCurrent();
       if (!mounted) return;
-      showToast(context, '已删除：${entryTitle(entry)}');
+      showToast(context, tr('已删除：{title}', {'title': entryTitle(entry)}));
     } catch (_) {
-      if (mounted) showToast(context, '删除失败，记录还在', error: true);
+      if (mounted) showToast(context, tr('删除失败，记录还在'), error: true);
     }
   }
 
@@ -287,7 +290,7 @@ class _TodayPageState extends State<TodayPage> {
         options: options,
       );
     } catch (_) {
-      if (mounted) showToast(context, '分享失败，请稍后再试', error: true);
+      if (mounted) showToast(context, tr('分享失败，请稍后再试'), error: true);
     } finally {
       _sharing = false;
     }
@@ -302,7 +305,7 @@ class _TodayPageState extends State<TodayPage> {
       initialDate: current.isAfter(today) ? today : current,
       firstDate: DateTime(2018, 1, 1),
       lastDate: today,
-      helpText: '选择要查看的日期',
+      helpText: tr('选择要查看的日期'),
     );
     if (picked == null || !mounted) return;
     final diff = today
@@ -337,21 +340,25 @@ class _TodayPageState extends State<TodayPage> {
                   child: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Text(
-                      '正在读取这一天的记录…',
+                      tr('正在读取这一天的记录…'),
                       style: YayaText.body(t, 12, color: t.muted),
                     ),
                   ),
                 );
               }
               if (!isToday) _ensureAround(key);
-              final around = isToday ? state.todayAroundEntries : _aroundCache[key];
+              final around = isToday
+                  ? state.todayAroundEntries
+                  : _aroundCache[key];
               return _DayView(
                 key: ValueKey(key),
                 dayKey: key,
                 isToday: isToday,
                 entries: entries ?? const [],
-                timelineEntries: _mergeEntries(entries ?? const [],
-                    around ?? const []),
+                timelineEntries: _mergeEntries(
+                  entries ?? const [],
+                  around ?? const [],
+                ),
                 state: state,
                 selectedId: _selectedId,
                 visible: _visible,
@@ -360,8 +367,7 @@ class _TodayPageState extends State<TodayPage> {
                 ),
                 onTimelineTap: (e) =>
                     _openEntryBrief(state.categoryKeyOf(e), e),
-                onEdit: (category, entry) =>
-                    _openForm(category, entry: entry),
+                onEdit: (category, entry) => _openForm(category, entry: entry),
                 onDelete: _deleteSelected,
                 onMore: () => setState(() => _visible += 12),
                 onShare: () => _shareDay(key, entries ?? const [], isToday),
@@ -381,10 +387,10 @@ class _TodayPageState extends State<TodayPage> {
     final baby = state.baby;
     final date = parseDayKey(_dayKey) ?? DateTime.now();
     final prefix = switch (_index) {
-      0 => '今天',
-      1 => '昨天',
-      2 => '前天',
-      _ => _weekdayOf(date),
+      0 => tr('今天'),
+      1 => tr('昨天'),
+      2 => tr('前天'),
+      _ => fmtWeekday(date),
     };
 
     return Container(
@@ -419,7 +425,7 @@ class _TodayPageState extends State<TodayPage> {
                             const SizedBox(width: 8),
                             Flexible(
                               child: Text(
-                                baby?.name ?? '未建档案',
+                                baby?.name ?? tr('未建档案'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: YayaText.display(t, 15, height: 1),
@@ -430,15 +436,13 @@ class _TodayPageState extends State<TodayPage> {
                               Flexible(
                                 child: Text(
                                   baby == null
-                                      ? '建立档案'
-                                      : state.ageLabel,
+                                      ? tr('建立档案')
+                                      : (baby.birth.isEmpty
+                                            ? tr('未填生日')
+                                            : fmtAgeDays(state.ageDays)),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: YayaText.mono(
-                                    t,
-                                    10.5,
-                                    color: t.muted,
-                                  ),
+                                  style: YayaText.mono(t, 10.5, color: t.muted),
                                 ),
                               ),
                             ],
@@ -463,67 +467,72 @@ class _TodayPageState extends State<TodayPage> {
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: Tooltip(
-                        message: '选择日期',
+                        message: tr('选择日期'),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(9),
                           onTap: _pickDate,
                           child: Container(
                             height: 28,
-                            padding: const EdgeInsets.symmetric(horizontal: 5),
-                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
                             decoration: BoxDecoration(
                               color: t.fgSoft,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 180),
-                              switchInCurve: Curves.easeOutCubic,
-                              switchOutCurve: Curves.easeInCubic,
-                              layoutBuilder: (current, previous) => Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  for (final child in previous) child,
-                                  ?current,
-                                ],
-                              ),
-                              transitionBuilder: (child, animation) =>
-                                  FadeTransition(
-                                opacity: animation,
-                                child: SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: const Offset(0, 0.28),
-                                    end: Offset.zero,
-                                  ).animate(animation),
-                                  child: child,
+                            // 只按内容宽度收窄：Center 用 widthFactor 1 贴住文字，
+                            // 高度仍撑满 28 让文字垂直居中，避免 alignment 把胶囊
+                            // 拉成右侧整块宽度。
+                            child: Center(
+                              widthFactor: 1,
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 180),
+                                switchInCurve: Curves.easeOutCubic,
+                                switchOutCurve: Curves.easeInCubic,
+                                layoutBuilder: (current, previous) => Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    for (final child in previous) child,
+                                    ?current,
+                                  ],
                                 ),
-                              ),
-                              child: Row(
-                                key: ValueKey('date-$_dayKey'),
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (!hidePrefix) ...[
+                                transitionBuilder: (child, animation) =>
+                                    FadeTransition(
+                                      opacity: animation,
+                                      child: SlideTransition(
+                                        position: Tween<Offset>(
+                                          begin: const Offset(0, 0.28),
+                                          end: Offset.zero,
+                                        ).animate(animation),
+                                        child: child,
+                                      ),
+                                    ),
+                                child: Row(
+                                  key: ValueKey('date-$_dayKey'),
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (!hidePrefix) ...[
+                                      Text(
+                                        prefix,
+                                        style: YayaText.display(
+                                          t,
+                                          11,
+                                          height: 1.0,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 3),
+                                    ],
+                                    // 月/日写成 3/18：比「3月18日」短一截，
+                                    // 斜杠分隔月日，配合前缀不会歧义。
                                     Text(
-                                      prefix,
-                                      style: YayaText.display(
+                                      '${date.month}/${date.day}',
+                                      style: YayaText.mono(
                                         t,
-                                        11,
+                                        12,
+                                        color: t.muted,
                                         height: 1.0,
                                       ),
                                     ),
-                                    const SizedBox(width: 3),
                                   ],
-                                  // 月/日写成 3/18：比「3月18日」短一截，
-                                  // 斜杠分隔月日，配合前缀不会歧义。
-                                  Text(
-                                    '${date.month}/${date.day}',
-                                    style: YayaText.mono(
-                                      t,
-                                      12,
-                                      color: t.muted,
-                                      height: 1.0,
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
@@ -540,11 +549,6 @@ class _TodayPageState extends State<TodayPage> {
       ),
     );
   }
-}
-
-String _weekdayOf(DateTime date) {
-  const names = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-  return names[date.weekday - 1];
 }
 
 class _DayView extends StatelessWidget {
@@ -613,95 +617,119 @@ class _DayView extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onLongPress: onShare,
             child: Semantics(
-              label: isToday ? '长按分享今天' : '长按分享这一天',
+              label: isToday ? tr('长按分享今天') : tr('长按分享这一天'),
               child: MCard(
-                title: isToday ? '今日概览' : '当日概览',
+                title: isToday ? tr('今日概览') : tr('当日概览'),
                 meta: state.hasSampleData
-                    ? '含示例 · ${_metaOf(date)}'
+                    ? tr('含示例 · {meta}', {'meta': _metaOf(date)})
                     : _metaOf(date),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                MStatGrid(
-                  stats: [
-                    MStat(
-                      value: state.isImperial
-                          ? trimNumber(totals.bottleMl / mlPerFlOz, decimals: 1)
-                          : trimNumber(totals.bottleMl, decimals: 0),
-                      label: state.isImperial ? '瓶喂 fl oz' : '瓶喂 ml',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    MStatGrid(
+                      stats: [
+                        MStat(
+                          value: state.isImperial
+                              ? trimNumber(
+                                  totals.bottleMl / mlPerFlOz,
+                                  decimals: 1,
+                                )
+                              : trimNumber(totals.bottleMl, decimals: 0),
+                          label: tr('瓶喂 {unit}', {
+                            'unit': state.isImperial ? 'fl oz' : 'ml',
+                          }),
+                        ),
+                        MStat(value: '${totals.feedCount}', label: tr('喂奶次')),
+                        MStat(
+                          value: (totals.sleepMin / 60).toStringAsFixed(1),
+                          label: tr('睡眠 h'),
+                        ),
+                        MStat(value: '${totals.diaperCount}', label: tr('尿裤次')),
+                      ],
                     ),
-                    MStat(value: '${totals.feedCount}', label: '喂奶次'),
-                    MStat(
-                      value: (totals.sleepMin / 60).toStringAsFixed(1),
-                      label: '睡眠 h',
+                    const SizedBox(height: 8),
+                    Text.rich(
+                      TextSpan(
+                        style: YayaText.body(
+                          t,
+                          11.5,
+                          color: t.muted,
+                          height: 1.5,
+                        ),
+                        children: [
+                          TextSpan(
+                            text: tr(
+                              '瓶喂量只算能记毫升数的奶液（配方奶 / 瓶喂母乳），母乳亲喂按分钟另算，{when} ',
+                              {'when': isToday ? tr('今日') : tr('当天')},
+                            ),
+                          ),
+                          TextSpan(
+                            text: '${totals.breastMin}',
+                            style: YayaText.mono(
+                              t,
+                              11.5,
+                              color: t.fg,
+                              weight: FontWeight.w600,
+                            ),
+                          ),
+                          TextSpan(
+                            text: tr(' 分。{when}饮水 ', {
+                              'when': isToday ? tr('今日') : tr('当天'),
+                            }),
+                          ),
+                          TextSpan(
+                            text: state.isImperial
+                                ? trimNumber(
+                                    totals.waterMl / mlPerFlOz,
+                                    decimals: 1,
+                                  )
+                                : trimNumber(totals.waterMl, decimals: 0),
+                            style: YayaText.mono(
+                              t,
+                              11.5,
+                              color: t.fg,
+                              weight: FontWeight.w600,
+                            ),
+                          ),
+                          TextSpan(text: state.isImperial ? ' fl oz' : ' ml'),
+                          TextSpan(text: tr('，户外日晒 ')),
+                          TextSpan(
+                            text: '${totals.sunMin}',
+                            style: YayaText.mono(
+                              t,
+                              11.5,
+                              color: t.fg,
+                              weight: FontWeight.w600,
+                            ),
+                          ),
+                          TextSpan(text: tr(' 分。')),
+                        ],
+                      ),
                     ),
-                    MStat(value: '${totals.diaperCount}', label: '尿裤次'),
+                    const SizedBox(height: 8),
+                    MNote(
+                      tr(
+                        '以上数字由{scope}全部记录实时汇总，不设任何隐藏基数。'
+                        '长按概览可分享{share}。',
+                        {
+                          'scope': isToday ? tr('今日') : tr('这一天'),
+                          'share': isToday ? tr('今天') : tr('这一天'),
+                        },
+                      ),
+                      plain: true,
+                      hintId: 'today.overview',
+                    ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Text.rich(
-                  TextSpan(
-                    style: YayaText.body(t, 11.5, color: t.muted, height: 1.5),
-                    children: [
-                      TextSpan(
-                        text:
-                            '瓶喂量只算能记毫升数的奶液（配方奶 / 瓶喂母乳），母乳亲喂按分钟另算，${isToday ? '今日' : '当天'} ',
-                      ),
-                      TextSpan(
-                        text: '${totals.breastMin}',
-                        style: YayaText.mono(
-                          t,
-                          11.5,
-                          color: t.fg,
-                          weight: FontWeight.w600,
-                        ),
-                      ),
-                      TextSpan(text: ' 分。${isToday ? '今日' : '当天'}饮水 '),
-                      TextSpan(
-                        text: state.isImperial
-                            ? trimNumber(
-                                totals.waterMl / mlPerFlOz,
-                                decimals: 1,
-                              )
-                            : trimNumber(totals.waterMl, decimals: 0),
-                        style: YayaText.mono(
-                          t,
-                          11.5,
-                          color: t.fg,
-                          weight: FontWeight.w600,
-                        ),
-                      ),
-                      TextSpan(text: state.isImperial ? ' fl oz' : ' ml'),
-                      const TextSpan(text: '，户外日晒 '),
-                      TextSpan(
-                        text: '${totals.sunMin}',
-                        style: YayaText.mono(
-                          t,
-                          11.5,
-                          color: t.fg,
-                          weight: FontWeight.w600,
-                        ),
-                      ),
-                      const TextSpan(text: ' 分。'),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                MNote(
-                  '以上数字由${isToday ? '今日' : '这一天'}全部记录实时汇总，不设任何隐藏基数。'
-                  '长按概览可分享${isToday ? '今天' : '这一天'}。',
-                  plain: true,
-                  hintId: 'today.overview',
-                ),
-              ],
-            ),
-            ),
+              ),
             ),
           ),
           Gap.v9,
           MCard(
-            title: isToday ? '今日时间轴' : '当天时间轴',
-            meta: '24 小时 · ${_hhmmOf(state.dayStartMinutes)} 起',
+            title: isToday ? tr('今日时间轴') : tr('当天时间轴'),
+            meta: tr('24 小时 · {time} 起', {
+              'time': _hhmmOf(state.dayStartMinutes),
+            }),
             child: DayTimeline(
               dayKey: dayKey,
               entries: timelineEntries,
@@ -717,8 +745,8 @@ class _DayView extends StatelessWidget {
           Gap.v9,
           if (showSummary) ...[
             MCard(
-              title: isToday ? '今日小结' : '当日小结',
-              meta: '${date?.month ?? ''} 月 ${date?.day ?? ''} 日',
+              title: isToday ? tr('今日小结') : tr('当日小结'),
+              meta: date == null ? '' : fmtMonthDay(date),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -756,9 +784,13 @@ class _DayView extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            '只算「${state.baby?.name ?? '宝宝'}」'
-                            '${isToday ? '今天' : '${date?.month ?? ''} 月 ${date?.day ?? ''} 日'}'
-                            '（每天 ${_hhmmOf(state.dayStartMinutes)} 起算）的记录；没记的类别不显示。',
+                            tr('只算「{name}」{when}（每天 {time} 起算）的记录；没记的类别不显示。', {
+                              'name': state.baby?.name ?? tr('宝宝'),
+                              'when': isToday
+                                  ? tr('今天')
+                                  : (date == null ? '' : fmtMonthDay(date)),
+                              'time': _hhmmOf(state.dayStartMinutes),
+                            }),
                             style: YayaText.body(
                               t,
                               11,
@@ -776,7 +808,7 @@ class _DayView extends StatelessWidget {
                       alignment: Alignment.centerRight,
                       child: TextButton(
                         onPressed: state.dismissSummary,
-                        child: const Text('知道了'),
+                        child: Text(tr('知道了')),
                       ),
                     ),
                 ],
@@ -785,8 +817,16 @@ class _DayView extends StatelessWidget {
             Gap.v9,
           ],
           MCard(
-            title: isToday ? '今日记录' : '当天记录',
-            meta: '${entries.length} 条',
+            title: isToday ? tr('今日记录') : tr('当天记录'),
+            meta: trn(entries.length, '1 条', '{n} 条'),
+            trailing: IconButton(
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              tooltip: tr('搜索'),
+              icon: Icon(Icons.search, size: 17, color: t.muted),
+              onPressed: () => openHistorySearch(context),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -805,7 +845,9 @@ class _DayView extends StatelessWidget {
                     child: TextButton(
                       onPressed: onMore,
                       child: Text(
-                        '显示更多（还有 ${entries.length - shown.length} 条）',
+                        tr('显示更多（还有 {n} 条）', {
+                          'n': entries.length - shown.length,
+                        }),
                       ),
                     ),
                   ),
@@ -814,8 +856,15 @@ class _DayView extends StatelessWidget {
           ),
           const SizedBox(height: 9),
           MNote(
-            '育儿日以 ${_hhmmOf(state.dayStartMinutes)} 为界；跨夜记录按结束时刻归属。'
-            '数据只保存在本机，${isToday ? '今日' : '这一天'}共 ${entries.length} 条记录。',
+            tr(
+              '育儿日以 {time} 为界；跨夜记录按结束时刻归属。'
+              '数据只保存在本机，{scope}共 {count}。',
+              {
+                'time': _hhmmOf(state.dayStartMinutes),
+                'scope': isToday ? tr('今日') : tr('这一天'),
+                'count': trn(entries.length, '1 条记录', '{n} 条记录'),
+              },
+            ),
             hintId: 'today.footer',
           ),
         ],
@@ -824,13 +873,19 @@ class _DayView extends StatelessWidget {
   }
 
   String _metaOf(DateTime? date) {
-    if (isToday) return state.ageLabel;
+    if (isToday) {
+      final baby = state.baby;
+      if (baby == null) return '';
+      return baby.birth.isEmpty ? tr('未填生日') : fmtAgeDays(state.ageDays);
+    }
     if (date == null) return '';
     final birth = state.baby?.birth ?? '';
     final age = birth.isEmpty
         ? 0
         : ageDaysOf(birth, now: date.add(const Duration(hours: 12)));
-    return age > 0 ? '第 $age 天 · ${_weekdayOf(date)}' : _weekdayOf(date);
+    return age > 0
+        ? '${fmtAgeDays(age)} · ${fmtWeekday(date)}'
+        : fmtWeekday(date);
   }
 
   Widget _selectionBar(BuildContext context, Entry entry) {
@@ -847,7 +902,10 @@ class _DayView extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              '已选中 ${clockOf(entry.dateTime)} ${entryTitle(entry)}',
+              tr('已选中 {time} {title}', {
+                'time': clockOf(entry.dateTime),
+                'title': entryTitle(entry),
+              }),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: YayaText.body(t, 12, color: t.fg, weight: FontWeight.w500),
@@ -855,19 +913,19 @@ class _DayView extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => onEdit(state.categoryKeyOf(entry), entry),
-            child: const Text('编辑'),
+            child: Text(tr('编辑')),
           ),
           TextButton(
             onPressed: () => onDelete(entry),
             child: Text(
-              '删除',
+              tr('删除'),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
           IconButton(
             onPressed: () => onTap(entry),
             icon: const Icon(Icons.close, size: 16),
-            tooltip: '取消选中',
+            tooltip: tr('取消选中'),
           ),
         ],
       ),
@@ -876,5 +934,4 @@ class _DayView extends StatelessWidget {
 }
 
 String _hhmmOf(int minutes) =>
-    '${(minutes ~/ 60).toString().padLeft(2, '0')}:'
-    '${(minutes % 60).toString().padLeft(2, '0')}';
+    clockOf(DateTime(2000, 1, 1, minutes ~/ 60, minutes % 60));

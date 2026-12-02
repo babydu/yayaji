@@ -1,4 +1,7 @@
 import '../../data/models/entry.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../time/day_window.dart';
 
 /// 健康信号：逐项对齐旧版 `js/health-rules.js`（0.7.2）。
@@ -158,7 +161,7 @@ class HealthSignal {
   final int? doseNo;
 
   bool get isConsult => level == 'consult';
-  String get levelText => isConsult ? '建议咨询医生' : '观察';
+  String get levelText => isConsult ? tr('建议咨询医生') : tr('观察');
 }
 
 class VaxItem {
@@ -195,12 +198,12 @@ class VaxItem {
   String get key => '$name#$dose';
 
   String get statusText {
-    if (status == 'done') return '已接种';
-    if (status == 'delayed') return '已推迟';
-    if (booked) return '已预约';
-    if (dueDays < 0) return '已逾期 ${-dueDays} 天';
-    if (dueDays == 0) return '今天';
-    return '还剩 $dueDays 天';
+    if (status == 'done') return tr('已接种');
+    if (status == 'delayed') return tr('已推迟');
+    if (booked) return tr('已预约');
+    if (dueDays < 0) return trn(-dueDays, '已逾期 1 天', '已逾期 {n} 天');
+    if (dueDays == 0) return tr('今天');
+    return trn(dueDays, '还剩 1 天', '还剩 {n} 天');
   }
 }
 
@@ -250,9 +253,15 @@ class HealthResult {
   final int checkedPoop;
   final double checkedSleepH;
 
-  String get checkedText =>
-      '已检查：体温 $checkedTemp 次 · 尿裤 $checkedDiaper 次 · '
-      '大便 $checkedPoop 次 · 睡眠 ${checkedSleepH.toStringAsFixed(1)} 小时';
+  String get checkedText => tr(
+    '已检查：体温 {t} 次 · 尿裤 {d} 次 · 大便 {p} 次 · 睡眠 {s} 小时',
+    {
+      't': checkedTemp,
+      'd': checkedDiaper,
+      'p': checkedPoop,
+      's': checkedSleepH.toStringAsFixed(1),
+    },
+  );
 }
 
 int vaxLeadDaysOf(String raw) {
@@ -286,7 +295,9 @@ DateTime _birthDateOf(String birth, DateTime now) {
   return DateTime(now.year, now.month, now.day - ageDaysOf(birth, now: now));
 }
 
-String _attrText(Entry e) => e.attrs.values.join(' · ');
+/// 展示用属性文案：内置选项跟随语言，自定义选项原样。
+String _attrDisplay(Entry e) =>
+    e.attrs.values.map(displayAttr).join(' · ');
 
 bool _hasLoose(Entry e) => e.attrs.keys.contains(HealthRules.stoolLooseAttr) ||
     e.attrs.values.any((v) => v.contains(HealthRules.stoolLooseAttr));
@@ -380,7 +391,9 @@ VaxPlan buildVaxPlan({
         lastDate: base.lastDate,
         sourceId: delayed.id,
         status: 'delayed',
-        reason: _attrText(delayed).isEmpty ? '已推迟' : _attrText(delayed),
+        reason: _attrDisplay(delayed).isEmpty
+            ? tr('已推迟')
+            : _attrDisplay(delayed),
       ));
       continue;
     }
@@ -480,36 +493,58 @@ HealthResult evaluateHealth({
       );
   final sleepH = sleepMin / 60;
 
-  String sourceOf(Entry e, String what) =>
-      '来源：${clockOf(DateTime.fromMillisecondsSinceEpoch(e.ts))} $what';
+  String sourceOf(Entry e, String what) => tr('来源：{clock} {what}', {
+        'clock': clockOf(DateTime.fromMillisecondsSinceEpoch(e.ts)),
+        'what': what,
+      });
 
   if (ageKnown && tempEntries.isNotEmpty) {
     final e = tempEntries.first;
     final adjust = HealthRules.siteAdjustC[e.type] ?? 0;
     final eq = ((e.amount + adjust) * 10).round() / 10;
     final shown = e.amount.toStringAsFixed(1);
-    final ageLabel = young ? '0–3 月龄' : '3 月龄以上';
+    final ageLabel = young ? fmtMonthRange(0, 3) : tr('3 月龄以上');
     String level = '';
     String title = '';
     String body = '';
     if (eq >= tempRule.consultC) {
       level = 'consult';
-      title = '体温偏高，建议咨询医生';
-      body = '$ageLabel体温换算成腋温约 ${eq.toStringAsFixed(1)}°C，'
-          '达到 ${tempRule.consultC.toStringAsFixed(1)}°C。建议咨询医生'
-          '${young ? '，3 月龄以下发热应尽快评估' : '；若精神反应差、拒奶或呼吸急促请尽快就医'}。';
+      title = tr('体温偏高，建议咨询医生');
+      body = tr(
+        young
+            ? '{age}体温换算成腋温约 {eq}°C，达到 {consult}°C。'
+                '建议咨询医生，3 月龄以下发热应尽快评估。'
+            : '{age}体温换算成腋温约 {eq}°C，达到 {consult}°C。'
+                '建议咨询医生；若精神反应差、拒奶或呼吸急促请尽快就医。',
+        {
+          'age': ageLabel,
+          'eq': eq.toStringAsFixed(1),
+          'consult': tempRule.consultC.toStringAsFixed(1),
+        },
+      );
     } else if (eq >= tempRule.observeC) {
       level = 'observe';
-      title = '体温偏高，建议观察';
-      body = '$ageLabel体温换算成腋温约 ${eq.toStringAsFixed(1)}°C，'
-          '高于 ${tempRule.observeC.toStringAsFixed(1)}°C 的留意值。'
-          '建议复测并观察精神状态、吃奶与尿量；持续升高请咨询医生。';
+      title = tr('体温偏高，建议观察');
+      body = tr(
+        '{age}体温换算成腋温约 {eq}°C，高于 {observe}°C 的留意值。'
+        '建议复测并观察精神状态、吃奶与尿量；持续升高请咨询医生。',
+        {
+          'age': ageLabel,
+          'eq': eq.toStringAsFixed(1),
+          'observe': tempRule.observeC.toStringAsFixed(1),
+        },
+      );
     } else if (eq <= tempRule.lowC) {
       level = 'consult';
-      title = '体温偏低';
-      body = '体温换算成腋温约 ${eq.toStringAsFixed(1)}°C，'
-          '低于 ${tempRule.lowC.toStringAsFixed(1)}°C。注意保暖并复测；'
-          '若伴随反应差或拒奶，建议咨询医生。';
+      title = tr('体温偏低');
+      body = tr(
+        '体温换算成腋温约 {eq}°C，低于 {low}°C。注意保暖并复测；'
+        '若伴随反应差或拒奶，建议咨询医生。',
+        {
+          'eq': eq.toStringAsFixed(1),
+          'low': tempRule.lowC.toStringAsFixed(1),
+        },
+      );
     }
     if (level.isNotEmpty) {
       signals.add(HealthSignal(
@@ -518,7 +553,7 @@ HealthResult evaluateHealth({
         title: title,
         body: body,
         entryId: e.id,
-        sourceText: '${sourceOf(e, e.type)} $shown °C',
+        sourceText: '${sourceOf(e, displayType(e.type))} $shown °C',
         ts: e.ts,
       ));
     }
@@ -526,27 +561,44 @@ HealthResult evaluateHealth({
 
   if (abnormalStool.isNotEmpty) {
     final e = abnormalStool.first;
+    final attr = _attrDisplay(e);
     signals.add(HealthSignal(
       kind: 'stool',
       level: 'consult',
-      title: '大便性状需要关注',
-      body: '记录出现「${_attrText(e)}」。建议保留尿裤并咨询医生；'
-          '若伴随发热、频繁呕吐或精神差，请尽快就医。',
+      title: tr('大便性状需要关注'),
+      body: tr(
+        '记录出现「{attr}」。建议保留尿裤并咨询医生；'
+        '若伴随发热、频繁呕吐或精神差，请尽快就医。',
+        {'attr': attr},
+      ),
       entryId: e.id,
-      sourceText: sourceOf(e, '大便 ${_attrText(e).isEmpty ? e.type : _attrText(e)}'),
+      sourceText: sourceOf(
+        e,
+        tr('大便 {text}', {
+          'text': attr.isEmpty ? displayType(e.type) : attr,
+        }),
+      ),
       ts: e.ts,
     ));
   } else if (loose.length >= HealthRules.stoolObserveCount) {
     final e = loose.first;
+    final attr = _attrDisplay(e);
     signals.add(HealthSignal(
       kind: 'stool',
       level: 'observe',
-      title: '稀便次数偏多',
-      body: '今天已记录 ${loose.length} 次偏稀大便'
-          '（留意值 ${HealthRules.stoolObserveCount} 次）。'
-          '建议留意尿量与精神状态，必要时咨询医生。',
+      title: tr('稀便次数偏多'),
+      body: tr(
+        '今天已记录 {n} 次偏稀大便（留意值 {threshold} 次）。'
+        '建议留意尿量与精神状态，必要时咨询医生。',
+        {'n': loose.length, 'threshold': HealthRules.stoolObserveCount},
+      ),
       entryId: e.id,
-      sourceText: sourceOf(e, '大便 ${_attrText(e).isEmpty ? e.type : _attrText(e)}'),
+      sourceText: sourceOf(
+        e,
+        tr('大便 {text}', {
+          'text': attr.isEmpty ? displayType(e.type) : attr,
+        }),
+      ),
       ts: e.ts,
     ));
   }
@@ -568,13 +620,22 @@ HealthResult evaluateHealth({
       signals.add(HealthSignal(
         kind: 'urine',
         level: level,
-        title: level == 'consult' ? '尿量可能偏少' : '尿裤次数偏少',
-        body: '今天记录到 $wet 次尿湿（尿尿或混合），少于'
-            '${young ? '0–3 月龄' : '3 月龄以上'}参考的 $floor 次。'
-            '建议增加喂养并观察尿液颜色；'
-            '若尿量持续偏少或精神差，建议咨询医生。',
+        title: level == 'consult' ? tr('尿量可能偏少') : tr('尿裤次数偏少'),
+        body: tr(
+          '今天记录到 {wet} 次尿湿（尿尿或混合），少于{age}参考的 {floor} 次。'
+          '建议增加喂养并观察尿液颜色；'
+          '若尿量持续偏少或精神差，建议咨询医生。',
+          {
+            'wet': wet,
+            'age': young ? fmtMonthRange(0, 3) : tr('3 月龄以上'),
+            'floor': floor,
+          },
+        ),
         entryId: lastDiaper.id,
-        sourceText: sourceOf(lastDiaper, '换尿裤 ${lastDiaper.type}'),
+        sourceText: sourceOf(
+          lastDiaper,
+          tr('换尿裤 {type}', {'type': displayType(lastDiaper.type)}),
+        ),
         ts: lastDiaper.ts,
       ));
     }
@@ -583,17 +644,27 @@ HealthResult evaluateHealth({
   if (ageKnown && sleepH > 0) {
     final lastSleep = sleepEntries.isEmpty ? null : sleepEntries.first;
     final entryId = lastSleep?.id ?? '';
+    final ageLabel = young ? fmtMonthRange(0, 3) : tr('3 月龄以上');
     final source = lastSleep == null
-        ? '来源：今日睡眠记录'
-        : sourceOf(lastSleep, '睡眠 ${lastSleep.type}');
+        ? tr('来源：今日睡眠记录')
+        : sourceOf(
+            lastSleep,
+            tr('睡眠 {type}', {'type': displayType(lastSleep.type)}),
+          );
     if (sleepH < sleepConsult) {
       signals.add(HealthSignal(
         kind: 'sleep',
         level: 'consult',
-        title: '睡眠时长明显偏少',
-        body: '今天累计睡眠 ${sleepH.toStringAsFixed(1)} 小时，'
-            '低于${young ? '0–3 月龄' : '3 月龄以上'}提示线 $sleepConsult 小时。'
-            '可先排查环境与喂养；持续偏少建议咨询医生。',
+        title: tr('睡眠时长明显偏少'),
+        body: tr(
+          '今天累计睡眠 {h} 小时，低于{age}提示线 {limit} 小时。'
+          '可先排查环境与喂养；持续偏少建议咨询医生。',
+          {
+            'h': sleepH.toStringAsFixed(1),
+            'age': ageLabel,
+            'limit': sleepConsult,
+          },
+        ),
         entryId: entryId,
         sourceText: source,
         ts: lastSleep?.ts ?? now.millisecondsSinceEpoch,
@@ -602,10 +673,16 @@ HealthResult evaluateHealth({
       signals.add(HealthSignal(
         kind: 'sleep',
         level: 'observe',
-        title: '睡眠时长偏少',
-        body: '今天累计睡眠 ${sleepH.toStringAsFixed(1)} 小时，'
-            '低于${young ? '0–3 月龄' : '3 月龄以上'}留意值 $sleepObserve 小时。'
-            '建议观察接下来 24 小时的补觉情况。',
+        title: tr('睡眠时长偏少'),
+        body: tr(
+          '今天累计睡眠 {h} 小时，低于{age}留意值 {limit} 小时。'
+          '建议观察接下来 24 小时的补觉情况。',
+          {
+            'h': sleepH.toStringAsFixed(1),
+            'age': ageLabel,
+            'limit': sleepObserve,
+          },
+        ),
         entryId: entryId,
         sourceText: source,
         ts: lastSleep?.ts ?? now.millisecondsSinceEpoch,
@@ -626,19 +703,38 @@ HealthResult evaluateHealth({
     final overdue = item.dueDays < 0;
     final level =
         overdue && -item.dueDays > overdueDays ? 'consult' : 'observe';
+    final name = displayVax(item.name);
     signals.add(HealthSignal(
       kind: 'vax',
       level: level,
-      title: overdue ? '疫苗已过应种日' : '疫苗进入提醒期',
-      body: '${item.name} 第 ${item.dose} 剂，应种日 ${shortDate(item.due)}'
-          '${overdue ? '，已逾期 ${-item.dueDays} 天。' : '，提醒日 ${shortDate(item.reminderDate)}。'}'
-          '若已在其他门诊接种，请补记一条；具体安排请咨询接种门诊。',
+      title: overdue ? tr('疫苗已过应种日') : tr('疫苗进入提醒期'),
+      body: overdue
+          ? tr(
+              '{name} 第 {dose} 剂，应种日 {due}，已逾期 {n} 天。'
+              '若已在其他门诊接种，请补记一条；具体安排请咨询接种门诊。',
+              {
+                'name': name,
+                'dose': item.dose,
+                'due': shortDate(item.due),
+                'n': -item.dueDays,
+              },
+            )
+          : tr(
+              '{name} 第 {dose} 剂，应种日 {due}，提醒日 {reminder}。'
+              '若已在其他门诊接种，请补记一条；具体安排请咨询接种门诊。',
+              {
+                'name': name,
+                'dose': item.dose,
+                'due': shortDate(item.due),
+                'reminder': shortDate(item.reminderDate),
+              },
+            ),
       vaxName: item.name,
       doseNo: item.dose,
       entryId: item.sourceId,
       sourceText: item.sourceId.isNotEmpty
-          ? '来源：${item.name} 接种记录'
-          : '来源：疫苗计划（按出生日期推算）',
+          ? tr('来源：{name} 接种记录', {'name': name})
+          : tr('来源：疫苗计划（按出生日期推算）'),
       ts: now.millisecondsSinceEpoch,
     ));
   }

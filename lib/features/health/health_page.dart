@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../core/health/health_rules.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../../state/app_scope.dart';
 import '../../widgets/m_card.dart';
 import '../../widgets/m_note.dart';
@@ -35,10 +38,14 @@ class HealthPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           MCard(
-            title: '健康信号',
+            title: tr('健康信号'),
             meta: birthFilled
-                ? '${state.ageLabel} · '
-                    '${health.young ? '0–3 月龄' : '3 月龄以上'}'
+                ? tr('{age} · {band}', {
+                    'age': state.ageLabel,
+                    'band': health.young
+                        ? fmtMonthRange(0, 3)
+                        : tr('3 月龄以上'),
+                  })
                 : state.ageLabel,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -61,16 +68,18 @@ class HealthPage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '还没填出生日期',
+                            tr('还没填出生日期'),
                             style: YayaText.body(t, 13,
                                 weight: FontWeight.w600),
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            '体温、尿量与睡眠的阈值会随月龄不同，补上出生日期后'
-                            '才能按年龄段提示；补全前不做婴儿档的默认判断。'
-                            '大便性状不受月龄影响，仍会照常提示。'
-                            '可以在「我的 → 宝宝档案」里补上。',
+                            tr(
+                              '体温、尿量与睡眠的阈值会随月龄不同，补上出生日期后'
+                              '才能按年龄段提示；补全前不做婴儿档的默认判断。'
+                              '大便性状不受月龄影响，仍会照常提示。'
+                              '可以在「我的 → 宝宝档案」里补上。',
+                            ),
                             style: YayaText.body(t, 11.5,
                                 color: t.muted, height: 1.5),
                           ),
@@ -87,13 +96,16 @@ class HealthPage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('今天没有触发提醒',
+                          Text(tr('今天没有触发提醒'),
                               style: YayaText.body(t, 13,
                                   weight: FontWeight.w600)),
                           const SizedBox(height: 5),
                           Text(
-                            '${health.checkedText}。不出现提醒不代表绝对健康，'
-                            '宝宝状态以现场观察和医生判断为准。',
+                            tr(
+                              '{checked}。不出现提醒不代表绝对健康，'
+                              '宝宝状态以现场观察和医生判断为准。',
+                              {'checked': health.checkedText},
+                            ),
                             style: YayaText.body(t, 11.5,
                                 color: t.muted, height: 1.5),
                           ),
@@ -122,7 +134,7 @@ class HealthPage extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: TextButton(
                     onPressed: () => _showRules(context),
-                    child: const Text('判断标准与依据'),
+                    child: Text(tr('判断标准与依据')),
                   ),
                 ),
               ],
@@ -130,58 +142,71 @@ class HealthPage extends StatelessWidget {
           ),
           Gap.v9,
           MCard(
-            title: '疫苗计划',
+            title: tr('疫苗计划'),
             meta: birthFilled
-                ? '已接种 ${health.plan.done.length} · '
-                    '已预约 ${health.plan.booked.length} · '
-                    '待接种 ${health.plan.upcoming.length} · '
-                    '已逾期 ${health.plan.overdue.length}'
-                : '等待出生日期',
+                ? tr(
+                    '已接种 {done} · 已预约 {booked} · 待接种 {upcoming} · 已逾期 {overdue}',
+                    {
+                      'done': health.plan.done.length,
+                      'booked': health.plan.booked.length,
+                      'upcoming': health.plan.upcoming.length,
+                      'overdue': health.plan.overdue.length,
+                    },
+                  )
+                : tr('等待出生日期'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (!birthFilled)
                   Text(
-                    '出生日期还没填，填好后才能按应种月龄推算疫苗计划。'
-                    '可以在「我的 → 宝宝档案」里补上。',
+                    tr(
+                      '出生日期还没填，填好后才能按应种月龄推算疫苗计划。'
+                      '可以在「我的 → 宝宝档案」里补上。',
+                    ),
                     style: YayaText.body(t, 12, color: t.muted, height: 1.5),
                   )
                 else ...[
                   if (health.plan.booked.isNotEmpty)
                     _VaxGroup(
-                      title: '已预约',
+                      title: tr('已预约'),
                       items: health.plan.booked,
                       onTap: (item) => _openVax(context, item),
                     ),
                   if (health.plan.overdue.isNotEmpty)
                     _VaxGroup(
-                      title: '已逾期',
+                      title: tr('已逾期'),
                       items: health.plan.overdue,
                       onTap: (item) => _openVax(context, item),
                     ),
                   if (health.plan.upcoming.isNotEmpty)
                     _VaxGroup(
-                      title: '待接种',
+                      title: tr('待接种'),
                       items: health.plan.upcoming,
                       onTap: (item) => _openVax(context, item),
                     ),
                   if (health.plan.delayed.isNotEmpty)
                     _VaxGroup(
-                      title: '已推迟',
+                      title: tr('已推迟'),
                       items: health.plan.delayed,
                       onTap: (item) => _openVax(context, item),
                     ),
                   if (health.plan.done.isNotEmpty)
                     _VaxGroup(
-                      title: '已接种',
+                      title: tr('已接种'),
                       items: health.plan.done,
                       onTap: (item) => _openVax(context, item),
                     ),
                   const SizedBox(height: 8),
                   MNote(
-                    '建议提前 ${state.vaxLeadDays} 天安排；逾期超过 '
-                    '${state.vaxOverdueDays} 天会升级为「建议咨询医生」。'
-                    '疫苗提醒只按出生日期推算，不替代接种门诊的安排。',
+                    tr(
+                      '建议提前 {lead} 天安排；逾期超过 '
+                      '{over} 天会升级为「建议咨询医生」。'
+                      '疫苗提醒只按出生日期推算，不替代接种门诊的安排。',
+                      {
+                        'lead': state.vaxLeadDays,
+                        'over': state.vaxOverdueDays,
+                      },
+                    ),
                     hintId: 'health.vax',
                   ),
                 ],
@@ -226,7 +251,7 @@ class HealthPage extends StatelessWidget {
       );
     }
     if (saved == true && context.mounted) {
-      showToast(context, '已保存记录');
+      showToast(context, tr('已保存记录'));
     }
   }
 
@@ -247,7 +272,7 @@ class HealthPage extends StatelessWidget {
             vaxDose: item.dose,
           );
     if (saved == true && context.mounted) {
-      showToast(context, '已保存记录');
+      showToast(context, tr('已保存记录'));
     }
   }
 
@@ -256,51 +281,55 @@ class HealthPage extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('判断标准与依据'),
+        title: Text(tr('判断标准与依据')),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _rulesSection(t, '体温', [
-                '0–3 月龄：37.2°C 起留意，37.5°C 起建议咨询医生，低于 35.5°C 也要关注。',
-                '3 月龄以上：37.5°C 起留意，38.5°C 起建议咨询医生。',
-                '耳温减 0.3°C、额温加 0.1°C、肛温减 0.5°C 后，统一按腋温比较。',
+              _rulesSection(t, tr('体温'), [
+                tr('0–3 月龄：37.2°C 起留意，37.5°C 起建议咨询医生，低于 35.5°C 也要关注。'),
+                tr('3 月龄以上：37.5°C 起留意，38.5°C 起建议咨询医生。'),
+                tr('耳温减 0.3°C、额温加 0.1°C、肛温减 0.5°C 后，统一按腋温比较。'),
               ]),
-              _rulesSection(t, '尿裤与大便', [
-                '0–3 月龄每天少于 6 次尿裤、3 月龄以上少于 5 次会提示；'
-                    '比参考少 2 次及以上升级为建议咨询医生。',
-                '一天 3 次及以上「偏稀」大便提示观察；出现「有血丝」或「有黏液」直接建议咨询医生。',
+              _rulesSection(t, tr('尿裤与大便'), [
+                tr('0–3 月龄每天少于 6 次尿裤、3 月龄以上少于 5 次会提示；'
+                    '比参考少 2 次及以上升级为建议咨询医生。'),
+                tr('一天 3 次及以上「偏稀」大便提示观察；出现「有血丝」或「有黏液」直接建议咨询医生。'),
               ]),
-              _rulesSection(t, '睡眠', [
-                '0–3 月龄：低于 12 小时留意，低于 10 小时建议咨询医生。',
-                '3 月龄以上：低于 11 小时留意，低于 9 小时建议咨询医生。',
+              _rulesSection(t, tr('睡眠'), [
+                tr('0–3 月龄：低于 12 小时留意，低于 10 小时建议咨询医生。'),
+                tr('3 月龄以上：低于 11 小时留意，低于 9 小时建议咨询医生。'),
               ]),
-              _rulesSection(t, '疫苗', [
-                '按国家免疫规划常见程序与出生日期推算应种日。',
-                '提前 1 / 3 / 7 天进入提醒期；已推迟记录会标注原因。',
-                '超过设定的逾期天数会升级为建议咨询医生，具体安排以接种门诊为准。',
+              _rulesSection(t, tr('疫苗'), [
+                tr('按国家免疫规划常见程序与出生日期推算应种日。'),
+                tr('提前 1 / 3 / 7 天进入提醒期；已推迟记录会标注原因。'),
+                tr('超过设定的逾期天数会升级为建议咨询医生，具体安排以接种门诊为准。'),
               ]),
-              _rulesSection(t, '出牙', [
-                '出牙是正常发育，不是异常信号，所以这里不会因为它给提醒。',
-                '第一颗牙大多在 4–10 个月之间出，一岁半还没有出牙建议看儿保医生；'
-                    '出牙时间与顺序可以在「成长 → 出牙」里记。',
-                '出牙期流口水、爱咬东西、轻微烦躁都常见；如果发热到 38°C 以上，按体温那条判断。',
+              _rulesSection(t, tr('出牙'), [
+                tr('出牙是正常发育，不是异常信号，所以这里不会因为它给提醒。'),
+                tr('第一颗牙大多在 4–10 个月之间出，一岁半还没有出牙建议看儿保医生；'
+                    '出牙时间与顺序可以在「成长 → 出牙」里记。'),
+                tr('出牙期流口水、爱咬东西、轻微烦躁都常见；如果发热到 38°C 以上，按体温那条判断。'),
               ]),
               const SizedBox(height: 4),
-              Text('数据来源', style: YayaText.body(t, 12, weight: FontWeight.w600)),
+              Text(tr('数据来源'),
+                  style: YayaText.body(t, 12, weight: FontWeight.w600)),
               const SizedBox(height: 4),
               for (final s in kHealthSources)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 5),
                   child: Text(
-                    '· ${s.label}：${s.note}',
+                    tr('· {label}：{note}', {
+                      'label': s.label,
+                      'note': tr(s.note),
+                    }),
                     style: YayaText.body(t, 11, color: t.muted, height: 1.45),
                   ),
                 ),
               const SizedBox(height: 2),
               Text(
-                '这些提示只根据本机记录做粗略提醒，不构成诊断，也不能替代医生。',
+                tr('这些提示只根据本机记录做粗略提醒，不构成诊断，也不能替代医生。'),
                 style: YayaText.body(t, 11, color: t.muted, height: 1.45),
               ),
             ],
@@ -309,7 +338,7 @@ class HealthPage extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('知道了'),
+            child: Text(tr('知道了')),
           ),
         ],
       ),
@@ -350,12 +379,14 @@ class _EmptyState extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '今天还没有体温、尿裤或睡眠记录，暂时无从判断。'
-          '补一条体温或尿裤后，这里会自动给出提示。',
+          tr(
+            '今天还没有体温、尿裤或睡眠记录，暂时无从判断。'
+            '补一条体温或尿裤后，这里会自动给出提示。',
+          ),
           style: YayaText.body(t, 12, color: t.muted, height: 1.5),
         ),
         const SizedBox(height: 10),
-        OutlinedButton(onPressed: onRecord, child: const Text('去记一条')),
+        OutlinedButton(onPressed: onRecord, child: Text(tr('去记一条'))),
       ],
     );
   }
@@ -496,14 +527,17 @@ class _VaxGroup extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${shown[i].name} 第 ${shown[i].dose} 剂',
+                            tr('{name} 第 {dose} 剂', {
+                              'name': displayVax(shown[i].name),
+                              'dose': shown[i].dose,
+                            }),
                             style: YayaText.body(t, 12,
                                 weight: FontWeight.w600),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '应种 ${shortDate(shown[i].due)}'
-                            '${shown[i].lastDate.isNotEmpty ? ' · 上次 ${shown[i].lastDate}' : ''}',
+                            '${tr('应种 {due}', {'due': shortDate(shown[i].due)})}'
+                            '${shown[i].lastDate.isNotEmpty ? tr(' · 上次 {last}', {'last': shown[i].lastDate}) : ''}',
                             style: YayaText.mono(t, 10, color: t.muted),
                           ),
                         ],
@@ -512,9 +546,9 @@ class _VaxGroup extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       shown[i].status == 'done'
-                          ? '${shown[i].date} 已接种'
+                          ? tr('{date} 已接种', {'date': shown[i].date})
                           : shown[i].status == 'delayed'
-                              ? '已推迟'
+                              ? tr('已推迟')
                               : shown[i].statusText,
                       style: YayaText.body(
                         t,
@@ -534,7 +568,11 @@ class _VaxGroup extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 3),
               child: Text(
-                '另有 ${items.length - 4} 项，临近提醒时会显示在前面',
+                trn(
+                  items.length - 4,
+                  '另有 1 项，临近提醒时会显示在前面',
+                  '另有 {n} 项，临近提醒时会显示在前面',
+                ),
                 style: YayaText.body(t, 10.5, color: t.muted),
               ),
             ),

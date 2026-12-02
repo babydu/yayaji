@@ -1,26 +1,17 @@
 import '../../core/time/day_window.dart';
 import '../../data/models/entry.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 
-const Map<String, String> kCategoryLabels = {
-  'milk': '喂奶',
-  'diaper': '换尿裤',
-  'water': '喝水',
-  'sun': '晒太阳',
-  'sleep': '睡眠',
-  'vax': '疫苗',
-  'temp': '体温',
-  'measure': '测量',
-  'med': '用药',
-  'care': '洗护',
-  'tooth': '出牙',
-  'journal': '随手记',
-};
+/// 内置类别显示名。保留给只拿到类别 key 的地方用。
+const Map<String, String> kCategoryLabels = kBuiltinCategoryLabels;
 
 String categoryLabel(Entry e) {
   if (e.category == 'custom') {
-    return e.type.isEmpty ? '自定义记录' : e.type;
+    return e.type.isEmpty ? tr('自定义记录') : e.type;
   }
-  return kCategoryLabels[e.category] ?? '记录';
+  return displayCategoryLabel(e.category);
 }
 
 /// 时间线标题：喂奶 · 母乳右 / 疫苗 · 乙肝疫苗 / 用药 · 布洛芬
@@ -28,14 +19,18 @@ String entryTitle(Entry e) {
   if (e.category == 'custom') return categoryLabel(e);
   // 随手记只有一个固定类型，标题不必重复成「随手记 · 随手记」。
   if (e.category == 'journal') return categoryLabel(e);
+  final type = displayType(e.type);
   if (e.category == 'vax') {
-    final name = e.vaxName.isEmpty ? e.type : '${e.type} · ${e.vaxName}';
+    final name = e.vaxName.isEmpty
+        ? type
+        : '$type · ${displayVax(e.vaxName)}';
+    if (name.isEmpty) return categoryLabel(e);
     return '${categoryLabel(e)} · $name';
   }
   if (e.category == 'med' && e.medName.isNotEmpty) {
-    return '${categoryLabel(e)} · ${e.type} · ${e.medName}';
+    return '${categoryLabel(e)} · $type · ${e.medName}';
   }
-  return e.type.isEmpty ? categoryLabel(e) : '${categoryLabel(e)} · ${e.type}';
+  return type.isEmpty ? categoryLabel(e) : '${categoryLabel(e)} · $type';
 }
 
 String quantityText(double amount, String unit, {bool imperial = false}) {
@@ -47,7 +42,8 @@ String quantityText(double amount, String unit, {bool imperial = false}) {
   }
   final decimals = amount == amount.roundToDouble() ? 0 : 1;
   final text = trimNumber(amount, decimals: decimals);
-  return shownUnit.isEmpty ? text : '$text $shownUnit';
+  if (shownUnit.isEmpty) return text;
+  return '$text ${fmtUnit(shownUnit)}';
 }
 
 /// 时间线右侧数值。
@@ -64,10 +60,10 @@ String entryValue(Entry e, {bool imperial = false}) {
     case 'tooth':
       return '—';
     case 'vax':
-      return e.doseNo == null ? '—' : '第 ${e.doseNo} 剂';
+      return e.doseNo == null ? '—' : fmtDose(e.doseNo!);
     case 'measure':
       final n = [e.heightCm, e.weightKg, e.headCm].whereType<double>().length;
-      return '$n 项';
+      return fmtItemCount(n);
     case 'milk':
     case 'water':
     case 'temp':
@@ -81,7 +77,7 @@ String entryValue(Entry e, {bool imperial = false}) {
 /// 时间线副标题：记录人 + 属性 + 备注 + 起止时间。
 String entryMeta(Entry e) {
   final parts = <String>[];
-  if (e.operator.isNotEmpty) parts.add(e.operator);
+  if (e.operator.isNotEmpty) parts.add(displayOperator(e.operator));
   if (e.isSpan) {
     final start = DateTime.fromMillisecondsSinceEpoch(e.startTs!);
     final end = DateTime.fromMillisecondsSinceEpoch(e.endTs!);
@@ -89,14 +85,29 @@ String entryMeta(Entry e) {
   }
   if (e.category == 'measure') {
     final metrics = <String>[];
-    if (e.heightCm != null) metrics.add('身长 ${trimNumber(e.heightCm!)} cm');
-    if (e.weightKg != null) {
-      metrics.add('体重 ${trimNumber(e.weightKg!, decimals: 2)} kg');
+    if (e.heightCm != null) {
+      metrics.add(
+        tr('身长 {v} cm', {'v': trimNumber(e.heightCm!)}),
+      );
     }
-    if (e.headCm != null) metrics.add('头围 ${trimNumber(e.headCm!)} cm');
+    if (e.weightKg != null) {
+      metrics.add(
+        tr('体重 {v} kg', {'v': trimNumber(e.weightKg!, decimals: 2)}),
+      );
+    }
+    if (e.headCm != null) {
+      metrics.add(
+        tr('头围 {v} cm', {'v': trimNumber(e.headCm!)}),
+      );
+    }
     if (metrics.isNotEmpty) parts.add(metrics.join(' · '));
   } else if (e.attrs.isNotEmpty) {
-    parts.add(e.attrs.values.join(' · '));
+    final builtin = e.category != 'custom';
+    parts.add(
+      e.attrs.values
+          .map((v) => displayAttr(v, builtin: builtin))
+          .join(' · '),
+    );
   }
   if (e.note.isNotEmpty) parts.add(e.note);
   return parts.join(' · ');

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
 import '../../data/models/custom_category.dart';
+import '../../l10n/tr.dart';
 import '../../state/app_state.dart';
 
 /// 新建 / 编辑自定义类别。返回 true 表示确实写入或删除了数据。
@@ -106,15 +107,17 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
   void _addPreset() {
     final v = double.tryParse(_presetCtrl.text.trim().replaceAll(',', '.'));
     if (v == null || !v.isFinite || v <= 0) {
-      setState(() => _error = '常用数量请填一个大于 0 的数');
+      setState(() => _error = tr('常用数量请填一个大于 0 的数'));
       return;
     }
     if (_presets.contains(v)) {
-      setState(() => _error = '这个常用数量已经有了');
+      setState(() => _error = tr('这个常用数量已经有了'));
       return;
     }
     if (_presets.length >= kMaxCustomPresets) {
-      setState(() => _error = '常用数量最多填 $kMaxCustomPresets 个');
+      setState(
+        () => _error = tr('常用数量最多填 {n} 个', {'n': kMaxCustomPresets}),
+      );
       return;
     }
     setState(() {
@@ -175,20 +178,21 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('删除这个类别？'),
+        title: Text(tr('删除这个类别？')),
         content: Text(
-          '「${widget.category!.label}」会从记录入口里消失，'
-          '已经记过的条目不删，仍然能在时间线里查看和编辑。',
+          tr('「{name}」会从记录入口里消失，已经记过的条目不删，仍然能在时间线里查看和编辑。', {
+            'name': widget.category!.label,
+          }),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
+            child: Text(tr('取消')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              '删除',
+              tr('删除'),
               style: TextStyle(color: Theme.of(ctx).colorScheme.error),
             ),
           ),
@@ -219,14 +223,14 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      _isEdit ? '编辑自定义类别' : '新建自定义类别',
+                      _isEdit ? tr('编辑自定义类别') : tr('新建自定义类别'),
                       style: YayaText.display(t, 17),
                     ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(false),
                     icon: const Icon(Icons.close, size: 20),
-                    tooltip: '关闭',
+                    tooltip: tr('关闭'),
                   ),
                 ],
               ),
@@ -238,12 +242,17 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                   if (!_isEdit) ...[
                     _hintBox(
                       t,
-                      '这个类别用来记什么？\n'
-                      '比如「拍嗝」记次数、「黄疸观察」记数值。'
-                      '填好下面的名称和记法，以后就能像自带类别一样记录、看小结。',
+                      tr(
+                        '这个类别用来记什么？\n'
+                        '比如「拍嗝」记次数、「黄疸观察」记数值。'
+                        '填好下面的名称和记法，以后就能像自带类别一样记录、看小结。',
+                      ),
                     ),
                     const SizedBox(height: 12),
-                    Text('先用一个模板', style: YayaText.body(t, 12, color: t.muted)),
+                    Text(
+                      tr('先用一个模板'),
+                      style: YayaText.body(t, 12, color: t.muted),
+                    ),
                     const SizedBox(height: 6),
                     Wrap(
                       spacing: 8,
@@ -252,25 +261,25 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                         for (final tpl in kCustomTemplates)
                           _plainChip(
                             t,
-                            '${tpl.icon} ${tpl.label}',
+                            '${tpl.icon} ${tr(tpl.label)}',
                             onTap: () => _applyTemplate(tpl),
                           ),
                       ],
                     ),
                     const SizedBox(height: 14),
                   ],
-                  _label(t, '名称'),
+                  _label(t, tr('名称')),
                   const SizedBox(height: 6),
                   TextField(
                     controller: _nameCtrl,
                     maxLength: 8,
-                    decoration: const InputDecoration(
-                      hintText: '例如：拍嗝、黄疸观察',
+                    decoration: InputDecoration(
+                      hintText: tr('例如：拍嗝、黄疸观察'),
                       counterText: '',
                     ),
                   ),
                   const SizedBox(height: 14),
-                  _label(t, '图标'),
+                  _label(t, tr('图标')),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,
@@ -281,7 +290,7 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  _label(t, '颜色'),
+                  _label(t, tr('颜色')),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 10,
@@ -292,7 +301,7 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  _label(t, '按什么记'),
+                  _label(t, tr('按什么记')),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 8,
@@ -301,7 +310,7 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                       for (final md in kCustomMeasures)
                         _plainChip(
                           t,
-                          md.label,
+                          tr(md.label),
                           selected: md.id == _measure,
                           onTap: () => setState(() => _applyMeasure(md.id)),
                         ),
@@ -314,13 +323,13 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _label(t, '单位'),
+                            _label(t, tr('单位')),
                             const SizedBox(height: 6),
                             TextField(
                               controller: _unitCtrl,
                               maxLength: 6,
-                              decoration: const InputDecoration(
-                                hintText: '次 / ml / 分',
+                              decoration: InputDecoration(
+                                hintText: tr('次 / ml / 分'),
                                 counterText: '',
                               ),
                             ),
@@ -332,7 +341,7 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _label(t, '每按一次加多少'),
+                            _label(t, tr('每按一次加多少')),
                             const SizedBox(height: 6),
                             TextField(
                               controller: _stepCtrl,
@@ -349,7 +358,7 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '「每按一次加多少」决定加减按钮一次变多少；填 0.1 就能记一位小数。',
+                    tr('「每按一次加多少」决定加减按钮一次变多少；填 0.1 就能记一位小数。'),
                     style: YayaText.body(t, 11, color: t.muted, height: 1.4),
                   ),
                   const SizedBox(height: 14),
@@ -359,7 +368,7 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _label(t, '默认数量'),
+                            _label(t, tr('默认数量')),
                             const SizedBox(height: 6),
                             TextField(
                               controller: _amountCtrl,
@@ -377,7 +386,7 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _label(t, '常用数量'),
+                            _label(t, tr('常用数量')),
                             const SizedBox(height: 6),
                             Row(
                               children: [
@@ -388,8 +397,8 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                                         const TextInputType.numberWithOptions(
                                           decimal: true,
                                         ),
-                                    decoration: const InputDecoration(
-                                      hintText: '填一个数',
+                                    decoration: InputDecoration(
+                                      hintText: tr('填一个数'),
                                     ),
                                     onSubmitted: (_) => _addPreset(),
                                   ),
@@ -397,7 +406,7 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                                 const SizedBox(width: 6),
                                 TextButton(
                                   onPressed: _addPreset,
-                                  child: const Text('添加'),
+                                  child: Text(tr('添加')),
                                 ),
                               ],
                             ),
@@ -427,11 +436,11 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                     onChanged: _measure == 'duration'
                         ? (v) => setState(() => _span = v)
                         : null,
-                    title: const Text('记录开始和结束时间'),
+                    title: Text(tr('记录开始和结束时间')),
                     subtitle: Text(
                       _measure == 'duration'
-                          ? '记时长时打开，时间线会显示起止时刻。'
-                          : '只有「时长」可以记起止时间。',
+                          ? tr('记时长时打开，时间线会显示起止时刻。')
+                          : tr('只有「时长」可以记起止时间。'),
                       style: YayaText.body(t, 11, color: t.muted),
                     ),
                   ),
@@ -470,7 +479,7 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                                   .colorScheme
                                   .error,
                             ),
-                            child: const Text('删除这个类别'),
+                            child: Text(tr('删除这个类别')),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -480,7 +489,9 @@ class _CustomCategorySheetState extends State<CustomCategorySheet> {
                         child: FilledButton(
                           onPressed: _saving ? null : _save,
                           child: Text(
-                            _saving ? '保存中…' : (_isEdit ? '保存修改' : '创建类别'),
+                            _saving
+                                ? tr('保存中…')
+                                : (_isEdit ? tr('保存修改') : tr('创建类别')),
                           ),
                         ),
                       ),

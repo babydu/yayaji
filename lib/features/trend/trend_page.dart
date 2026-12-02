@@ -10,6 +10,10 @@ import '../../core/theme/yaya_theme.dart';
 import '../../core/time/day_window.dart';
 import '../../data/categories.dart';
 import '../../data/models/entry.dart';
+import '../../l10n/app_lang.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../../state/app_scope.dart';
 import '../../state/app_state.dart';
 import '../../widgets/m_card.dart';
@@ -32,15 +36,15 @@ enum _CompareBase { yesterday, weekAvg, lastWeek }
 
 extension on _CompareBase {
   String get label => switch (this) {
-    _CompareBase.yesterday => '昨天',
-    _CompareBase.weekAvg => '近 7 天均值',
-    _CompareBase.lastWeek => '上周同期',
+    _CompareBase.yesterday => tr('昨天'),
+    _CompareBase.weekAvg => tr('近 7 天均值'),
+    _CompareBase.lastWeek => tr('上周同期'),
   };
 
   String get shortLabel => switch (this) {
-    _CompareBase.yesterday => '昨天',
-    _CompareBase.weekAvg => '均值',
-    _CompareBase.lastWeek => '上周',
+    _CompareBase.yesterday => tr('昨天'),
+    _CompareBase.weekAvg => tr('均值'),
+    _CompareBase.lastWeek => tr('上周'),
   };
 }
 
@@ -148,7 +152,7 @@ class _TrendPageState extends State<TrendPage> {
           _rangeBar(t, range),
           const SizedBox(height: 7),
           Text(
-            '出牙、测量、用药、疫苗不跟随统计区间，已移到「健康 · 健康事项」。',
+            tr('出牙、测量、用药、疫苗不跟随统计区间，已移到「健康 · 健康事项」。'),
             style: YayaText.body(t, 10.5, color: t.muted, height: 1.45),
           ),
           Gap.v9,
@@ -175,26 +179,31 @@ class _TrendPageState extends State<TrendPage> {
           Gap.v9,
           _sectionHeader(
             t,
-            '日常统计',
-            '${range.spanText} · ${range.days} 天'
-                '${range.weekly ? ' · 按周汇总' : ''}',
+            tr('日常统计'),
+            tr('{span} · {n} 天{weekly}', {
+              'span': range.spanText,
+              'n': range.days,
+              'weekly': range.weekly ? tr(' · 按周汇总') : '',
+            }),
           ),
           Gap.v6,
           _metricChips(available),
           Gap.v9,
           if (entries == null)
             MCard(
-              title: '正在读取这段时间的记录…',
+              title: tr('正在读取这段时间的记录…'),
               meta: range.label,
-              child: MNote('数据只在本机读取，稍等一下。'),
+              child: MNote(tr('数据只在本机读取，稍等一下。')),
             )
           else if (entries.isEmpty)
             MCard(
-              title: '${range.label}还没有记录',
-              meta: '空态',
+              title: tr('{range}还没有记录', {'range': range.label}),
+              meta: tr('空态'),
               child: MNote(
-                '记下第一笔之后，这里会按类别生成走势图、均值与构成。'
-                '没有记录的日期按 0 计，不代表那天真的一无所记。',
+                tr(
+                  '记下第一笔之后，这里会按类别生成走势图、均值与构成。'
+                  '没有记录的日期按 0 计，不代表那天真的一无所记。',
+                ),
               ),
             )
           else ...[
@@ -312,8 +321,8 @@ class _TrendPageState extends State<TrendPage> {
       firstDate: DateTime(2018, 1, 1),
       lastDate: today,
       initialDateRange: DateTimeRange(start: start, end: end),
-      helpText: '选择统计区间',
-      saveText: '确定',
+      helpText: tr('选择统计区间'),
+      saveText: tr('确定'),
     );
     if (picked == null || !mounted) return;
 
@@ -323,7 +332,9 @@ class _TrendPageState extends State<TrendPage> {
     if (clamped.key != '$fromKey|$toKey') {
       showToast(
         context,
-        '最多统计 ${StatRange.maxSpanDays} 天，已截取最近一段',
+        tr('最多统计 {n} 天，已截取最近一段', {
+          'n': StatRange.maxSpanDays,
+        }),
       );
     }
     fromKey = clamped.fromKey;
@@ -349,31 +360,31 @@ class _TrendPageState extends State<TrendPage> {
           children: [
             _MetricChip(
               key: const ValueKey('trend-range-7'),
-              label: '近 7 天',
+              label: tr('近 7 天'),
               selected: _kind == StatRangeKind.d7,
               onTap: () => _selectKind(StatRangeKind.d7),
             ),
             _MetricChip(
               key: const ValueKey('trend-range-30'),
-              label: '近 30 天',
+              label: tr('近 30 天'),
               selected: _kind == StatRangeKind.d30,
               onTap: () => _selectKind(StatRangeKind.d30),
             ),
             _MetricChip(
               key: const ValueKey('trend-range-month'),
-              label: '本月',
+              label: tr('本月'),
               selected: _kind == StatRangeKind.thisMonth,
               onTap: () => _selectKind(StatRangeKind.thisMonth),
             ),
             _MetricChip(
               key: const ValueKey('trend-range-last-month'),
-              label: '上月',
+              label: tr('上月'),
               selected: _kind == StatRangeKind.lastMonth,
               onTap: () => _selectKind(StatRangeKind.lastMonth),
             ),
             _MetricChip(
               key: const ValueKey('trend-range-custom'),
-              label: '自定义',
+              label: tr('自定义'),
               selected: _kind == StatRangeKind.custom,
               onTap: () => _selectKind(StatRangeKind.custom),
             ),
@@ -381,8 +392,11 @@ class _TrendPageState extends State<TrendPage> {
         ),
         const SizedBox(height: 7),
         Text(
-          '${range.spanText} · ${range.days} 天'
-          '${range.weekly ? ' · 按周汇总' : ''}',
+          tr('{span} · {n} 天{weekly}', {
+            'span': range.spanText,
+            'n': range.days,
+            'weekly': range.weekly ? tr(' · 按周汇总') : '',
+          }),
           style: YayaText.mono(t, 10, color: t.muted),
         ),
       ],
@@ -428,7 +442,9 @@ class _TrendPageState extends State<TrendPage> {
 
   static String _shortDate(String dayKey) {
     final d = parseDayKey(dayKey);
-    return d == null ? dayKey : '${d.month}/${d.day}';
+    if (d == null) return dayKey;
+    if (kAppLang == AppLang.en) return fmtMonthDayCompact(d);
+    return '${d.month}/${d.day}';
   }
 
   /// 上一个等长周期：普通区间按长度向前平移；本月 / 上月按「日期对齐」，
@@ -448,8 +464,13 @@ class _TrendPageState extends State<TrendPage> {
       return (
         fromKey: fromKey,
         toKey: toKey,
-        label: '对比 ${_shortDate(fromKey)}–${_shortDate(toKey)}'
-            '${span < range.days ? '（按日期对齐，月末多出的天数不参与）' : ''}',
+        label: tr('对比 {from}–{to}{note}', {
+          'from': _shortDate(fromKey),
+          'to': _shortDate(toKey),
+          'note': span < range.days
+              ? tr('（按日期对齐，月末多出的天数不参与）')
+              : '',
+        }),
       );
     }
     final fromKey = shiftDayKey(range.fromKey, -range.days);
@@ -457,7 +478,11 @@ class _TrendPageState extends State<TrendPage> {
     return (
       fromKey: fromKey,
       toKey: toKey,
-      label: '对比 ${_shortDate(fromKey)}–${_shortDate(toKey)}',
+      label: tr('对比 {from}–{to}{note}', {
+        'from': _shortDate(fromKey),
+        'to': _shortDate(toKey),
+        'note': '',
+      }),
     );
   }
 
@@ -557,13 +582,16 @@ class _TrendPageState extends State<TrendPage> {
     _CompareSeries? compare,
   ) {
     final t = context.tokens;
-    final title = '${range.label}${m.title}';
+    final title = tr('{range}{title}', {
+      'range': range.label,
+      'title': m.title,
+    });
     final unit = _displayUnit(m, imperial);
 
     if (m.snapshot) {
       return MCard(
         title: title,
-        meta: '记录卡',
+        meta: tr('记录卡'),
         child: _SnapshotSection(metric: m.key, entries: entries),
       );
     }
@@ -592,7 +620,7 @@ class _TrendPageState extends State<TrendPage> {
     final chartValues = buckets != null
         ? [for (final b in buckets) b.value]
         : values;
-    final per = buckets != null ? '周' : '日';
+    final per = buckets != null ? tr('周') : tr('日');
     final bar = state.setting('chartType.${m.key}', 'line') == 'bar';
 
     // 上一周期的对比值：口径换算后，按与当前图表相同的列宽对齐。
@@ -619,43 +647,52 @@ class _TrendPageState extends State<TrendPage> {
 
     final summary = StringBuffer();
     if (average > 0) {
+      final maxPart = maxValue > 0
+          ? tr('，{which} {v} {unit}（{at}）', {
+              'which': buckets != null ? tr('单周最高') : tr('最高'),
+              'v': trimNumber(maxValue, decimals: decimals),
+              'unit': unit,
+              'at': buckets != null
+                  ? chartDays[maxIndex]
+                  : _shortDate(days[maxIndex]),
+            })
+          : '';
       summary.write(
-        '${range.label}平均 ${trimNumber(average, decimals: decimals)} '
-        '$unit / 日',
+        tr('{range}平均 {v} {unit} / 日{max}。', {
+          'range': range.label,
+          'v': trimNumber(average, decimals: decimals),
+          'unit': unit,
+          'max': maxPart,
+        }),
       );
-      if (maxValue > 0) {
-        summary.write(
-          '，${buckets != null ? '单周最高' : '最高'} '
-          '${trimNumber(maxValue, decimals: decimals)} $unit'
-          '（${buckets != null ? chartDays[maxIndex] : _shortDate(days[maxIndex])}）',
-        );
-      }
-      summary.write('。');
     } else {
-      summary.write('${range.label}没有这一类记录。');
+      summary.write(tr('{range}没有这一类记录。', {'range': range.label}));
     }
     if (m.note.isNotEmpty) summary.write(m.note);
     if (trend != null && trend.b.abs() > 0.005) {
       summary.write(
-        '趋势线平均每$per ${trend.b > 0 ? '增加' : '减少'} '
-        '${trimNumber(trend.b.abs(), decimals: 1)} $unit，'
-        '只是这段时间的方向提示，不是预测。',
+        tr('趋势线平均每{per}{dir} {v} {unit}，只是这段时间的方向提示，不是预测。', {
+          'per': per,
+          'dir': trend.b > 0 ? tr('增加') : tr('减少'),
+          'v': trimNumber(trend.b.abs(), decimals: 1),
+          'unit': unit,
+        }),
       );
     }
 
     return MCard(
       title: title,
-      meta: '$unit / $per',
+      meta: tr('{unit} / {per}', {'unit': unit, 'per': per}),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Text('图形', style: YayaText.mono(t, 10, color: t.muted)),
+              Text(tr('图形'), style: YayaText.mono(t, 10, color: t.muted)),
               const SizedBox(width: 7),
               _MetricChip(
                 key: const ValueKey('trend-chart-line'),
-                label: '折线',
+                label: tr('折线'),
                 selected: !bar,
                 onTap: () =>
                     state.setSetting('chartType.${m.key}', 'line'),
@@ -663,7 +700,7 @@ class _TrendPageState extends State<TrendPage> {
               const SizedBox(width: 6),
               _MetricChip(
                 key: const ValueKey('trend-chart-bar'),
-                label: '柱状',
+                label: tr('柱状'),
                 selected: bar,
                 onTap: () => state.setSetting('chartType.${m.key}', 'bar'),
               ),
@@ -692,12 +729,22 @@ class _TrendPageState extends State<TrendPage> {
           MNote(summary.toString()),
           if (compare != null && !compare.hasData) ...[
             const SizedBox(height: 7),
-            MNote('${compare.label}没有记录，暂时无从对比。', plain: true),
+            MNote(
+              tr('{label}没有记录，暂时无从对比。', {
+                'label': compare.label,
+              }),
+              plain: true,
+            ),
           ],
           const SizedBox(height: 7),
           MNote(
-            '${range.label}里有 $recordedDays 天有本机记录'
-            '${buckets != null ? '；按周汇总，每格是 7 天合计' : '；没有记录的日期按 0 计'}。',
+            tr('{range}里有 {n} 天有本机记录{tail}。', {
+              'range': range.label,
+              'n': recordedDays,
+              'tail': buckets != null
+                  ? tr('；按周汇总，每格是 7 天合计')
+                  : tr('；没有记录的日期按 0 计'),
+            }),
             plain: true,
             hintId: 'trend.chart',
           ),
@@ -731,17 +778,21 @@ class _TrendPageState extends State<TrendPage> {
     ];
     final total = slices.fold<double>(0, (a, s) => a + s.value);
     if (total <= 0) return const [];
+    final compUnit = displayUnit(data.unit);
 
     final widgets = <Widget>[
       Gap.v9,
       if (slices.length >= 2)
         MCard(
-          title: '${range.label}${data.title}',
-          meta: data.unit,
+          title: tr('{range}{title}', {
+            'range': range.label,
+            'title': data.title,
+          }),
+          meta: compUnit,
           child: _CompositionBody(
             slices: slices,
             total: total,
-            unit: data.unit,
+            unit: compUnit,
           ),
         ),
     ];
@@ -763,13 +814,16 @@ class _TrendPageState extends State<TrendPage> {
       widgets.add(Gap.v9);
       widgets.add(
         MCard(
-          title: '${range.label}按${range.weekly ? '周' : '天'}构成',
+          title: tr('{range}按{period}构成', {
+            'range': range.label,
+            'period': range.weekly ? tr('周') : tr('天'),
+          }),
           meta: data.title,
           child: _CompositionStack(
             columns: columns,
             slices: data.slices,
             palette: palette,
-            unit: data.unit,
+            unit: compUnit,
             note: _compositionNote(m.category, range.weekly),
           ),
         ),
@@ -789,15 +843,17 @@ class _TrendPageState extends State<TrendPage> {
 
   static String _compositionNote(String category, bool weekly) {
     final base = switch (category) {
-      'milk' => '每根柱子是当天的喂养次数，按亲喂、母乳瓶喂、配方奶、辅食分层。',
-      'sleep' => '睡眠按与 18:00–06:00 的重叠时长拆成夜间和白天，'
-          '各层相加等于当天睡眠总时长。',
-      'diaper' => '每根柱子是当天换尿裤的次数，按尿尿、拉屎、混合、干爽分层。',
-      'water' => '每根柱子是当天的喝水量，按白开水、水杯、吸管杯分层。',
+      'milk' => tr('每根柱子是当天的喂养次数，按亲喂、母乳瓶喂、配方奶、辅食分层。'),
+      'sleep' => tr('睡眠按与 18:00–06:00 的重叠时长拆成夜间和白天，'
+          '各层相加等于当天睡眠总时长。'),
+      'diaper' => tr('每根柱子是当天换尿裤的次数，按尿尿、拉屎、混合、干爽分层。'),
+      'water' => tr('每根柱子是当天的喝水量，按白开水、水杯、吸管杯分层。'),
       _ => '',
     };
     return weekly
-        ? '$base 区间超过 ${StatRange.weeklyThreshold} 天，每根柱子是 7 天合计。'
+        ? '$base ${tr('区间超过 {n} 天，每根柱子是 7 天合计。', {
+            'n': StatRange.weeklyThreshold,
+          })}'
         : base;
   }
 
@@ -815,7 +871,7 @@ class _TrendPageState extends State<TrendPage> {
       out.putIfAbsent(
         e.customCategoryId,
         () => CustomMetricDef(
-          label: e.type.isEmpty ? '自定义记录' : e.type,
+          label: e.type.isEmpty ? tr('自定义记录') : e.type,
           unit: e.unit.isEmpty ? '次' : e.unit,
           decimals: e.unit == '次' ? 0 : 1,
         ),
@@ -831,7 +887,7 @@ class _TrendPageState extends State<TrendPage> {
       imperial && m.unit == 'ml' ? v / mlPerFlOz : v;
 
   static String _displayUnit(DayMetric m, bool imperial) =>
-      imperial && m.unit == 'ml' ? 'fl oz' : m.unit;
+      imperial && m.unit == 'ml' ? 'fl oz' : displayUnit(m.unit);
 
   static int _displayDecimals(DayMetric m, bool imperial) =>
       imperial && m.unit == 'ml' ? 1 : m.decimals;
@@ -880,8 +936,8 @@ class _CompareCard extends StatelessWidget {
     }
 
     return MCard(
-      title: '今天 vs 对照',
-      meta: '${_shortDate(todayKey)} · 今天',
+      title: tr('今天 vs 对照'),
+      meta: tr('{date} · 今天', {'date': _shortDate(todayKey)}),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -900,7 +956,9 @@ class _CompareCard extends StatelessWidget {
           ),
           const SizedBox(height: 9),
           if (rows.isEmpty)
-            MNote('今天和${base.label}都没有可对比的记录。')
+            MNote(
+              tr('今天和{base}都没有可对比的记录。', {'base': base.label}),
+            )
           else ...[
             _headerRow(t),
             Divider(color: t.border, height: 13, thickness: 0.6),
@@ -910,9 +968,11 @@ class _CompareCard extends StatelessWidget {
             ],
           ],
           const SizedBox(height: 9),
-          const MNote(
-            '对比值按育儿日统计；基线为 0 时不显示百分比，用「—」表示。'
-            '近 7 天均值取今天之前的 7 天，没有记录的日期按 0 计。',
+          MNote(
+            tr(
+              '对比值按育儿日统计；基线为 0 时不显示百分比，用「—」表示。'
+              '近 7 天均值取今天之前的 7 天，没有记录的日期按 0 计。',
+            ),
             plain: true,
             hintId: 'trend.compare',
           ),
@@ -934,11 +994,11 @@ class _CompareCard extends StatelessWidget {
       children: [
         Expanded(
           flex: 4,
-          child: Text('指标', maxLines: 1, style: style),
+          child: Text(tr('指标'), maxLines: 1, style: style),
         ),
-        cell('今天'),
+        cell(tr('今天')),
         cell(base.shortLabel),
-        cell('变化'),
+        cell(tr('变化')),
       ],
     );
   }
@@ -993,13 +1053,20 @@ class _CompareCard extends StatelessWidget {
 
   static String _fmtMetric(DayMetric m, double v, bool imperial) {
     if (v == 0) return '—';
-    if (m.key == 'sleep') return '${trimNumber(v / 60, decimals: 1)} 小时';
+    if (m.key == 'sleep') {
+      return tr('{v} 小时', {
+        'v': trimNumber(v / 60, decimals: 1),
+      });
+    }
     if (m.unit == '°C') return '${v.toStringAsFixed(1)} °C';
     if (imperial && m.unit == 'ml') {
       return '${trimNumber(v / mlPerFlOz, decimals: 1)} fl oz';
     }
-    final unit = m.unit.isEmpty ? '次' : m.unit;
-    return '${trimNumber(v, decimals: m.decimals)} $unit';
+    final unit = displayUnit(m.unit.isEmpty ? '次' : m.unit);
+    return tr('{v} {unit}', {
+      'v': trimNumber(v, decimals: m.decimals),
+      'unit': unit,
+    });
   }
 
   static String _fmtDelta(DayMetric m, double cur, double ref) {
@@ -1036,13 +1103,21 @@ class _SleepStripCard extends StatelessWidget {
     }
 
     return MCard(
-      title: '睡眠条带',
-      meta: '最近 ${days.length} 天 · ${_clockOf(startMin)} → 次日 ${_clockOf(startMin)}',
+      title: tr('睡眠条带'),
+      meta: tr('最近 {n} 天 · {from} → 次日 {to}', {
+        'n': days.length,
+        'from': _clockOf(startMin),
+        'to': _clockOf(startMin),
+      }),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (rows.every((r) => r.minutes == 0))
-            const MNote('最近 7 天没有睡眠记录，记一段睡眠后这里会出现条带。')
+            MNote(
+              tr('最近 {n} 天没有睡眠记录，记一段睡眠后这里会出现条带。', {
+                'n': days.length,
+              }),
+            )
           else ...[
             for (final r in rows) _rowTile(t, r),
             const SizedBox(height: 5),
@@ -1052,21 +1127,37 @@ class _SleepStripCard extends StatelessWidget {
               spacing: 12,
               runSpacing: 5,
               children: [
-                _LegendItem(color: t.sleep, text: '睡眠'),
+                _LegendItem(color: t.sleep, text: tr('睡眠')),
                 _LegendItem(
                   color: t.border.withValues(alpha: 0.32),
-                  text: '夜间 ${_clockOf(startMin + 720)}–${_clockOf(startMin)}',
+                  text: tr('夜间 {from}–{to}', {
+                    'from': _clockOf(startMin + 720),
+                    'to': _clockOf(startMin),
+                  }),
                 ),
-                _LegendItem(color: t.sleep.withValues(alpha: 0.42), text: '不足 15 分钟'),
+                _LegendItem(
+                  color: t.sleep.withValues(alpha: 0.42),
+                  text: tr('不足 15 分钟'),
+                ),
               ],
             ),
             const SizedBox(height: 8),
             MNote(
-              '近 ${days.length} 天平均每夜 ${durationText(average.round())}'
-              '${longest == null ? '' : '，最长 ${durationText(longest.minutes)}'
-                  '（${_shortDate(longest.dayKey)}）'}。'
-              '条带按睡眠实际发生的时段绘制：一段跨夜睡眠整段画在它发生的那一夜，'
-              '与「今日概览」按醒来日累计的口径会差一天；夜醒次数按当夜记录统计。',
+              tr(
+                '近 {n} 天平均每夜 {avg}{longest}。'
+                '条带按睡眠实际发生的时段绘制：一段跨夜睡眠整段画在它发生的那一夜，'
+                '与「今日概览」按醒来日累计的口径会差一天；夜醒次数按当夜记录统计。',
+                {
+                  'n': days.length,
+                  'avg': durationText(average.round()),
+                  'longest': longest == null
+                      ? ''
+                      : tr('，最长 {dur}（{date}）', {
+                          'dur': durationText(longest.minutes),
+                          'date': _shortDate(longest.dayKey),
+                        }),
+                },
+              ),
               hintId: 'trend.sleepStrip',
             ),
           ],
@@ -1119,9 +1210,13 @@ class _SleepStripCard extends StatelessWidget {
 
   Widget _rowTile(AppTokens t, _SleepRow row) {
     final bits = <String>[];
-    bits.add(row.minutes > 0 ? durationText(row.minutes) : '无睡眠');
-    if (row.segments.isNotEmpty) bits.add('${row.segments.length} 段');
-    if (row.wakeCount > 0) bits.add('夜醒 ${row.wakeCount} 次');
+    bits.add(row.minutes > 0 ? durationText(row.minutes) : tr('无睡眠'));
+    if (row.segments.isNotEmpty) {
+      bits.add(tr('{n} 段', {'n': row.segments.length}));
+    }
+    if (row.wakeCount > 0) {
+      bits.add(tr('夜醒 {n} 次', {'n': row.wakeCount}));
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 7),
       child: Column(
@@ -1290,7 +1385,7 @@ class _CompareLegend extends StatelessWidget {
         const SizedBox(width: 5),
         Expanded(
           child: Text(
-            '浅色 = $label',
+            tr('浅色 = {label}', {'label': label}),
             style: YayaText.mono(t, 10, color: t.muted),
           ),
         ),
@@ -1433,7 +1528,7 @@ class _TrendChart extends StatelessWidget {
       'ml' || 'fl oz' => maxValue <= 500
           ? 50.0
           : (maxValue <= 1500 ? 100.0 : 500.0),
-      '分' => maxValue <= 240 ? 30.0 : 60.0,
+      '分' || 'min' => maxValue <= 240 ? 30.0 : 60.0,
       '克' || 'g/ml' => maxValue <= 100 ? 20.0 : 50.0,
       _ => maxValue <= 10 ? 2.0 : 5.0,
     };
@@ -1877,8 +1972,11 @@ class _CompositionStack extends StatelessWidget {
     );
 
     return Semantics(
-      label: '按天构成堆叠图，共 ${columns.length} 根柱子，'
-          '最高合计 ${trimNumber(maxTotal, decimals: 0)} $unit',
+      label: tr('按天构成堆叠图，共 {n} 根柱子，最高合计 {v} {unit}', {
+        'n': columns.length,
+        'v': trimNumber(maxTotal, decimals: 0),
+        'unit': unit,
+      }),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -2082,7 +2180,11 @@ class _TempChart extends StatelessWidget {
       for (final list in byDay.values) ...list,
     ];
     if (all.isEmpty) {
-      return const MNote('近 7 天没有体温记录，记一次体温后这里会出现区间点图。');
+      return MNote(
+        tr('近 {n} 天没有体温记录，记一次体温后这里会出现区间点图。', {
+          'n': days.length,
+        }),
+      );
     }
     final minV = all.reduce(math.min);
     final maxV = all.reduce(math.max);
@@ -2200,9 +2302,15 @@ class _TempChart extends StatelessWidget {
         ),
         const SizedBox(height: 9),
         MNote(
-          '近 ${days.length} 天共 ${all.length} 次测量，最高 '
-          '${maxV.toStringAsFixed(1)} °C；竖线是当天的最低到最高。'
-          '37.5 °C 以上视为发热。',
+          tr(
+            '近 {n} 天共 {m} 次测量，最高 {v} °C；竖线是当天的最低到最高。'
+            '37.5 °C 以上视为发热。',
+            {
+              'n': days.length,
+              'm': all.length,
+              'v': maxV.toStringAsFixed(1),
+            },
+          ),
         ),
       ],
     );
@@ -2300,7 +2408,7 @@ class _SnapshotSection extends StatelessWidget {
         if (e.category == metric) e,
     ]..sort((a, b) => b.ts.compareTo(a.ts));
     if (items.isEmpty) {
-      return const MNote('所选范围内没有这类记录。');
+      return MNote(tr('所选范围内没有这类记录。'));
     }
 
     if (metric == 'vax') {
@@ -2313,17 +2421,18 @@ class _SnapshotSection extends StatelessWidget {
         children: [
           MStatGrid(
             stats: [
-              MStat(value: '${counts['done'] ?? 0}', label: '已接种'),
-              MStat(value: '${counts['booked'] ?? 0}', label: '已预约'),
-              MStat(value: '${counts['delayed'] ?? 0}', label: '已推迟'),
+              MStat(value: '${counts['done'] ?? 0}', label: tr('已接种')),
+              MStat(value: '${counts['booked'] ?? 0}', label: tr('已预约')),
+              MStat(value: '${counts['delayed'] ?? 0}', label: tr('已推迟')),
             ],
           ),
           const SizedBox(height: 9),
           for (final e in items.take(4))
             _line(
               t,
-              '${_shortDate(e.dayKey)} · ${e.vaxName.isEmpty ? e.type : e.vaxName}',
-              e.doseNo == null ? e.type : '第 ${e.doseNo} 剂',
+              '${_shortDate(e.dayKey)} · '
+              '${e.vaxName.isEmpty ? displayType(e.type) : displayVax(e.vaxName)}',
+              e.doseNo == null ? displayType(e.type) : fmtDose(e.doseNo!),
             ),
         ],
       );
@@ -2336,10 +2445,10 @@ class _SnapshotSection extends StatelessWidget {
         children: [
           MStatGrid(
             stats: [
-              MStat(value: '${items.length}', label: '出牙记录'),
+              MStat(value: '${items.length}', label: tr('出牙记录')),
               MStat(
                 value: '${items.expand((e) => e.attrs.keys.where(positions.contains)).toSet().length}',
-                label: '牙位',
+                label: tr('牙位'),
               ),
             ],
           ),
@@ -2347,8 +2456,11 @@ class _SnapshotSection extends StatelessWidget {
           for (final e in items.take(4))
             _line(
               t,
-              '${_shortDate(e.dayKey)} · ${e.type}',
-              e.attrs.keys.where(positions.contains).join('、'),
+              '${_shortDate(e.dayKey)} · ${displayType(e.type)}',
+              e.attrs.keys
+                  .where(positions.contains)
+                  .map(displayAttr)
+                  .join(tr('、')),
             ),
         ],
       );
@@ -2364,26 +2476,28 @@ class _SnapshotSection extends StatelessWidget {
               value: latest.heightCm == null
                   ? '—'
                   : '${trimNumber(latest.heightCm!, decimals: 1)} cm',
-              label: '身长',
+              label: displayField('身长'),
             ),
             MStat(
               value: latest.weightKg == null
                   ? '—'
                   : '${trimNumber(latest.weightKg!, decimals: 2)} kg',
-              label: '体重',
+              label: displayField('体重'),
             ),
             MStat(
               value: latest.headCm == null
                   ? '—'
                   : '${trimNumber(latest.headCm!, decimals: 1)} cm',
-              label: '头围',
+              label: displayField('头围'),
             ),
           ],
         ),
         const SizedBox(height: 9),
         MNote(
-          '所选范围内共 ${items.length} 次测量，最近一次在 '
-          '${_shortDate(latest.dayKey)}。',
+          tr('所选范围内共 {n} 次测量，最近一次在 {date}。', {
+            'n': items.length,
+            'date': _shortDate(latest.dayKey),
+          }),
         ),
       ],
     );
@@ -2508,22 +2622,25 @@ class _DayNightCard extends StatelessWidget {
     final total = dayN + nightN;
     final pct = total > 0 ? ((nightN / total) * 100).round() : 0;
     return MCard(
-      title: '今日日间与夜间',
-      meta: '今日',
+      title: tr('今日日间与夜间'),
+      meta: tr('今日'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           MStatGrid(
             stats: [
-              MStat(value: '$dayN', label: '日间记录'),
-              MStat(value: '$nightN', label: '夜间记录'),
-              MStat(value: '$pct%', label: '夜间占比'),
+              MStat(value: '$dayN', label: tr('日间记录')),
+              MStat(value: '$nightN', label: tr('夜间记录')),
+              MStat(value: '$pct%', label: tr('夜间占比')),
             ],
           ),
           const SizedBox(height: 9),
           Text(
-            '今日列表共 $total 条记录，其中 $nightN 条落在夜间（18:00 – 次日 06:00）。'
-            '夜间占比高通常意味着夜醒频繁。',
+            tr(
+              '今日列表共 {total} 条记录，其中 {night} 条落在夜间（18:00 – 次日 06:00）。'
+              '夜间占比高通常意味着夜醒频繁。',
+              {'total': total, 'night': nightN},
+            ),
             style: YayaText.body(t, 11.5, color: t.muted, height: 1.5),
           ),
         ],
@@ -2535,14 +2652,17 @@ class _DayNightCard extends StatelessWidget {
 String _shortDate(String key) {
   final parts = key.split('-');
   if (parts.length != 3) return key;
+  if (kAppLang == AppLang.en) {
+    final d = parseDayKey(key);
+    if (d != null) return fmtMonthDayCompact(d);
+  }
   return '${int.tryParse(parts[1]) ?? parts[1]}/${int.tryParse(parts[2]) ?? parts[2]}';
 }
 
 String _weekdayShort(String key) {
   final d = parseDayKey(key);
   if (d == null) return '';
-  const names = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-  return names[d.weekday - 1];
+  return fmtWeekday(d);
 }
 
 /// 一天内的分钟数 → 两位小时数，如 390 → '06'。

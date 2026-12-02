@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/entry.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../time/day_window.dart';
 import 'stat_range.dart';
 
@@ -86,7 +88,7 @@ CompositionData? compositionOf({
         }
       }
       return CompositionData(
-        title: '喂养构成',
+        title: tr('喂养构成'),
         unit: '次',
         slices: _slices(_milkKeys, _milkLabels, values),
       );
@@ -106,7 +108,7 @@ CompositionData? compositionOf({
         day += split.day;
       }
       return CompositionData(
-        title: '睡眠构成',
+        title: tr('睡眠构成'),
         unit: '分',
         slices: _slices(_sleepKeys, _sleepLabels, [night, day]),
       );
@@ -118,7 +120,7 @@ CompositionData? compositionOf({
         values[_diaperIndex(e)]++;
       }
       return CompositionData(
-        title: '尿裤构成',
+        title: tr('尿裤构成'),
         unit: '次',
         slices: _slices(_diaperKeys, _diaperLabels, values),
       );
@@ -131,7 +133,7 @@ CompositionData? compositionOf({
         values[_waterIndex(e)] += v;
       }
       return CompositionData(
-        title: '喝水构成',
+        title: tr('喝水构成'),
         unit: imperial ? 'fl oz' : 'ml',
         slices: _slices(_waterKeys, _waterLabels, values),
       );
@@ -197,7 +199,7 @@ List<CompositionSlice> _slices(
   for (var i = 0; i < keys.length; i++)
     CompositionSlice(
       key: keys[i],
-      label: labels[i],
+      label: displayType(labels[i]),
       value: values[i],
       index: i,
     ),

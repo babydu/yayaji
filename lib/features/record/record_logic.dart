@@ -2,6 +2,7 @@ import '../../core/time/day_window.dart';
 import '../../data/categories.dart';
 import '../../data/dao/last_used_dao.dart';
 import '../../data/models/entry.dart';
+import '../../l10n/tr.dart';
 
 /// 时段记录的校验结果。规则照搬 Web 版 spanInfoOf：
 /// 结束日期早于开始日期 → 报错；同一天结束 ≤ 开始 → 自动顺延到第二天；
@@ -62,15 +63,15 @@ SpanCheck checkSpan({
 String spanErrorText(String reason) {
   switch (reason) {
     case 'empty':
-      return '请填写完整的开始/结束日期与时刻';
+      return tr('请填写完整的开始/结束日期与时刻');
     case 'order':
-      return '结束时间早于开始时间，请检查日期';
+      return tr('结束时间早于开始时间，请检查日期');
     case 'max':
-      return '单段时长不能超过 24 小时，请检查起止日期';
+      return tr('单段时长不能超过 24 小时，请检查起止日期');
     case 'future':
-      return '结束时间不能晚于现在';
+      return tr('结束时间不能晚于现在');
   }
-  return '时间填写有误';
+  return tr('时间填写有误');
 }
 
 /// 是否按英制展示这个类型：只有允许换算的 ml 才走 fl oz。

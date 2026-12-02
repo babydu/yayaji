@@ -17,6 +17,9 @@ import '../../data/models/baby.dart';
 import '../../data/models/custom_category.dart';
 import '../../data/models/family_member.dart';
 import '../../data/transfer/backup_service.dart';
+import '../../l10n/app_lang.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../../state/app_scope.dart';
 import '../../state/app_state.dart';
 import '../../state/reminder_controller.dart';
@@ -26,6 +29,7 @@ import '../../widgets/m_note.dart';
 import '../../widgets/m_toast.dart';
 import '../record/custom_category_sheet.dart';
 import '../growth/growth_peek.dart';
+import '../history/history_search_page.dart';
 import 'avatar_editor_sheet.dart';
 
 class MePage extends StatelessWidget {
@@ -43,8 +47,11 @@ class MePage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           MCard(
-            title: '宝宝档案',
-            meta: '${state.babies.length} / ${AppState.maxBabies} 个档案',
+            title: tr('宝宝档案'),
+            meta: tr('{a} / {b} 个档案', {
+              'a': state.babies.length,
+              'b': AppState.maxBabies,
+            }),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -58,20 +65,21 @@ class MePage extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            baby?.name ?? '未建档案',
+                            baby?.name ?? tr('未建档案'),
                             style: YayaText.display(t, 20, height: 1.2),
                           ),
                           const SizedBox(height: 3),
                           Text(
                             baby == null
-                                ? '先建立宝宝档案'
-                                : '${state.ageLabel} · ${baby.gender}',
+                                ? tr('先建立宝宝档案')
+                                : '${state.ageLabel} · '
+                                      '${displayAttr(baby.gender)}',
                             style: YayaText.body(t, 12, color: t.muted),
                           ),
                           if (baby != null && baby.birth.isNotEmpty) ...[
                             const SizedBox(height: 2),
                             Text(
-                              '出生 ${baby.birth}',
+                              tr('出生 {date}', {'date': baby.birth}),
                               style: YayaText.mono(t, 10.5, color: t.muted),
                             ),
                           ],
@@ -93,7 +101,10 @@ class MePage extends StatelessWidget {
                             vertical: 8,
                           ),
                         ),
-                        child: Text('编辑', style: YayaText.body(t, 12)),
+                        child: Text(
+                          tr('编辑'),
+                          style: YayaText.body(t, 12),
+                        ),
                       ),
                   ],
                 ),
@@ -113,7 +124,9 @@ class MePage extends StatelessWidget {
                           size: 15,
                         ),
                         label: Text(
-                          baby.avatarPath.isEmpty ? '上传照片' : '更换照片',
+                          baby.avatarPath.isEmpty
+                              ? tr('上传照片')
+                              : tr('更换照片'),
                         ),
                         style: _avatarButtonStyle(t),
                       ),
@@ -121,26 +134,28 @@ class MePage extends StatelessWidget {
                         OutlinedButton.icon(
                           onPressed: () => _editAvatar(context, state, baby),
                           icon: const Icon(Icons.crop_rotate, size: 15),
-                          label: const Text('编辑照片'),
+                          label: Text(tr('编辑照片')),
                           style: _avatarButtonStyle(t),
                         ),
                       OutlinedButton.icon(
                         onPressed: () => _openAlbum(context, state),
                         icon: const Icon(Icons.photo_library_outlined, size: 15),
-                        label: const Text('成长相册'),
+                        label: Text(tr('成长相册')),
                         style: _avatarButtonStyle(t),
                       ),
                       if (baby.avatarPath.isNotEmpty)
                         TextButton(
                           onPressed: () => _removeAvatar(context, state, baby),
-                          child: const Text('移除照片'),
+                          child: Text(tr('移除照片')),
                         ),
                     ],
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '选图后可拖动、双指缩放并左右转 90°，保存时裁成正方形并压缩为 '
-                    '256×256 JPEG，只保存在本机。',
+                    tr(
+                      '选图后可拖动、双指缩放并左右转 90°，保存时裁成正方形并压缩为 '
+                      '256×256 JPEG，只保存在本机。',
+                    ),
                     style: YayaText.body(t, 11, color: t.muted, height: 1.45),
                   ),
                 ],
@@ -151,20 +166,32 @@ class MePage extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _Fact(
-                        label: '全部记录',
-                        value: '${state.totalEntries} 条',
+                        label: tr('全部记录'),
+                        value: trn(
+                          state.totalEntries,
+                          '1 条',
+                          '{n} 条',
+                        ),
                       ),
                     ),
                     Expanded(
                       child: _Fact(
-                        label: '今日记录',
-                        value: '${state.todayEntries.length} 条',
+                        label: tr('今日记录'),
+                        value: trn(
+                          state.todayEntries.length,
+                          '1 条',
+                          '{n} 条',
+                        ),
                       ),
                     ),
                     Expanded(
                       child: _Fact(
-                        label: '家庭成员',
-                        value: '${state.familyMembers.length} 人',
+                        label: tr('家庭成员'),
+                        value: trn(
+                          state.familyMembers.length,
+                          '1 人',
+                          '{n} 人',
+                        ),
                       ),
                     ),
                   ],
@@ -198,8 +225,10 @@ class MePage extends StatelessWidget {
                                 ),
                                 Text(
                                   b.birth.isEmpty
-                                      ? '${b.gender} · 未填出生日期'
-                                      : '${b.gender} · 出生 ${b.birth}',
+                                      ? '${displayAttr(b.gender)} · '
+                                            '${tr('未填出生日期')}'
+                                      : '${displayAttr(b.gender)} · '
+                                            '${tr('出生 {date}', {'date': b.birth})}',
                                   style: YayaText.mono(t, 10, color: t.muted),
                                 ),
                               ],
@@ -216,12 +245,12 @@ class MePage extends StatelessWidget {
                             )
                           else
                             Text(
-                              '切换',
+                              tr('切换'),
                               style: YayaText.body(t, 11.5, color: t.muted),
                             ),
                           if (state.babies.length > 1)
                             PopupMenuButton<String>(
-                              tooltip: '删除档案',
+                              tooltip: tr('删除档案'),
                               icon: Icon(
                                 Icons.more_horiz,
                                 size: 18,
@@ -230,10 +259,10 @@ class MePage extends StatelessWidget {
                               padding: EdgeInsets.zero,
                               onSelected: (_) =>
                                   _confirmDeleteBaby(context, state, b),
-                              itemBuilder: (_) => const [
+                              itemBuilder: (_) => [
                                 PopupMenuItem(
                                   value: 'delete',
-                                  child: Text('删除档案'),
+                                  child: Text(tr('删除档案')),
                                 ),
                               ],
                             ),
@@ -244,11 +273,15 @@ class MePage extends StatelessWidget {
                 const SizedBox(height: 6),
                 OutlinedButton.icon(
                   onPressed: state.babies.length >= AppState.maxBabies
-                      ? () =>
-                            showToast(context, '最多 ${AppState.maxBabies} 个宝宝档案')
+                      ? () => showToast(
+                          context,
+                          tr('最多 {n} 个宝宝档案', {
+                            'n': AppState.maxBabies,
+                          }),
+                        )
                       : () => _openBabyDialog(context, state),
                   icon: const Icon(Icons.add, size: 16),
-                  label: const Text('新建宝宝档案'),
+                  label: Text(tr('新建宝宝档案')),
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: t.border),
                     foregroundColor: t.fg,
@@ -260,7 +293,9 @@ class MePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 7),
                 Text(
-                  '记录、里程碑与上次用量都按宝宝隔离；新建后自动切换过去。',
+                  tr(
+                    '记录、里程碑与上次用量都按宝宝隔离；新建后自动切换过去。',
+                  ),
                   style: YayaText.body(t, 11, color: t.muted, height: 1.5),
                 ),
               ],
@@ -268,9 +303,11 @@ class MePage extends StatelessWidget {
           ),
           Gap.v9,
           _FoldCard(
-            title: '家庭成员',
-            meta:
-                '${state.familyMembers.length} / ${AppState.maxFamilyMembers} 位',
+            title: tr('家庭成员'),
+            meta: tr('{a} / {b} 位', {
+              'a': state.familyMembers.length,
+              'b': AppState.maxFamilyMembers,
+            }),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -294,7 +331,7 @@ class MePage extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                m.role.isEmpty ? '家人' : m.role,
+                                m.role.isEmpty ? tr('家人') : m.role,
                                 style: YayaText.body(t, 10.5, color: t.muted),
                               ),
                             ],
@@ -311,7 +348,7 @@ class MePage extends StatelessWidget {
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              '默认记录人',
+                              tr('默认记录人'),
                               style: YayaText.mono(
                                 t,
                                 9.5,
@@ -324,13 +361,16 @@ class MePage extends StatelessWidget {
                             onPressed: () async {
                               await state.setDefaultOperator(m.name);
                               if (context.mounted) {
-                                showToast(context, '默认记录人：${m.name}');
+                                showToast(
+                                  context,
+                                  tr('默认记录人：{name}', {'name': m.name}),
+                                );
                               }
                             },
-                            child: const Text('设为默认'),
+                            child: Text(tr('设为默认')),
                           ),
                         IconButton(
-                          tooltip: '删除成员',
+                          tooltip: tr('删除成员'),
                           onPressed: () =>
                               _confirmDeleteMember(context, state, m),
                           icon: Icon(Icons.close, size: 16, color: t.muted),
@@ -344,11 +384,13 @@ class MePage extends StatelessWidget {
                       state.familyMembers.length >= AppState.maxFamilyMembers
                       ? () => showToast(
                           context,
-                          '最多 ${AppState.maxFamilyMembers} 位家庭成员',
+                          tr('最多 {n} 位家庭成员', {
+                            'n': AppState.maxFamilyMembers,
+                          }),
                         )
                       : () => _openMemberDialog(context, state),
                   icon: const Icon(Icons.person_add_alt, size: 16),
-                  label: const Text('添加家庭成员'),
+                  label: Text(tr('添加家庭成员')),
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: t.border),
                     foregroundColor: t.fg,
@@ -360,30 +402,92 @@ class MePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 7),
                 Text(
-                  '记录表单里的记录人 chips 就是这份列表；删除成员不影响历史记录。',
+                  tr('记录表单里的记录人 chips 就是这份列表；删除成员不影响历史记录。'),
                   style: YayaText.body(t, 11, color: t.muted, height: 1.5),
                 ),
               ],
             ),
           ),
           Gap.v9,
-          const _SectionTitle('提醒与通知'),
-          _notifyCard(context, state),
-          Gap.v9,
-          _FoldCard(
-            title: '健康提醒数值',
-            meta: '提前 ${state.vaxLeadDays} 天 · 逾期 ${state.vaxOverdueDays} 天',
-            child: _vaxSettings(context, state),
-          ),
-          Gap.v9,
-          const _SectionTitle('显示与单位'),
+          _SectionTitle(tr('语言')),
           MCard(
-            title: '显示',
-            meta: '本机生效',
+            title: tr('界面语言'),
+            meta: tr('默认简体中文'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('主题', style: YayaText.body(t, 12, color: t.muted)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _SegmentButton(
+                        label: tr('跟随系统'),
+                        selected:
+                            state.langSetting == AppLangSetting.system,
+                        onTap: () => state.setLang(AppLangSetting.system),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _SegmentButton(
+                        label: '简体中文',
+                        selected: state.langSetting == AppLangSetting.zh,
+                        onTap: () => state.setLang(AppLangSetting.zh),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _SegmentButton(
+                        label: '繁體中文',
+                        selected: state.langSetting == AppLangSetting.zhTw,
+                        onTap: () => state.setLang(AppLangSetting.zhTw),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _SegmentButton(
+                        label: 'English',
+                        selected: state.langSetting == AppLangSetting.en,
+                        onTap: () => state.setLang(AppLangSetting.en),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                MNote(
+                  tr('界面文字、日期与单位随语言切换；已记录的内容按写入时的名称保存，不会被改写。'),
+                  plain: true,
+                ),
+              ],
+            ),
+          ),
+          Gap.v9,
+          _SectionTitle(tr('提醒与通知')),
+          _notifyCard(context, state),
+          Gap.v9,
+          _FoldCard(
+            title: tr('健康提醒数值'),
+            meta: tr('提前 {lead} 天 · 逾期 {overdue} 天', {
+              'lead': state.vaxLeadDays,
+              'overdue': state.vaxOverdueDays,
+            }),
+            child: _vaxSettings(context, state),
+          ),
+          Gap.v9,
+          _SectionTitle(tr('显示与单位')),
+          MCard(
+            title: tr('显示'),
+            meta: tr('本机生效'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tr('主题'),
+                  style: YayaText.body(t, 12, color: t.muted),
+                ),
                 const SizedBox(height: 7),
                 Row(
                   children: [
@@ -405,13 +509,16 @@ class MePage extends StatelessWidget {
                   style: YayaText.body(t, 11, color: t.muted, height: 1.5),
                 ),
                 const SizedBox(height: 12),
-                Text('单位', style: YayaText.body(t, 12, color: t.muted)),
+                Text(
+                  tr('单位'),
+                  style: YayaText.body(t, 12, color: t.muted),
+                ),
                 const SizedBox(height: 7),
                 Row(
                   children: [
                     Expanded(
                       child: _SegmentButton(
-                        label: 'ml · 公制',
+                        label: tr('ml · 公制'),
                         selected: !state.isImperial,
                         onTap: () => state.setUnits('metric'),
                       ),
@@ -419,7 +526,7 @@ class MePage extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: _SegmentButton(
-                        label: 'fl oz · 英制',
+                        label: tr('fl oz · 英制'),
                         selected: state.isImperial,
                         onTap: () => state.setUnits('imperial'),
                       ),
@@ -427,15 +534,21 @@ class MePage extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                const MNote('四套主题与跟随系统已全部接入；切换只改显示，数据与统计结果不受影响。', plain: true),
+                MNote(
+                  tr('四套主题与跟随系统已全部接入；切换只改显示，数据与统计结果不受影响。'),
+                  plain: true,
+                ),
                 const SizedBox(height: 12),
-                Text('日期滑动', style: YayaText.body(t, 12, color: t.muted)),
+                Text(
+                  tr('日期滑动'),
+                  style: YayaText.body(t, 12, color: t.muted),
+                ),
                 const SizedBox(height: 7),
                 Row(
                   children: [
                     Expanded(
                       child: _SegmentButton(
-                        label: '右滑看前一天',
+                        label: tr('右滑看前一天'),
                         selected: state.dateSwipeRightForPrev,
                         onTap: () => state.setDateSwipe('right'),
                       ),
@@ -443,7 +556,7 @@ class MePage extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: _SegmentButton(
-                        label: '左滑看前一天',
+                        label: tr('左滑看前一天'),
                         selected: !state.dateSwipeRightForPrev,
                         onTap: () => state.setDateSwipe('left'),
                       ),
@@ -451,67 +564,79 @@ class MePage extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
-                const MNote('只影响首页左右滑动；日期条上的箭头始终是「左＝前一天」。', plain: true),
+                MNote(
+                  tr('只影响首页左右滑动；日期条上的箭头始终是「左＝前一天」。'),
+                  plain: true,
+                ),
               ],
             ),
           ),
           Gap.v9,
           MCard(
-            title: '育儿日',
-            meta: '每天 ${_hhmm(state.dayStartMinutes)} 换日',
+            title: tr('育儿日'),
+            meta: tr('每天 {time} 换日', {
+              'time': _hhmm(state.dayStartMinutes),
+            }),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '早于换日时间的记录算前一天。例如设成 05:00，'
-                  '18 日 05:00 换的尿裤会记在 17 日。',
+                  tr(
+                    '早于换日时间的记录算前一天。例如设成 05:00，'
+                    '18 日 05:00 换的尿裤会记在 17 日。',
+                  ),
                   style: YayaText.body(t, 11.5, color: t.muted, height: 1.55),
                 ),
                 const SizedBox(height: 9),
                 OutlinedButton.icon(
                   onPressed: () => _pickDayStart(context, state),
                   icon: const Icon(Icons.schedule, size: 16),
-                  label: const Text('修改换日时间'),
+                  label: Text(tr('修改换日时间')),
                   style: _dataButtonStyle(t),
                 ),
               ],
             ),
           ),
           Gap.v9,
-          const _SectionTitle('数据'),
+          _SectionTitle(tr('数据')),
           _FoldCard(
-            title: '自定义类别',
-            meta: '${state.customCategories.length} / $kMaxCustomCategories 个',
+            title: tr('自定义类别'),
+            meta: tr('{a} / {b} 个', {
+              'a': state.customCategories.length,
+              'b': kMaxCustomCategories,
+            }),
             child: _customCategories(context, state),
           ),
           Gap.v9,
           _FoldCard(
-            title: '示例数据',
+            title: tr('示例数据'),
             meta: state.hasSampleData
-                ? '已加载 ${state.sampleEntryCount} 条'
-                : '未加载',
+                ? tr('已加载 {n} 条', {'n': state.sampleEntryCount})
+                : tr('未加载'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '示例记录覆盖近 45 天的全部类别、睡眠分段与夜醒、喂养、尿裤、体温、'
-                  '用药、洗护、疫苗、出牙、测量与自定义类别，还会带两张示例照片和头像，'
-                  '方便一进来就看到有内容的统计图表。\n'
-                  '示例记录都带独立标记，清除时只删这一批，自己记的内容、宝宝档案和设置都会保留。',
+                  tr(
+                    '示例记录覆盖近 45 天的全部类别、睡眠分段与夜醒、喂养、尿裤、体温、'
+                    '用药、洗护、疫苗、出牙、测量与自定义类别，还会带两张示例照片和头像，'
+                    '方便一进来就看到有内容的统计图表。\n'
+                    '示例记录都带独立标记，清除时只删这一批，自己记的内容、宝宝档案和设置都会保留。',
+                  ),
                   style: YayaText.body(t, 11.5, color: t.muted, height: 1.55),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: () => _reloadSample(context, state),
                   icon: const Icon(Icons.auto_awesome_outlined, size: 16),
-                  label: const Text('重新加载示例数据'),
+                  label: Text(tr('重新加载示例数据')),
                   style: _dataButtonStyle(t),
                 ),
                 const SizedBox(height: 7),
                 OutlinedButton.icon(
                   onPressed: () => _clearSample(context, state),
                   icon: const Icon(Icons.cleaning_services_outlined, size: 16),
-                  label: const Text('清除示例数据'),
+                  label: Text(tr('清除示例数据')),
                   style: _dataButtonStyle(t).copyWith(
                     foregroundColor: WidgetStatePropertyAll(t.alert),
                   ),
@@ -521,73 +646,100 @@ class MePage extends StatelessWidget {
           ),
           Gap.v9,
           MCard(
-            title: '备份与导出',
-            meta: '完整备份 · JSON · CSV',
+            title: tr('记录检索'),
+            meta: tr('跨年搜索 · 按类别筛选'),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 OutlinedButton.icon(
-                  onPressed: () => _exportBundle(context, state),
-                  icon: const Icon(Icons.inventory_2_outlined, size: 16),
-                  label: const Text('导出完整备份（zip，含照片）'),
-                  style: _dataButtonStyle(t),
-                ),
-                const SizedBox(height: 7),
-                OutlinedButton.icon(
-                  onPressed: () => _exportJson(context, state),
-                  icon: const Icon(Icons.archive_outlined, size: 16),
-                  label: const Text('只导出数据（JSON，不含照片）'),
-                  style: _dataButtonStyle(t),
-                ),
-                const SizedBox(height: 7),
-                OutlinedButton.icon(
-                  onPressed: () => _exportCsv(context, state),
-                  icon: const Icon(Icons.table_chart_outlined, size: 16),
-                  label: const Text('导出 CSV 表格'),
-                  style: _dataButtonStyle(t),
-                ),
-                const SizedBox(height: 7),
-                OutlinedButton.icon(
-                  onPressed: () => _importBackup(context, state),
-                  icon: const Icon(Icons.file_upload_outlined, size: 16),
-                  label: const Text('导入备份（zip 或 JSON）'),
+                  onPressed: () => openHistorySearch(context),
+                  icon: const Icon(Icons.search, size: 16),
+                  label: Text(tr('打开记录检索')),
                   style: _dataButtonStyle(t),
                 ),
                 const SizedBox(height: 9),
                 Text(
-                  '完整备份把照片、缩略图与头像一起打进 zip，换机导入后图片会一起回来；'
-                  '只导出数据则只有文字记录与附件引用。'
-                  'Web 版 0.7.2 的导出文件可直接导入：示例基数（bases）会忽略，'
-                  '无法识别的条目会跳过并告知数量；导入失败时原数据保持不动。',
+                  tr('按关键词、类别、日期范围查找全部历史记录，结果可直接点开编辑。'),
                   style: YayaText.body(t, 11, color: t.muted, height: 1.55),
                 ),
               ],
             ),
           ),
           Gap.v9,
-          const _SectionTitle('关于'),
           MCard(
-            title: '关于',
+            title: tr('备份与导出'),
+            meta: tr('完整备份 · JSON · CSV'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => _exportBundle(context, state),
+                  icon: const Icon(Icons.inventory_2_outlined, size: 16),
+                  label: Text(tr('导出完整备份（zip，含照片）')),
+                  style: _dataButtonStyle(t),
+                ),
+                const SizedBox(height: 7),
+                OutlinedButton.icon(
+                  onPressed: () => _exportJson(context, state),
+                  icon: const Icon(Icons.archive_outlined, size: 16),
+                  label: Text(tr('只导出数据（JSON，不含照片）')),
+                  style: _dataButtonStyle(t),
+                ),
+                const SizedBox(height: 7),
+                OutlinedButton.icon(
+                  onPressed: () => _exportCsv(context, state),
+                  icon: const Icon(Icons.table_chart_outlined, size: 16),
+                  label: Text(tr('导出 CSV 表格')),
+                  style: _dataButtonStyle(t),
+                ),
+                const SizedBox(height: 7),
+                OutlinedButton.icon(
+                  onPressed: () => _importBackup(context, state),
+                  icon: const Icon(Icons.file_upload_outlined, size: 16),
+                  label: Text(tr('导入备份（zip 或 JSON）')),
+                  style: _dataButtonStyle(t),
+                ),
+                const SizedBox(height: 9),
+                Text(
+                  tr(
+                    '完整备份把照片、缩略图与头像一起打进 zip，换机导入后图片会一起回来；'
+                    '只导出数据则只有文字记录与附件引用。'
+                    'Web 版 0.7.2 的导出文件可直接导入：示例基数（bases）会忽略，'
+                    '无法识别的条目会跳过并告知数量；导入失败时原数据保持不动。',
+                  ),
+                  style: YayaText.body(t, 11, color: t.muted, height: 1.55),
+                ),
+              ],
+            ),
+          ),
+          Gap.v9,
+          _SectionTitle(tr('关于')),
+          MCard(
+            title: tr('关于'),
             meta: 'v0.9.8',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '芽芽记 Flutter 版，与 Web 版并行开发。所有数据保存在本机数据库，'
-                  '没有账号、没有网络权限。',
+                  tr(
+                    '芽芽记 Flutter 版，与 Web 版并行开发。所有数据保存在本机数据库，'
+                    '没有账号、没有网络权限。',
+                  ),
                   style: YayaText.body(t, 12, color: t.muted, height: 1.55),
                 ),
                 const SizedBox(height: 10),
                 Divider(height: 1, color: t.border),
                 const SizedBox(height: 10),
                 Text(
-                  '口径与说明',
+                  tr('口径与说明'),
                   style: YayaText.body(t, 12, weight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '各页说明可在那一条旁边就地关闭；这里保留全文供事后查阅，'
-                  '「先关掉」的可以随时恢复。',
+                  tr(
+                    '各页说明可在那一条旁边就地关闭；这里保留全文供事后查阅，'
+                    '「先关掉」的可以随时恢复。',
+                  ),
                   style: YayaText.body(t, 10.5, color: t.muted, height: 1.5),
                 ),
                 const SizedBox(height: 8),
@@ -622,8 +774,8 @@ class MePage extends StatelessWidget {
                               tapTargetSize:
                                   MaterialTapTargetSize.shrinkWrap,
                             ),
-                            child: const Text(
-                              '恢复显示',
+                            child: Text(
+                              tr('恢复显示'),
                               style: TextStyle(fontSize: 10.5),
                             ),
                           ),
@@ -632,7 +784,7 @@ class MePage extends StatelessWidget {
                   ),
                 const SizedBox(height: 6),
                 Text(
-                  '包名 com.yayangji.app.flutter（可与现有版本并排安装）',
+                  tr('包名 com.yayangji.app.flutter（可与现有版本并排安装）'),
                   style: YayaText.mono(t, 10.5, color: t.muted),
                 ),
               ],
@@ -645,54 +797,83 @@ class MePage extends StatelessWidget {
 
   /// 「关于」里的口径全文；第一项是说明 id，可在关闭后恢复。
   List<(String?, String)> _hintItems(AppState state) => [
-    ('today.overview', '今日数字由全部记录实时汇总，不设任何隐藏基数；长按概览可分享当天。'),
-    ('today.footer', '育儿日每天 ${_hhmm(state.dayStartMinutes)} 换日；跨夜记录按结束时刻归属。'),
-    ('today.summary', '小结只算当前宝宝的记录，没记的类别不显示。'),
-    (null, '亲喂、睡眠、日晒、抚触的时长以起止时间为唯一依据，自动计算。'),
-    ('trend.chart', '趋势里只有当天有记录才计入；没有记录的日期按 0 计。'),
-    ('trend.compare', '对比基线为 0 时用「—」代替百分比；近 7 天均值取今天之前 7 天。'),
-    ('trend.sleepStrip', '睡眠条带按实际发生时段绘制，和今日按醒来日累计会差一天。'),
-    ('growth.curve', '生长百分位按 WHO P3–P97 近似值估算，只作趋势参考。'),
-    ('growth.milestone', '里程碑月龄区间只是大致时间，早晚都正常。'),
-    ('growth.tooth', '出牙时间个体差异大，一岁半还没出牙再咨询医生。'),
-    ('health.vax', '疫苗提醒只按出生日期推算，不替代接种门诊安排。'),
-    (null, '瓶喂只算奶液毫升；亲喂按分钟另算；日晒只有户外计入；睡眠跨夜记在醒来那天。'),
-    (null, '主题切换只改显示，数据与统计结果不受影响。'),
+    (
+      'today.overview',
+      tr('今日数字由全部记录实时汇总，不设任何隐藏基数；长按概览可分享当天。'),
+    ),
+    (
+      'today.footer',
+      tr('育儿日每天 {time} 换日；跨夜记录按结束时刻归属。', {
+        'time': _hhmm(state.dayStartMinutes),
+      }),
+    ),
+    ('today.summary', tr('小结只算当前宝宝的记录，没记的类别不显示。')),
+    (null, tr('亲喂、睡眠、日晒、抚触的时长以起止时间为唯一依据，自动计算。')),
+    ('trend.chart', tr('趋势里只有当天有记录才计入；没有记录的日期按 0 计。')),
+    (
+      'trend.compare',
+      tr('对比基线为 0 时用「—」代替百分比；近 7 天均值取今天之前 7 天。'),
+    ),
+    (
+      'trend.sleepStrip',
+      tr('睡眠条带按实际发生时段绘制，和今日按醒来日累计会差一天。'),
+    ),
+    ('growth.curve', tr('生长百分位按 WHO P3–P97 近似值估算，只作趋势参考。')),
+    ('growth.milestone', tr('里程碑月龄区间只是大致时间，早晚都正常。')),
+    ('growth.tooth', tr('出牙时间个体差异大，一岁半还没出牙再咨询医生。')),
+    ('health.vax', tr('疫苗提醒只按出生日期推算，不替代接种门诊安排。')),
+    (
+      null,
+      tr('瓶喂只算奶液毫升；亲喂按分钟另算；日晒只有户外计入；睡眠跨夜记在醒来那天。'),
+    ),
+    (null, tr('主题切换只改显示，数据与统计结果不受影响。')),
   ];
 
   Widget _notifyCard(BuildContext context, AppState state) {
     final t = context.tokens;
     final reminders = AppScope.remindersOf(context);
     return MCard(
-      title: '提醒与通知',
-      meta:
-          '夜间静默 ${quietRangeText(state.quietStartHour, state.quietEndHour)}',
+      title: tr('提醒与通知'),
+      meta: tr('夜间静默 {range}', {
+        'range': quietRangeText(state.quietStartHour, state.quietEndHour),
+      }),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _NotifySwitch(
-            title: '喂养间隔提醒',
-            note: '只按亲喂与瓶喂计算两顿奶间隔 150 分钟，辅食记录不算；'
-                '超过时间 20 分钟后不再补推。',
+            title: tr('喂养间隔提醒'),
+            note: tr(
+              '只按亲喂与瓶喂计算两顿奶间隔 150 分钟，辅食记录不算；'
+              '超过时间 20 分钟后不再补推。',
+            ),
             value: state.feedRemindOn,
             onChanged: (v) => state.setToggle('feedRemindOn', v),
           ),
           _NotifySwitch(
-            title: '疫苗提醒',
-            note: '提前 ${state.vaxLeadDays} 天，早上 8 点后提醒一次。',
+            title: tr('疫苗提醒'),
+            note: tr('提前 {n} 天，早上 8 点后提醒一次。', {
+              'n': state.vaxLeadDays,
+            }),
             value: state.vaxNotifyOn,
             onChanged: (v) => state.setToggle('vaxNotify', v),
           ),
           _NotifySwitch(
-            title: '用药提醒',
-            note: '每天 20:00 后，若常规补剂还没记，提醒一次。',
+            title: tr('用药提醒'),
+            note: tr('每天 20:00 后，若常规补剂还没记，提醒一次。'),
             value: state.medRemindOn,
             onChanged: (v) => state.setToggle('medRemindOn', v),
           ),
           _NotifySwitch(
-            title: '夜间静默',
-            note:
-                '${quietRangeText(state.quietStartHour, state.quietEndHour)} 不推送喂养、疫苗、用药提醒；计时通知不受影响。',
+            title: tr('夜间静默'),
+            note: tr(
+              '{range} 不推送喂养、疫苗、用药提醒；计时通知不受影响。',
+              {
+                'range': quietRangeText(
+                  state.quietStartHour,
+                  state.quietEndHour,
+                ),
+              },
+            ),
             value: state.quietOn,
             onChanged: (v) => state.setToggle('quietOn', v),
           ),
@@ -701,8 +882,10 @@ class MePage extends StatelessWidget {
           const SizedBox(height: 8),
           if (reminders == null)
             MNote(
-              '当前环境没有系统通知能力；在手机上由下方按钮主动申请权限，'
-              '不会自动弹窗，也不会跳转系统设置。',
+              tr(
+                '当前环境没有系统通知能力；在手机上由下方按钮主动申请权限，'
+                '不会自动弹窗，也不会跳转系统设置。',
+              ),
               plain: true,
             )
           else
@@ -723,11 +906,12 @@ class MePage extends StatelessWidget {
   ) {
     final granted = reminders.permissionGranted;
     final text = switch (reminders.permission) {
-      ReminderController.stateGranted => '系统通知 已允许',
-      ReminderController.stateDenied =>
+      ReminderController.stateGranted => tr('系统通知 已允许'),
+      ReminderController.stateDenied => tr(
         '系统通知 未允许：提醒不会弹出，记录照常可用。',
-      ReminderController.stateUnsupported => '当前环境不支持系统通知。',
-      _ => '系统通知 尚未检查。',
+      ),
+      ReminderController.stateUnsupported => tr('当前环境不支持系统通知。'),
+      _ => tr('系统通知 尚未检查。'),
     };
     return Row(
       children: [
@@ -754,7 +938,10 @@ class MePage extends StatelessWidget {
               minimumSize: const Size(0, 32),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: Text('允许系统通知', style: YayaText.body(t, 12)),
+            child: Text(
+              tr('允许系统通知'),
+              style: YayaText.body(t, 12),
+            ),
           ),
       ],
     );
@@ -770,8 +957,8 @@ class MePage extends StatelessWidget {
     showToast(
       context,
       result == ReminderController.stateGranted
-          ? '系统通知已允许'
-          : '未获得通知权限，可稍后再试',
+          ? tr('系统通知已允许')
+          : tr('未获得通知权限，可稍后再试'),
     );
   }
 
@@ -787,14 +974,14 @@ class MePage extends StatelessWidget {
     try {
       final bundle = await _withProgress(
         context,
-        '正在打包照片与记录…',
+        tr('正在打包照片与记录…'),
         () => state.exportBundle(),
       );
       if (!context.mounted) return;
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(bundle.path)],
-          subject: '芽芽记完整备份',
+          subject: tr('芽芽记完整备份'),
         ),
       );
       if (!context.mounted) return;
@@ -802,14 +989,26 @@ class MePage extends StatelessWidget {
       showToast(
         context,
         bundle.missingFiles > 0
-            ? '备份已生成（$size MB，${bundle.files} 个文件）；'
-                  '有 ${bundle.missingFiles} 张照片已不在本机，未能打进包'
-            : '备份已生成（$size MB，${bundle.files} 个文件）',
+            ? tr(
+                '备份已生成（{size} MB，{files} 个文件）；'
+                '有 {missing} 张照片已不在本机，未能打进包',
+                {
+                  'size': size,
+                  'files': bundle.files,
+                  'missing': bundle.missingFiles,
+                },
+              )
+            : tr('备份已生成（{size} MB，{files} 个文件）', {
+                'size': size,
+                'files': bundle.files,
+              }),
       );
     } on BackupException catch (e) {
       if (context.mounted) showToast(context, e.message);
     } catch (e) {
-      if (context.mounted) showToast(context, '导出失败：$e');
+      if (context.mounted) {
+        showToast(context, tr('导出失败：{error}', {'error': e}));
+      }
     }
   }
 
@@ -821,11 +1020,15 @@ class MePage extends StatelessWidget {
       await _shareText(
         'yayangji-backup-${_fileStamp(now)}.json',
         text,
-        '芽芽记 JSON 备份',
+        tr('芽芽记 JSON 备份'),
       );
-      if (context.mounted) showToast(context, 'JSON 备份已生成（不含照片）');
+      if (context.mounted) {
+        showToast(context, tr('JSON 备份已生成（不含照片）'));
+      }
     } catch (e) {
-      if (context.mounted) showToast(context, '导出失败：$e');
+      if (context.mounted) {
+        showToast(context, tr('导出失败：{error}', {'error': e}));
+      }
     }
   }
 
@@ -836,11 +1039,13 @@ class MePage extends StatelessWidget {
       await _shareText(
         'yayangji-records-${_fileStamp(now)}.csv',
         text,
-        '芽芽记 CSV 表格',
+        tr('芽芽记 CSV 表格'),
       );
-      if (context.mounted) showToast(context, 'CSV 表格已生成');
+      if (context.mounted) showToast(context, tr('CSV 表格已生成'));
     } catch (e) {
-      if (context.mounted) showToast(context, '导出失败：$e');
+      if (context.mounted) {
+        showToast(context, tr('导出失败：{error}', {'error': e}));
+      }
     }
   }
 
@@ -860,16 +1065,20 @@ class MePage extends StatelessWidget {
   Future<void> _importBackup(BuildContext context, AppState state) async {
     PlatformFile? picked;
     try {
-      picked = await FilePicker.pickFile(dialogTitle: '选择备份文件');
+      picked = await FilePicker.pickFile(dialogTitle: tr('选择备份文件'));
     } catch (e) {
-      if (context.mounted) showToast(context, '无法打开文件选择器：$e');
+      if (context.mounted) {
+        showToast(context, tr('无法打开文件选择器：{error}', {'error': e}));
+      }
       return;
     }
     if (picked == null) return;
 
     final path = await _materialize(picked);
     if (path == null) {
-      if (context.mounted) showToast(context, '读取文件失败，请换一个位置再试');
+      if (context.mounted) {
+        showToast(context, tr('读取文件失败，请换一个位置再试'));
+      }
       return;
     }
 
@@ -877,20 +1086,22 @@ class MePage extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('导入 ${picked!.name}？'),
-        content: const Text(
-          '导入会用文件里的数据替换本机全部记录、宝宝档案与设置。'
-          'zip 完整备份会同时还原照片；支持 Web 版 0.7.2 的导出文件。'
-          '如果文件无法识别，导入会整体取消，原数据不会丢失。',
+        title: Text(tr('导入 {name}？', {'name': picked!.name})),
+        content: Text(
+          tr(
+            '导入会用文件里的数据替换本机全部记录、宝宝档案与设置。'
+            'zip 完整备份会同时还原照片；支持 Web 版 0.7.2 的导出文件。'
+            '如果文件无法识别，导入会整体取消，原数据不会丢失。',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            child: Text(tr('取消')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('导入'),
+            child: Text(tr('导入')),
           ),
         ],
       ),
@@ -901,7 +1112,7 @@ class MePage extends StatelessWidget {
     try {
       final report = await _withProgress(
         context,
-        '正在校验并还原备份…',
+        tr('正在校验并还原备份…'),
         () => state.importBackupFile(path),
       );
       if (!context.mounted) return;
@@ -909,7 +1120,9 @@ class MePage extends StatelessWidget {
     } on BackupException catch (e) {
       if (context.mounted) showToast(context, e.message);
     } catch (e) {
-      if (context.mounted) showToast(context, '导入失败，原数据已保留：$e');
+      if (context.mounted) {
+        showToast(context, tr('导入失败，原数据已保留：{error}', {'error': e}));
+      }
     }
   }
 
@@ -947,9 +1160,9 @@ class MePage extends StatelessWidget {
         hour: state.dayStartMinutes ~/ 60,
         minute: state.dayStartMinutes % 60,
       ),
-      helpText: '选择每天换日时间',
-      cancelText: '取消',
-      confirmText: '确定',
+      helpText: tr('选择每天换日时间'),
+      cancelText: tr('取消'),
+      confirmText: tr('确定'),
     );
     if (picked == null || !context.mounted) return;
     final minutes = picked.hour * 60 + picked.minute;
@@ -957,19 +1170,21 @@ class MePage extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('改为 ${_hhmm(minutes)} 换日？'),
-        content: const Text(
-          '已有记录会按新起点重新归日，统计、历史日详情、分享与导出会一起更新。'
-          '记录本身与时间戳不会改变。',
+        title: Text(tr('改为 {time} 换日？', {'time': _hhmm(minutes)})),
+        content: Text(
+          tr(
+            '已有记录会按新起点重新归日，统计、历史日详情、分享与导出会一起更新。'
+            '记录本身与时间戳不会改变。',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            child: Text(tr('取消')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('确定'),
+            child: Text(tr('确定')),
           ),
         ],
       ),
@@ -981,11 +1196,16 @@ class MePage extends StatelessWidget {
       showToast(
         context,
         updated > 0
-            ? '已改为 ${_hhmm(minutes)} 换日，重算 $updated 条记录'
-            : '已改为 ${_hhmm(minutes)} 换日',
+            ? tr('已改为 {time} 换日，重算 {n} 条记录', {
+                'time': _hhmm(minutes),
+                'n': updated,
+              })
+            : tr('已改为 {time} 换日', {'time': _hhmm(minutes)}),
       );
     } catch (e) {
-      if (context.mounted) showToast(context, '修改失败：$e');
+      if (context.mounted) {
+        showToast(context, tr('修改失败：{error}', {'error': e}));
+      }
     }
   }
 
@@ -993,19 +1213,21 @@ class MePage extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('重新加载示例数据？'),
-        content: const Text(
-          '会先清掉当前这批示例记录，再按今天重新生成一份完整示例。'
-          '自己记的内容、宝宝档案与设置不受影响。',
+        title: Text(tr('重新加载示例数据？')),
+        content: Text(
+          tr(
+            '会先清掉当前这批示例记录，再按今天重新生成一份完整示例。'
+            '自己记的内容、宝宝档案与设置不受影响。',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            child: Text(tr('取消')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('重新加载'),
+            child: Text(tr('重新加载')),
           ),
         ],
       ),
@@ -1014,9 +1236,11 @@ class MePage extends StatelessWidget {
     try {
       final count = await state.loadSampleData();
       if (!context.mounted) return;
-      showToast(context, '已加载 $count 条示例记录');
+      showToast(context, tr('已加载 {n} 条示例记录', {'n': count}));
     } catch (e) {
-      if (context.mounted) showToast(context, '加载失败：$e');
+      if (context.mounted) {
+        showToast(context, tr('加载失败：{error}', {'error': e}));
+      }
     }
   }
 
@@ -1024,19 +1248,21 @@ class MePage extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('清除示例数据？'),
-        content: const Text(
-          '只会删掉首次启动写入的示例记录与示例里程碑，'
-          '之后自己记的内容、宝宝档案、家人与设置都会保留。此操作不能撤销。',
+        title: Text(tr('清除示例数据？')),
+        content: Text(
+          tr(
+            '只会删掉首次启动写入的示例记录与示例里程碑，'
+            '之后自己记的内容、宝宝档案、家人与设置都会保留。此操作不能撤销。',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            child: Text(tr('取消')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('清除'),
+            child: Text(tr('清除')),
           ),
         ],
       ),
@@ -1047,10 +1273,14 @@ class MePage extends StatelessWidget {
       if (!context.mounted) return;
       showToast(
         context,
-        removed > 0 ? '已清除 $removed 条示例记录' : '没有需要清除的示例记录',
+        removed > 0
+            ? tr('已清除 {n} 条示例记录', {'n': removed})
+            : tr('没有需要清除的示例记录'),
       );
     } catch (e) {
-      if (context.mounted) showToast(context, '清除失败：$e');
+      if (context.mounted) {
+        showToast(context, tr('清除失败：{error}', {'error': e}));
+      }
     }
   }
 
@@ -1097,7 +1327,7 @@ class MePage extends StatelessWidget {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('导入完成'),
+        title: Text(tr('导入完成')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1105,17 +1335,23 @@ class MePage extends StatelessWidget {
             children: [
               Text(
                 report.legacy
-                    ? '来源：Web 版（数据版本 v${report.sourceVersion}）'
-                    : '来源：芽芽记 Flutter 备份',
+                    ? tr('来源：Web 版（数据版本 v{version}）', {
+                        'version': report.sourceVersion,
+                      })
+                    : tr('来源：芽芽记 Flutter 备份'),
               ),
               const SizedBox(height: 6),
               Text(report.summary),
               if (report.restoredFiles > 0) ...[
                 const SizedBox(height: 6),
-                Text('已把 ${report.restoredFiles} 个照片 / 头像文件还原到本机'),
+                Text(
+                  tr('已把 {n} 个照片 / 头像文件还原到本机', {
+                    'n': report.restoredFiles,
+                  }),
+                ),
               ],
               const SizedBox(height: 6),
-              const Text('今日概览与每日小结已按导入数据重新计算。'),
+              Text(tr('今日概览与每日小结已按导入数据重新计算。')),
               if (details.isNotEmpty) ...[
                 const SizedBox(height: 10),
                 Text(details, style: const TextStyle(height: 1.5)),
@@ -1126,7 +1362,7 @@ class MePage extends StatelessWidget {
         actions: [
           FilledButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('知道了'),
+            child: Text(tr('知道了')),
           ),
         ],
       ),
@@ -1144,7 +1380,10 @@ class MePage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('疫苗提前几天提醒', style: YayaText.body(t, 12, color: t.muted)),
+        Text(
+          tr('疫苗提前几天提醒'),
+          style: YayaText.body(t, 12, color: t.muted),
+        ),
         const SizedBox(height: 6),
         Row(
           children: [
@@ -1152,7 +1391,7 @@ class MePage extends StatelessWidget {
               if (i > 0) const SizedBox(width: 6),
               Expanded(
                 child: _SegmentButton(
-                  label: '提前 ${const [1, 3, 7][i]} 天',
+                  label: tr('提前 {n} 天', {'n': const [1, 3, 7][i]}),
                   selected: state.vaxLeadDays == const [1, 3, 7][i],
                   onTap: () => state.setVaxLeadDays(const [1, 3, 7][i]),
                 ),
@@ -1161,7 +1400,10 @@ class MePage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        Text('逾期几天后建议咨询', style: YayaText.body(t, 12, color: t.muted)),
+        Text(
+          tr('逾期几天后建议咨询'),
+          style: YayaText.body(t, 12, color: t.muted),
+        ),
         const SizedBox(height: 6),
         Row(
           children: [
@@ -1171,7 +1413,7 @@ class MePage extends StatelessWidget {
             Expanded(
               child: Center(
                 child: Text(
-                  '${state.vaxOverdueDays} 天',
+                  tr('{n} 天', {'n': state.vaxOverdueDays}),
                   style: YayaText.mono(t, 14, weight: FontWeight.w600),
                 ),
               ),
@@ -1182,7 +1424,7 @@ class MePage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        const MNote('健康页的提醒与疫苗计划都直接读这两个数字，改完立即生效。', plain: true),
+        MNote(tr('健康页的提醒与疫苗计划都直接读这两个数字，改完立即生效。'), plain: true),
       ],
     );
   }
@@ -1213,7 +1455,9 @@ class MePage extends StatelessWidget {
       children: [
         if (state.customCategories.isEmpty)
           Text(
-            '还没有自定义类别。可以建「拍嗝」「黄疸观察」这类自带类别里没有的记录。',
+            tr(
+              '还没有自定义类别。可以建「拍嗝」「黄疸观察」这类自带类别里没有的记录。',
+            ),
             style: YayaText.body(t, 11.5, color: t.muted, height: 1.5),
           )
         else
@@ -1242,8 +1486,9 @@ class MePage extends StatelessWidget {
                           style: YayaText.body(t, 13, weight: FontWeight.w500),
                         ),
                         Text(
-                          '${c.measureLabel} · 默认 ${_num(c.amount)} ${c.unit}'
-                          '${c.home ? ' · 首页' : ''}',
+                          '${tr(c.measureLabel)} · ${tr('默认')} '
+                          '${_num(c.amount)} ${displayUnit(c.unit)}'
+                          '${c.home ? ' · ${tr('首页')}' : ''}',
                           style: YayaText.mono(t, 10, color: t.muted),
                         ),
                       ],
@@ -1257,13 +1502,13 @@ class MePage extends StatelessWidget {
                         category: c,
                       );
                       if (ok == true && context.mounted) {
-                        showToast(context, '已保存类别');
+                        showToast(context, tr('已保存类别'));
                       }
                     },
-                    child: const Text('编辑'),
+                    child: Text(tr('编辑')),
                   ),
                   IconButton(
-                    tooltip: '删除类别',
+                    tooltip: tr('删除类别'),
                     onPressed: () => _confirmDeleteCustom(context, state, c),
                     icon: Icon(Icons.close, size: 16, color: t.muted),
                   ),
@@ -1274,18 +1519,21 @@ class MePage extends StatelessWidget {
         const SizedBox(height: 6),
         OutlinedButton.icon(
           onPressed: state.customCategories.length >= kMaxCustomCategories
-              ? () => showToast(context, '最多 $kMaxCustomCategories 个自定义类别')
+              ? () => showToast(
+                  context,
+                  tr('最多 {n} 个自定义类别', {'n': kMaxCustomCategories}),
+                )
               : () async {
                   final ok = await openCustomCategorySheet(
                     context,
                     state: state,
                   );
                   if (ok == true && context.mounted) {
-                    showToast(context, '已创建自定义类别');
+                    showToast(context, tr('已创建自定义类别'));
                   }
                 },
           icon: const Icon(Icons.add, size: 16),
-          label: const Text('新建类别'),
+          label: Text(tr('新建类别')),
           style: OutlinedButton.styleFrom(
             side: BorderSide(color: t.border),
             foregroundColor: t.fg,
@@ -1297,7 +1545,9 @@ class MePage extends StatelessWidget {
         ),
         const SizedBox(height: 7),
         Text(
-          '最多 $kMaxCustomCategories 个，重名会被拦下；删除类别不会删掉已经记过的条目。',
+          tr('最多 {n} 个，重名会被拦下；删除类别不会删掉已经记过的条目。', {
+            'n': kMaxCustomCategories,
+          }),
           style: YayaText.body(t, 11, color: t.muted, height: 1.5),
         ),
       ],
@@ -1312,20 +1562,23 @@ class MePage extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('删除这个类别？'),
+        title: Text(tr('删除这个类别？')),
         content: Text(
-          '「${category.label}」会从记录入口里消失，已经记过的条目不删，'
-          '仍能在时间线里查看和编辑。',
+          tr(
+            '「{name}」会从记录入口里消失，已经记过的条目不删，'
+            '仍能在时间线里查看和编辑。',
+            {'name': category.label},
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
+            child: Text(tr('取消')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              '删除',
+              tr('删除'),
               style: TextStyle(color: Theme.of(ctx).colorScheme.error),
             ),
           ),
@@ -1335,7 +1588,7 @@ class MePage extends StatelessWidget {
     if (ok != true || !context.mounted) return;
     await state.deleteCustomCategory(category.id);
     if (!context.mounted) return;
-    showToast(context, '已删除类别：${category.label}');
+    showToast(context, tr('已删除类别：{name}', {'name': category.label}));
   }
 
   String _num(double v) =>
@@ -1353,7 +1606,7 @@ class MePage extends StatelessWidget {
     final photos = await state.babyPhotos();
     if (!context.mounted) return;
     if (photos.isEmpty) {
-      showToast(context, '还没有计入相册的照片');
+      showToast(context, tr('还没有计入相册的照片'));
       return;
     }
     await showGrowthAlbum(
@@ -1381,7 +1634,7 @@ class MePage extends StatelessWidget {
       raw = await picked.readAsBytes();
     } catch (_) {
       if (context.mounted) {
-        showToast(context, '这张图片读不出来，请换一张', error: true);
+        showToast(context, tr('这张图片读不出来，请换一张'), error: true);
       }
       return;
     }
@@ -1391,7 +1644,7 @@ class MePage extends StatelessWidget {
     );
     if (!context.mounted) return;
     if (source == null) {
-      showToast(context, '这张图片读不出来，请换一张', error: true);
+      showToast(context, tr('这张图片读不出来，请换一张'), error: true);
       return;
     }
     await _openAvatarEditor(context, state, baby, source);
@@ -1410,7 +1663,7 @@ class MePage extends StatelessWidget {
       raw = await File(path).readAsBytes();
     } catch (_) {
       if (context.mounted) {
-        showToast(context, '这张图片读不出来，请换一张', error: true);
+        showToast(context, tr('这张图片读不出来，请换一张'), error: true);
       }
       return;
     }
@@ -1420,7 +1673,7 @@ class MePage extends StatelessWidget {
     );
     if (!context.mounted) return;
     if (source == null) {
-      showToast(context, '这张图片读不出来，请换一张', error: true);
+      showToast(context, tr('这张图片读不出来，请换一张'), error: true);
       return;
     }
     await _openAvatarEditor(context, state, baby, source);
@@ -1441,7 +1694,7 @@ class MePage extends StatelessWidget {
     if (bytes == null || !context.mounted) return;
     final err = await state.saveBabyAvatar(baby, bytes);
     if (!context.mounted) return;
-    showToast(context, err ?? '头像已更新', error: err != null);
+    showToast(context, err ?? tr('头像已更新'), error: err != null);
   }
 
   Future<void> _removeAvatar(
@@ -1450,7 +1703,7 @@ class MePage extends StatelessWidget {
     Baby baby,
   ) async {
     await state.removeBabyAvatar(baby);
-    if (context.mounted) showToast(context, '已移除照片');
+    if (context.mounted) showToast(context, tr('已移除照片'));
   }
 
   /// 新建 / 编辑宝宝档案。名字必填，出生日期可留空。
@@ -1469,7 +1722,9 @@ class MePage extends StatelessWidget {
         builder: (ctx, setLocal) {
           final t = ctx.tokens;
           return AlertDialog(
-            title: Text(baby == null ? '新建宝宝档案' : '编辑宝宝档案'),
+            title: Text(
+              baby == null ? tr('新建宝宝档案') : tr('编辑宝宝档案'),
+            ),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -1478,9 +1733,9 @@ class MePage extends StatelessWidget {
                   TextField(
                     controller: nameCtrl,
                     autofocus: baby == null,
-                    decoration: const InputDecoration(
-                      labelText: '名字',
-                      hintText: '如：芽芽',
+                    decoration: InputDecoration(
+                      labelText: tr('名字'),
+                      hintText: tr('如：芽芽'),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -1488,7 +1743,7 @@ class MePage extends StatelessWidget {
                     children: [
                       for (final g in const ['女宝', '男宝']) ...[
                         ChoiceChip(
-                          label: Text(g),
+                          label: Text(displayAttr(g)),
                           selected: gender == g,
                           onSelected: (_) => setLocal(() => gender = g),
                         ),
@@ -1501,7 +1756,9 @@ class MePage extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          birth.isEmpty ? '未填出生日期' : '出生 $birth',
+                          birth.isEmpty
+                              ? tr('未填出生日期')
+                              : tr('出生 {date}', {'date': birth}),
                           style: YayaText.body(t, 12.5, color: t.muted),
                         ),
                       ),
@@ -1513,18 +1770,18 @@ class MePage extends StatelessWidget {
                             initialDate: parseDayKey(birth) ?? now,
                             firstDate: DateTime(now.year - 10),
                             lastDate: now,
-                            helpText: '选择出生日期',
+                            helpText: tr('选择出生日期'),
                           );
                           if (picked != null) {
                             setLocal(() => birth = calendarKey(picked));
                           }
                         },
-                        child: const Text('选择日期'),
+                        child: Text(tr('选择日期')),
                       ),
                       if (birth.isNotEmpty)
                         TextButton(
                           onPressed: () => setLocal(() => birth = ''),
-                          child: const Text('清除'),
+                          child: Text(tr('清除')),
                         ),
                     ],
                   ),
@@ -1544,7 +1801,7 @@ class MePage extends StatelessWidget {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('取消'),
+                child: Text(tr('取消')),
               ),
               FilledButton(
                 onPressed: () async {
@@ -1557,7 +1814,7 @@ class MePage extends StatelessWidget {
                       gender: gender,
                     );
                   } else if (name.isEmpty) {
-                    err = '请填写宝宝名字';
+                    err = tr('请填写宝宝名字');
                   } else {
                     await state.updateBaby(
                       Baby(
@@ -1578,7 +1835,7 @@ class MePage extends StatelessWidget {
                   }
                   Navigator.pop(ctx, true);
                 },
-                child: const Text('保存'),
+                child: Text(tr('保存')),
               ),
             ],
           );
@@ -1587,7 +1844,10 @@ class MePage extends StatelessWidget {
     );
     nameCtrl.dispose();
     if (saved == true && context.mounted) {
-      showToast(context, baby == null ? '已新建宝宝档案' : '已保存宝宝档案');
+      showToast(
+        context,
+        baby == null ? tr('已新建宝宝档案') : tr('已保存宝宝档案'),
+      );
     }
   }
 
@@ -1599,17 +1859,21 @@ class MePage extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('删除宝宝档案？'),
-        content: Text('「${baby.name}」的记录、里程碑与上次用量会一并删除，无法恢复。'),
+        title: Text(tr('删除宝宝档案？')),
+        content: Text(
+          tr('「{name}」的记录、里程碑与上次用量会一并删除，无法恢复。', {
+            'name': baby.name,
+          }),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
+            child: Text(tr('取消')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              '删除',
+              tr('删除'),
               style: TextStyle(color: Theme.of(ctx).colorScheme.error),
             ),
           ),
@@ -1619,18 +1883,22 @@ class MePage extends StatelessWidget {
     if (ok != true || !context.mounted) return;
     final err = await state.deleteBaby(baby.id);
     if (!context.mounted) return;
-    showToast(context, err ?? '已删除：${baby.name}', error: err != null);
+    showToast(
+      context,
+      err ?? tr('已删除：{name}', {'name': baby.name}),
+      error: err != null,
+    );
   }
 
   Future<void> _openMemberDialog(BuildContext context, AppState state) async {
     final nameCtrl = TextEditingController();
-    final roleCtrl = TextEditingController(text: '家人');
+    final roleCtrl = TextEditingController(text: tr('家人'));
     var error = '';
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('添加家庭成员'),
+          title: Text(tr('添加家庭成员')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -1639,17 +1907,17 @@ class MePage extends StatelessWidget {
                 TextField(
                   controller: nameCtrl,
                   autofocus: true,
-                  decoration: const InputDecoration(
-                    labelText: '名字',
-                    hintText: '如：奶奶',
+                  decoration: InputDecoration(
+                    labelText: tr('名字'),
+                    hintText: tr('如：奶奶'),
                   ),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: roleCtrl,
-                  decoration: const InputDecoration(
-                    labelText: '称呼 / 分工',
-                    hintText: '如：主带、夜班',
+                  decoration: InputDecoration(
+                    labelText: tr('称呼 / 分工'),
+                    hintText: tr('如：主带、夜班'),
                   ),
                 ),
                 if (error.isNotEmpty) ...[
@@ -1668,7 +1936,7 @@ class MePage extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('取消'),
+              child: Text(tr('取消')),
             ),
             FilledButton(
               onPressed: () async {
@@ -1683,7 +1951,7 @@ class MePage extends StatelessWidget {
                 }
                 Navigator.pop(ctx, true);
               },
-              child: const Text('添加'),
+              child: Text(tr('添加')),
             ),
           ],
         ),
@@ -1692,7 +1960,7 @@ class MePage extends StatelessWidget {
     nameCtrl.dispose();
     roleCtrl.dispose();
     if (saved == true && context.mounted) {
-      showToast(context, '已添加家庭成员');
+      showToast(context, tr('已添加家庭成员'));
     }
   }
 
@@ -1704,17 +1972,21 @@ class MePage extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('删除家庭成员？'),
-        content: Text('删除「${member.name}」不影响历史记录，只从记录人列表移除。'),
+        title: Text(tr('删除家庭成员？')),
+        content: Text(
+          tr('删除「{name}」不影响历史记录，只从记录人列表移除。', {
+            'name': member.name,
+          }),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
+            child: Text(tr('取消')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              '删除',
+              tr('删除'),
               style: TextStyle(color: Theme.of(ctx).colorScheme.error),
             ),
           ),
@@ -1724,7 +1996,11 @@ class MePage extends StatelessWidget {
     if (ok != true || !context.mounted) return;
     final err = await state.removeFamilyMember(member.id);
     if (!context.mounted) return;
-    showToast(context, err ?? '已删除：${member.name}', error: err != null);
+    showToast(
+      context,
+      err ?? tr('已删除：{name}', {'name': member.name}),
+      error: err != null,
+    );
   }
 
   String _themeNote(AppState state) {
@@ -1733,10 +2009,14 @@ class MePage extends StatelessWidget {
       final dark =
           WidgetsBinding.instance.platformDispatcher.platformBrightness ==
           Brightness.dark;
-      return '跟随系统：${dark ? '系统深色 → 夜览' : '系统浅色 → 暖砂'}。';
+      return tr('跟随系统：{desc}。', {
+        'desc': dark ? tr('系统深色 → 夜览') : tr('系统浅色 → 暖砂'),
+      });
     }
     final tokens = AppTokens.byId(choice);
-    return '当前：${tokens.name}。四套主题共用同一组组件令牌。';
+    return tr('当前：{name}。四套主题共用同一组组件令牌。', {
+      'name': tr(tokens.name),
+    });
   }
 }
 
@@ -1956,7 +2236,7 @@ class _ThemeChip extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              option.$2,
+              tr(option.$2),
               maxLines: 1,
               style: YayaText.body(
                 t,

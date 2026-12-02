@@ -4,19 +4,24 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/tokens.dart';
 import '../core/theme/yaya_theme.dart';
+import '../l10n/formats.dart';
+import '../l10n/tr.dart';
 
 /// 乳牙类型：决定图形（切牙 / 尖牙 / 磨牙）、配色与参考萌出月龄。
 enum ToothKind {
-  central('中切牙', '6–12 月龄'),
-  lateral('侧切牙', '9–16 月龄'),
-  canine('尖牙', '16–22 月龄'),
-  firstMolar('第一乳磨牙', '13–19 月龄'),
-  secondMolar('第二乳磨牙', '25–33 月龄');
+  central('中切牙', 6, 12),
+  lateral('侧切牙', 9, 16),
+  canine('尖牙', 16, 22),
+  firstMolar('第一乳磨牙', 13, 19),
+  secondMolar('第二乳磨牙', 25, 33);
 
-  const ToothKind(this.label, this.range);
+  const ToothKind(this.label, this.fromMonth, this.toMonth);
 
   final String label;
-  final String range;
+  final int fromMonth;
+  final int toMonth;
+
+  String get range => fmtMonthRange(fromMonth, toMonth);
 
   String get shortLabel => switch (this) {
     ToothKind.central => '中切牙',
@@ -53,8 +58,17 @@ class ToothPosition {
   String get sideLabel => childRight ? '右' : '左';
 
   /// 面对孩子时的方位说明，用于长按提示与无障碍朗读。
-  String get detail => '$name：孩子的$archLabel$sideLabel侧，'
-      '从中间数第 $index 颗（${kind.label}），一般 ${kind.range} 萌出。';
+  String get detail => tr(
+    '{name}：孩子的{arch}{side}，从中间数第 {i} 颗（{kind}），一般 {range} 萌出。',
+    {
+      'name': tr(name),
+      'arch': tr(archLabel),
+      'side': tr(childRight ? '右侧' : '左侧'),
+      'i': index,
+      'kind': tr(kind.label),
+      'range': kind.range,
+    },
+  );
 }
 
 /// 图示朝向：面对孩子看，所以屏幕左侧是孩子的右侧。
@@ -156,7 +170,7 @@ class ToothChart extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                kToothChartOrientation,
+                tr(kToothChartOrientation),
                 style: YayaText.mono(t, 10, color: t.muted),
               ),
             ),
@@ -230,9 +244,13 @@ class ToothChart extends StatelessWidget {
 
   String _semanticsLabel(String name) {
     final date = recorded[name];
-    final state = date == null ? '未记录' : '已记录 $date';
-    final picked = selected.contains(name) ? '，已选中' : '';
-    return '$name，$state$picked';
+    final state = date == null ? tr('未记录') : tr('已记录 {date}', {'date': date});
+    final picked = selected.contains(name) ? tr('，已选中') : '';
+    return tr('{name}，{state}{picked}', {
+      'name': tr(name),
+      'state': state,
+      'picked': picked,
+    });
   }
 
   Widget _kindLegend(AppTokens t) {
@@ -244,7 +262,7 @@ class ToothChart extends StatelessWidget {
           _LegendDot(
             color: _kindColor(t, kind),
             filled: true,
-            text: kind.shortLabel,
+            text: tr(kind.shortLabel),
             t: t,
           ),
       ],
@@ -256,12 +274,12 @@ class ToothChart extends StatelessWidget {
       spacing: 14,
       runSpacing: 4,
       children: [
-        _LegendDot(color: null, border: t.borderStrong, text: '未记录', t: t),
-        _LegendDot(color: t.measure, filled: true, text: '已记录', t: t),
+        _LegendDot(color: null, border: t.borderStrong, text: tr('未记录'), t: t),
+        _LegendDot(color: t.measure, filled: true, text: tr('已记录'), t: t),
         _LegendDot(
           color: null,
           border: t.accent,
-          text: '已选',
+          text: tr('已选'),
           t: t,
           ring: true,
         ),
@@ -599,19 +617,19 @@ class _ToothPainter extends CustomPainter {
   }
 
   void _paintLabels(Canvas canvas, Size size) {
-    _textCentered(canvas, '上牙', Offset(layout.cx, layout.cy - layout.ry * 0.42),
+    _textCentered(canvas, tr('上牙'), Offset(layout.cx, layout.cy - layout.ry * 0.42),
         size: 10.5, weight: FontWeight.w600);
-    _textCentered(canvas, '下牙', Offset(layout.cx, layout.cy + layout.ry * 0.42),
+    _textCentered(canvas, tr('下牙'), Offset(layout.cx, layout.cy + layout.ry * 0.42),
         size: 10.5, weight: FontWeight.w600);
     _textCentered(
       canvas,
-      '右侧',
+      tr('右侧'),
       Offset(layout.cx - layout.rx - 14, layout.cy),
       size: 9.5,
     );
     _textCentered(
       canvas,
-      '左侧',
+      tr('左侧'),
       Offset(layout.cx + layout.rx + 14, layout.cy),
       size: 9.5,
     );

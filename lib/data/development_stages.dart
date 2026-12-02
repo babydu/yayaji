@@ -2,9 +2,15 @@
 ///
 /// 用户勾选达成时才写一条现有的里程碑记录（name / done / date / note），
 /// 因此没有新增表、没有新增字段，旧备份与导入导出保持兼容。
+library;
+
+import '../l10n/formats.dart';
+import '../l10n/tr.dart';
+
 class DevelopmentStage {
   const DevelopmentStage(this.name, this.group, this.fromMonth, this.toMonth);
 
+  /// 存档与匹配用的中文原文，不参与翻译。
   final String name;
   final String group;
 
@@ -12,7 +18,9 @@ class DevelopmentStage {
   final int fromMonth;
   final int toMonth;
 
-  String get range => '$fromMonth–$toMonth 月龄';
+  String get displayName => tr(name);
+  String get displayGroup => tr(group);
+  String get range => fmtMonthRange(fromMonth, toMonth);
 }
 
 const kDevelopmentStages = <DevelopmentStage>[
@@ -47,9 +55,13 @@ class ToothStage {
   final String name;
   final int fromMonth;
   final int toMonth;
+
+  /// 存档与匹配用的中文原文，不参与翻译。
   final String note;
 
-  String get range => '$fromMonth–$toMonth 月龄';
+  String get displayName => tr(name);
+  String get displayNote => tr(note);
+  String get range => fmtMonthRange(fromMonth, toMonth);
 }
 
 const kToothStages = <ToothStage>[

@@ -9,6 +9,9 @@ import '../../core/time/day_window.dart';
 import '../../data/development_stages.dart';
 import '../../data/models/entry.dart';
 import '../../data/models/milestone.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../../state/app_scope.dart';
 import '../../state/app_state.dart';
 import '../../widgets/m_card.dart';
@@ -88,10 +91,13 @@ class _GrowthPageState extends State<GrowthPage> {
           ),
           Gap.v9,
           MCard(
-            title: '成长曲线',
+            title: tr('成长曲线'),
             meta: hasBirth
-                ? '0–$endMonths 月龄 · ${state.baby?.gender ?? ''}'
-                : '先补出生日期',
+                ? tr('{range} · {sex}', {
+                    'range': fmtMonthRange(0, endMonths),
+                    'sex': tr(state.baby?.gender ?? ''),
+                  })
+                : tr('先补出生日期'),
             child: hasBirth
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,7 +107,7 @@ class _GrowthPageState extends State<GrowthPage> {
                         child: series.isEmpty
                             ? Center(
                                 child: Text(
-                                  '还没有${def.label}记录。',
+                                  tr('还没有{v}记录。', {'v': displayField(def.label)}),
                                   style:
                                       YayaText.body(t, 12, color: t.muted),
                                 ),
@@ -146,7 +152,10 @@ class _GrowthPageState extends State<GrowthPage> {
                             text: 'P3 / P97',
                           ),
                           _ChartLegend(
-                              color: t.accent, text: '宝宝的测量', dot: true),
+                            color: t.accent,
+                            text: tr('宝宝的测量'),
+                            dot: true,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 9),
@@ -160,23 +169,30 @@ class _GrowthPageState extends State<GrowthPage> {
                       ),
                       const SizedBox(height: 7),
                       MNote(
-                        '阴影带为 WHO ${sex == 'male' ? '男童' : '女童'} P3–P97 的近似值，'
-                        '线条是宝宝的每一条真实测量。百分位为粗略估算，只作趋势参考，'
-                        '不构成医学结论。',
+                        tr(
+                          '阴影带为 WHO {sex} P3–P97 的近似值，'
+                          '线条是宝宝的每一条真实测量。百分位为粗略估算，只作趋势参考，'
+                          '不构成医学结论。',
+                          {'sex': sex == 'male' ? tr('男童') : tr('女童')},
+                        ),
                         hintId: 'growth.curve',
                       ),
                     ],
                   )
                 : Text(
-                    '还没填出生日期，填好后才能按月龄对照 WHO 参考曲线与百分位。'
-                    '可以在「我的 → 宝宝档案」里补上。',
+                    tr(
+                      '还没填出生日期，填好后才能按月龄对照 WHO 参考曲线与百分位。'
+                      '可以在「我的 → 宝宝档案」里补上。',
+                    ),
                     style: YayaText.body(t, 12, color: t.muted, height: 1.55),
                   ),
           ),
           Gap.v9,
           MCard(
-            title: '最新测量',
-            meta: lastMeasure == null ? '暂无' : _dateText(lastMeasure.dateTime),
+            title: tr('最新测量'),
+            meta: lastMeasure == null
+                ? tr('暂无')
+                : fmtMonthDay(lastMeasure.dateTime),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -190,7 +206,7 @@ class _GrowthPageState extends State<GrowthPage> {
                                   ? latestHeight / 2.54
                                   : latestHeight,
                             ),
-                      label: state.isImperial ? '身长 in' : '身长 cm',
+                      label: state.isImperial ? tr('身长 in') : tr('身长 cm'),
                     ),
                     MStat(
                       value: latestWeight == null
@@ -201,7 +217,7 @@ class _GrowthPageState extends State<GrowthPage> {
                                   : latestWeight,
                               decimals: 2,
                             ),
-                      label: state.isImperial ? '体重 lb' : '体重 kg',
+                      label: state.isImperial ? tr('体重 lb') : tr('体重 kg'),
                     ),
                     MStat(
                       value: latestHead == null
@@ -211,23 +227,28 @@ class _GrowthPageState extends State<GrowthPage> {
                                   ? latestHead / 2.54
                                   : latestHead,
                             ),
-                      label: state.isImperial ? '头围 in' : '头围 cm',
+                      label: state.isImperial ? tr('头围 in') : tr('头围 cm'),
                     ),
                     MStat(
                       value: latestPercentile == null
                           ? '—'
                           : 'P$latestPercentile',
-                      label: '${def.label}百分位',
+                      label: tr('{v}百分位', {'v': displayField(def.label)}),
                     ),
                   ],
                 ),
                 const SizedBox(height: 9),
                 Text(
                   hasBirth
-                      ? '测量记录与时间线共用一张表：一次记录可只填一项，也可三项一起填。'
-                          '百分位按当前选择的「${def.label}」计算。'
-                      : '测量记录与时间线共用一张表。补上出生日期后才能换算月龄、'
+                      ? tr(
+                          '测量记录与时间线共用一张表：一次记录可只填一项，也可三项一起填。'
+                          '百分位按当前选择的「{v}」计算。',
+                          {'v': displayField(def.label)},
+                        )
+                      : tr(
+                          '测量记录与时间线共用一张表。补上出生日期后才能换算月龄、'
                           '给出百分位。',
+                        ),
                   style: YayaText.body(t, 11.5, color: t.muted, height: 1.5),
                 ),
               ],
@@ -238,13 +259,15 @@ class _GrowthPageState extends State<GrowthPage> {
           Gap.v9,
           _toothCard(context, state, t),
           Gap.v9,
-          const MCard(
-            title: '成长小结',
-            meta: '后续阶段',
+          MCard(
+            title: tr('成长小结'),
+            meta: tr('后续阶段'),
             child: PhaseNote(
-              phase: '后续',
-              text: '按周汇总身长/体重/头围变化与新增里程碑，生成可在本机回看的小结卡片；'
-                  '本轮先完成成长曲线、百分位与测量读写。',
+              phase: tr('后续'),
+              text: tr(
+                '按周汇总身长/体重/头围变化与新增里程碑，生成可在本机回看的小结卡片；'
+                '本轮先完成成长曲线、百分位与测量读写。',
+              ),
             ),
           ),
         ],
@@ -264,15 +287,17 @@ class _GrowthPageState extends State<GrowthPage> {
     final next = _monthBuckets(pending, state);
 
     return MCard(
-      title: '里程碑',
-      meta: '已达成 ${done.length} 项',
+      title: tr('里程碑'),
+      meta: trn(done.length, '已达成 1 项', '已达成 {n} 项'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (done.isEmpty)
             Text(
-              '还没有记录。下面这些是可以照着记的能力，点一下就记下达成时间；'
-              '也可以自己加一条。',
+              tr(
+                '还没有记录。下面这些是可以照着记的能力，点一下就记下达成时间；'
+                '也可以自己加一条。',
+              ),
               style: YayaText.body(t, 11.5, color: t.muted, height: 1.5),
             )
           else
@@ -286,7 +311,7 @@ class _GrowthPageState extends State<GrowthPage> {
             children: [
               Expanded(
                 child: Text(
-                  '可以照着记',
+                  tr('可以照着记'),
                   style: YayaText.body(
                     t,
                     12,
@@ -298,13 +323,13 @@ class _GrowthPageState extends State<GrowthPage> {
               TextButton.icon(
                 onPressed: () => _addMilestone(context, state),
                 icon: const Icon(Icons.add, size: 15),
-                label: const Text('加一条'),
+                label: Text(tr('加一条')),
               ),
             ],
           ),
           if (next.isEmpty)
             Text(
-              '内置的参考项都记过了，有新本领就用「加一条」补上。',
+              tr('内置的参考项都记过了，有新本领就用「加一条」补上。'),
               style: YayaText.body(t, 11.5, color: t.muted, height: 1.5),
             )
           else
@@ -330,8 +355,10 @@ class _GrowthPageState extends State<GrowthPage> {
             ],
           const SizedBox(height: 9),
           MNote(
-            '月龄区间只是大多数宝宝出现该能力的大致时间，早晚都属正常范围，'
-            '落后或提前都不用着急；有担心就问儿保医生。',
+            tr(
+              '月龄区间只是大多数宝宝出现该能力的大致时间，早晚都属正常范围，'
+              '落后或提前都不用着急；有担心就问儿保医生。',
+            ),
             hintId: 'growth.milestone',
           ),
         ],
@@ -360,12 +387,19 @@ class _GrowthPageState extends State<GrowthPage> {
     ];
     final firstMilestone = milestones.isEmpty ? null : milestones.first;
     final meta = recorded.isNotEmpty
-        ? '已出 ${recorded.length} 颗 · 最近 ${_monthDay(latest!.dayKey)}'
+        ? trn(
+            recorded.length,
+            '已出 1 颗 · 最近 {date}',
+            '已出 {n} 颗 · 最近 {date}',
+            {'date': _monthDay(latest!.dayKey)},
+          )
         : (firstMilestone == null
-              ? '还没记录'
-              : '第一颗 ${_monthDay(firstMilestone.date)}');
+              ? tr('还没记录')
+              : tr('第一颗 {date}', {
+                  'date': _monthDay(firstMilestone.date),
+                }));
     return MCard(
-      title: '出牙',
+      title: tr('出牙'),
       meta: meta,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -380,14 +414,16 @@ class _GrowthPageState extends State<GrowthPage> {
             },
             onHelp: () => showToast(
               context,
-              '$kToothChartOrientation；长按单颗牙可看萌出月龄。',
+              tr('{orient}；长按单颗牙可看萌出月龄。', {
+                'orient': tr(kToothChartOrientation),
+              }),
             ),
           ),
           const SizedBox(height: 8),
           Text(
             recorded.isEmpty
-                ? '点图上对应的那颗牙就能记下出牙日期；同一颗牙只记第一次。'
-                : '点已亮的牙可以改日期或取消，换一颗牙继续记。',
+                ? tr('点图上对应的那颗牙就能记下出牙日期；同一颗牙只记第一次。')
+                : tr('点已亮的牙可以改日期或取消，换一颗牙继续记。'),
             style: YayaText.body(t, 11.5, color: t.muted, height: 1.5),
           ),
           if (teeth.isNotEmpty) ...[
@@ -423,12 +459,12 @@ class _GrowthPageState extends State<GrowthPage> {
               child: OutlinedButton.icon(
                 onPressed: () => _undoMilestone(context, state, firstMilestone),
                 icon: const Icon(Icons.undo, size: 16),
-                label: const Text('取消第一颗牙记录'),
+                label: Text(tr('取消第一颗牙记录')),
               ),
             ),
           const SizedBox(height: 10),
           Text(
-            '乳牙萌出的一般顺序（只作参考，点上面的牙位记录具体牙齿）',
+            tr('乳牙萌出的一般顺序（只作参考，点上面的牙位记录具体牙齿）'),
             style: YayaText.body(t, 11.5, color: t.muted, height: 1.5),
           ),
           const SizedBox(height: 7),
@@ -446,7 +482,7 @@ class _GrowthPageState extends State<GrowthPage> {
                   SizedBox(
                     width: 74,
                     child: Text(
-                      kToothStages[i].name,
+                      kToothStages[i].displayName,
                       style: YayaText.body(t, 12),
                     ),
                   ),
@@ -459,7 +495,7 @@ class _GrowthPageState extends State<GrowthPage> {
                   ),
                   Expanded(
                     child: Text(
-                      kToothStages[i].note,
+                      kToothStages[i].displayNote,
                       style: YayaText.body(t, 11, color: t.muted),
                     ),
                   ),
@@ -468,8 +504,10 @@ class _GrowthPageState extends State<GrowthPage> {
             ),
           const SizedBox(height: 8),
           MNote(
-            '出牙时间个体差异很大，4 个月前或 12 个月后出第一颗牙都可能是正常的；'
-            '如果一岁半还没有出牙，建议带去看儿保医生。',
+            tr(
+              '出牙时间个体差异很大，4 个月前或 12 个月后出第一颗牙都可能是正常的；'
+              '如果一岁半还没有出牙，建议带去看儿保医生。',
+            ),
             hintId: 'growth.tooth',
           ),
         ],
@@ -484,6 +522,12 @@ class _GrowthPageState extends State<GrowthPage> {
       if (developmentStageOf(name) == stage) return true;
     }
     return false;
+  }
+
+  String _stageTitle(String name) {
+    final stage = developmentStageOf(name);
+    if (stage != null && stage.name == name) return stage.displayName;
+    return tr(name);
   }
 
   /// 把未达成的参考项按「宝宝现在几个月」分成三组：正当时、还可以等、已久等。
@@ -505,9 +549,9 @@ class _GrowthPageState extends State<GrowthPage> {
       }
     }
     return [
-      if (now.isNotEmpty) ('这个阶段可以留意', now),
-      if (soon.isNotEmpty) ('快到了', soon),
-      if (later.isNotEmpty) ('还早，先放这里', later),
+      if (now.isNotEmpty) (tr('这个阶段可以留意'), now),
+      if (soon.isNotEmpty) (tr('快到了'), soon),
+      if (later.isNotEmpty) (tr('还早，先放这里'), later),
     ];
   }
 
@@ -518,13 +562,15 @@ class _GrowthPageState extends State<GrowthPage> {
     String? name,
   }) async {
     final today = parentingDayKey(state.now);
-    final label = name ?? stage.name;
+    final label = name ?? stage.displayName;
     try {
-      await state.saveMilestone(name: label, date: today);
+      await state.saveMilestone(name: name ?? stage.name, date: today);
       if (!context.mounted) return;
-      showToast(context, '已记下：$label');
+      showToast(context, tr('已记下：{label}', {'label': label}));
     } catch (_) {
-      if (context.mounted) showToast(context, '没有记上，请再试一次', error: true);
+      if (context.mounted) {
+        showToast(context, tr('没有记上，请再试一次'), error: true);
+      }
     }
   }
 
@@ -537,24 +583,24 @@ class _GrowthPageState extends State<GrowthPage> {
     final action = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(milestone.name),
+        title: Text(_stageTitle(milestone.name)),
         content: Text(
           milestone.date.isEmpty
-              ? '还没有日期'
-              : '记于 ${_monthDay(milestone.date)}',
+              ? tr('还没有日期')
+              : tr('记于 {date}', {'date': _monthDay(milestone.date)}),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'delete'),
-            child: const Text('取消达成'),
+            child: Text(tr('取消达成')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, 'date'),
-            child: const Text('改日期'),
+            child: Text(tr('改日期')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('关闭'),
+            child: Text(tr('关闭')),
           ),
         ],
       ),
@@ -579,7 +625,7 @@ class _GrowthPageState extends State<GrowthPage> {
       initialDate: initial,
       firstDate: DateTime(2000),
       lastDate: state.now,
-      helpText: '选择达成日期',
+      helpText: tr('选择达成日期'),
     );
     if (picked == null || !context.mounted) return;
     try {
@@ -590,10 +636,12 @@ class _GrowthPageState extends State<GrowthPage> {
         note: milestone.note,
       );
       if (context.mounted) {
-        showToast(context, '已改为 ${picked.month} 月 ${picked.day} 日');
+        showToast(context, tr('已改为 {date}', {'date': fmtMonthDay(picked)}));
       }
     } catch (_) {
-      if (context.mounted) showToast(context, '没有改成，请再试一次', error: true);
+      if (context.mounted) {
+        showToast(context, tr('没有改成，请再试一次'), error: true);
+      }
     }
   }
 
@@ -605,9 +653,11 @@ class _GrowthPageState extends State<GrowthPage> {
     try {
       await state.deleteMilestone(milestone.id);
       if (!context.mounted) return;
-      showToast(context, '已取消：${milestone.name}');
+      showToast(context, tr('已取消：{name}', {'name': _stageTitle(milestone.name)}));
     } catch (_) {
-      if (context.mounted) showToast(context, '取消失败，记录还在', error: true);
+      if (context.mounted) {
+        showToast(context, tr('取消失败，记录还在'), error: true);
+      }
     }
   }
 
@@ -616,25 +666,25 @@ class _GrowthPageState extends State<GrowthPage> {
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('加一条里程碑'),
+        title: Text(tr('加一条里程碑')),
         content: TextField(
           controller: controller,
           autofocus: true,
           textInputAction: TextInputAction.done,
-          decoration: const InputDecoration(
-            labelText: '记下什么',
-            hintText: '例如：会挥手再见',
+          decoration: InputDecoration(
+            labelText: tr('记下什么'),
+            hintText: tr('例如：会挥手再见'),
           ),
           onSubmitted: (value) => Navigator.pop(ctx, value.trim()),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('取消'),
+            child: Text(tr('取消')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: const Text('记下'),
+            child: Text(tr('记下')),
           ),
         ],
       ),
@@ -660,7 +710,9 @@ class _GrowthPageState extends State<GrowthPage> {
       entry: entry,
       initialAttrs: tooth == null ? null : [tooth],
     );
-    if (saved == true && context.mounted) showToast(context, '已保存记录');
+    if (saved == true && context.mounted) {
+      showToast(context, tr('已保存记录'));
+    }
   }
 
   String _toothLabel(Entry e) {
@@ -669,14 +721,19 @@ class _GrowthPageState extends State<GrowthPage> {
         if (toothPositionOf(key) != null) key,
     ];
     if (names.isEmpty) {
-      return e.attrs.isEmpty ? '一颗乳牙' : e.attrs.keys.first;
+      return e.attrs.isEmpty ? tr('一颗乳牙') : displayAttr(e.attrs.keys.first);
     }
-    return names.length == 1 ? names.first : '${names.first} 等 ${names.length} 颗';
+    return names.length == 1
+        ? displayAttr(names.first)
+        : tr('{name} 等 {n} 颗', {
+            'name': displayAttr(names.first),
+            'n': names.length,
+          });
   }
 
   String _monthDay(String dayKey) {
     final d = parseDayKey(dayKey);
-    return d == null ? dayKey : '${d.month} 月 ${d.day} 日';
+    return d == null ? dayKey : fmtMonthDay(d);
   }
 
   static double? _latestRaw(List<Entry> entries, String field) {
@@ -720,19 +777,37 @@ class _GrowthPageState extends State<GrowthPage> {
     _GrowthPoint? latest,
     int? percentile,
   ) {
-    if (latest == null) return '还没有${def.label}记录，记一次就能看到百分位。';
+    if (latest == null) {
+      return tr('还没有{v}记录，记一次就能看到百分位。', {'v': displayField(def.label)});
+    }
     final date = DateTime.fromMillisecondsSinceEpoch(latest.entry.ts);
     final value = trimNumber(def.display(latest.value));
     final age = (latest.ageDays / kAvgMonthDays).toStringAsFixed(1);
+    final ageText = tr('{n} 月龄', {'n': age});
     if (percentile == null) {
-      return '最新一次${def.label}为 $value ${def.unit}（${date.month} 月 '
-          '${date.day} 日，$age 月龄），暂时估算不出百分位。';
+      return tr(
+        '最新一次{v}为 {value} {unit}（{date}，{age}），暂时估算不出百分位。',
+        {
+          'v': displayField(def.label),
+          'value': value,
+          'unit': def.unit,
+          'date': fmtMonthDay(date),
+          'age': ageText,
+        },
+      );
     }
-    return '最新一次${def.label}为 $value ${def.unit}（${date.month} 月 '
-        '${date.day} 日，$age 月龄），约在 WHO 参考的第 $percentile 百分位。';
+    return tr(
+      '最新一次{v}为 {value} {unit}（{date}，{age}），约在 WHO 参考的第 {p} 百分位。',
+      {
+        'v': displayField(def.label),
+        'value': value,
+        'unit': def.unit,
+        'date': fmtMonthDay(date),
+        'age': ageText,
+        'p': percentile,
+      },
+    );
   }
-
-  static String _dateText(DateTime d) => '${d.month} 月 ${d.day} 日';
 }
 
 /// 参考项小方块：名称 + 月龄区间。
@@ -747,7 +822,10 @@ class _StageChip extends StatelessWidget {
     final t = context.tokens;
     return Semantics(
       button: true,
-      label: '${stage.name}，${stage.range}',
+      label: tr('{name}，{range}', {
+        'name': stage.displayName,
+        'range': stage.range,
+      }),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
@@ -762,7 +840,7 @@ class _StageChip extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(stage.name, style: YayaText.body(t, 12)),
+              Text(stage.displayName, style: YayaText.body(t, 12)),
               const SizedBox(height: 2),
               Text(stage.range, style: YayaText.mono(t, 10, color: t.muted)),
             ],
@@ -800,20 +878,20 @@ class _GrowthMetric {
     switch (key) {
       case 'weight':
         return _GrowthMetric(
-          label: '体重',
+          label: tr('体重'),
           unit: imperial ? 'lb' : 'kg',
           raw: (e) => e.weightKg,
         );
       case 'head':
         return _GrowthMetric(
-          label: '头围',
+          label: tr('头围'),
           unit: imperial ? 'in' : 'cm',
           raw: (e) => e.headCm,
         );
       case 'height':
       default:
         return _GrowthMetric(
-          label: '身长',
+          label: tr('身长'),
           unit: imperial ? 'in' : 'cm',
           raw: (e) => e.heightCm,
         );
@@ -992,7 +1070,7 @@ class _GrowthPainter extends CustomPainter {
     );
     label('0', Offset(left - 3, top + h + 5));
     label(
-      '${endMonths.round()} 月',
+      tr('{n} 月', {'n': endMonths.round()}),
       Offset(left + w, top + h + 5),
       alignRight: true,
     );
@@ -1085,6 +1163,10 @@ class _MilestoneRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final stage = developmentStageOf(milestone.name);
+    final title = stage != null && stage.name == milestone.name
+        ? stage.displayName
+        : tr(milestone.name);
     return Container(
       padding: EdgeInsets.only(top: first ? 0 : 8, bottom: 8),
       decoration: BoxDecoration(
@@ -1102,7 +1184,7 @@ class _MilestoneRow extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              milestone.name,
+              title,
               style: YayaText.body(
                 t,
                 12.5,
@@ -1111,7 +1193,7 @@ class _MilestoneRow extends StatelessWidget {
             ),
           ),
           Text(
-            milestone.done ? _dateOf(milestone.date) : '待记录',
+            milestone.done ? _dateOf(milestone.date) : tr('待记录'),
             style: YayaText.mono(t, 11, color: t.muted),
           ),
         ],
@@ -1121,6 +1203,6 @@ class _MilestoneRow extends StatelessWidget {
 
   String _dateOf(String raw) {
     final d = parseDayKey(raw);
-    return d == null ? raw : '${d.month} 月 ${d.day} 日';
+    return d == null ? raw : fmtMonthDay(d);
   }
 }

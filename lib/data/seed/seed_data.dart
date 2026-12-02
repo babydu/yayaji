@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../core/time/day_window.dart';
+import '../../l10n/tr.dart';
 import '../models/entry.dart';
 
 /// P1 种子数据：真实记录，不再有「隐藏基数」。
@@ -76,9 +77,9 @@ class SeedData {
       }
 
       final milestones = [
-        ('ms-1', '俯卧抬头 45°', 1, _dateOffset(now, -14)),
-        ('ms-2', '追视红球', 1, _dateOffset(now, -7)),
-        ('ms-3', '逗笑出声', 0, ''),
+        ('ms-1', tr('俯卧抬头 45°'), 1, _dateOffset(now, -14)),
+        ('ms-2', tr('追视红球'), 1, _dateOffset(now, -7)),
+        ('ms-3', tr('逗笑出声'), 0, ''),
       ];
       for (final m in milestones) {
         await txn.insert('milestones', {
@@ -215,7 +216,7 @@ class SeedData {
       amount: 20,
       unit: '分',
       ts: ago(330),
-      note: '吃到一半睡着了',
+      note: tr('吃到一半睡着了'),
     );
     add(category: 'diaper', type: '尿尿', typeKind: 'pee', ts: ago(300),
         attrs: const {'清亮': '清亮'}, operator: '爸爸');
@@ -237,7 +238,7 @@ class SeedData {
       unit: '分',
       start: ago(165),
       end: ago(150),
-      note: '已戴遮阳帽',
+      note: tr('已戴遮阳帽'),
       attrs: const {'晴': '晴'},
     );
     add(

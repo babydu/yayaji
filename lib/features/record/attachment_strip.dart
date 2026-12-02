@@ -6,6 +6,7 @@ import '../../core/media/attachment_limits.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
 import '../../data/models/attachment.dart';
+import '../../l10n/tr.dart';
 
 /// 记录表单里的附件区：缩略图条 + 拍照 / 相册 / 视频。
 /// 只负责展示，文件读写与计数都在表单里做。
@@ -56,7 +57,7 @@ class AttachmentStrip extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                '照片 / 视频',
+                tr('照片 / 视频'),
                 style: YayaText.body(
                   t,
                   12,
@@ -73,7 +74,7 @@ class AttachmentStrip extends StatelessWidget {
           ),
         ),
         Text(
-          '可以先拍照或选图，保存记录时一起存好；不保存就不会留下文件。',
+          tr('可以先拍照或选图，保存记录时一起存好；不保存就不会留下文件。'),
           style: YayaText.body(t, 10.5, color: t.muted, height: 1.5),
         ),
         const SizedBox(height: 4),
@@ -81,7 +82,7 @@ class AttachmentStrip extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                '计入成长相册',
+                tr('计入成长相册'),
                 style: YayaText.body(t, 12, color: t.fg),
               ),
             ),
@@ -93,8 +94,10 @@ class AttachmentStrip extends StatelessWidget {
           ],
         ),
         Text(
-          '默认计入；关掉后只留在这条记录里，适合便便这类不想进相册的照片。'
-          '只影响之后添加的照片 / 视频。',
+          tr(
+            '默认计入；关掉后只留在这条记录里，适合便便这类不想进相册的照片。'
+            '只影响之后添加的照片 / 视频。',
+          ),
           style: YayaText.body(t, 10.5, color: t.muted, height: 1.5),
         ),
         const SizedBox(height: 9),
@@ -106,19 +109,19 @@ class AttachmentStrip extends StatelessWidget {
             _action(
               t,
               Icons.photo_camera_outlined,
-              '拍照',
+              tr('拍照'),
               busy ? null : onCamera,
             ),
             _action(
               t,
               Icons.photo_library_outlined,
-              '相册',
+              tr('相册'),
               busy ? null : onGallery,
             ),
             _action(
               t,
               Icons.videocam_outlined,
-              '视频',
+              tr('视频'),
               busy ? null : onVideo,
             ),
           ],
@@ -134,7 +137,7 @@ class AttachmentStrip extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
-              '还没有附件。点下面的「拍照」「相册」或「视频」添加。',
+              tr('还没有附件。点下面的「拍照」「相册」或「视频」添加。'),
               style: YayaText.body(t, 11.5, color: t.muted),
             ),
           )
@@ -164,8 +167,10 @@ class AttachmentStrip extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: 7),
           child: Text(
-            '照片和视频只存在这台手机上；覆盖安装会保留，卸载会清空；'
-            '「导出完整备份」会把它们一起打包，只导出数据时不含附件。',
+            tr(
+              '照片和视频只存在这台手机上；覆盖安装会保留，卸载会清空；'
+              '「导出完整备份」会把它们一起打包，只导出数据时不含附件。',
+            ),
             style: YayaText.body(t, 10.5, color: t.muted, height: 1.5),
           ),
         ),
@@ -287,7 +292,7 @@ class _TileState extends State<_Tile> {
                                     color: t.surface,
                                   ),
                                   Text(
-                                    '视频',
+                                    tr('视频'),
                                     style: YayaText.body(
                                       t,
                                       10,
@@ -355,8 +360,8 @@ class _TileState extends State<_Tile> {
             const SizedBox(height: 3),
             Text(
               !widget.ref.inAlbum
-                  ? '不入相册'
-                  : (video ? '用系统打开' : '点开看大图'),
+                  ? tr('不入相册')
+                  : (video ? tr('用系统打开') : tr('点开看大图')),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,

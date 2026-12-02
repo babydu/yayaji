@@ -5,6 +5,8 @@ import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
 import '../../core/time/day_window.dart';
 import '../../data/models/entry.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/tr.dart';
 
 /// 点时间轴上的记录后，从底部弹出一条记录的简要面板。
 /// 返回 true 表示用户点了「编辑」，false 表示关闭，null 表示点了遮罩。
@@ -82,7 +84,7 @@ class _EntryBriefSheet extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${at.month} 月 ${at.day} 日',
+                  fmtMonthDay(at),
                   style: YayaText.mono(t, 11, color: t.muted),
                 ),
               ],
@@ -106,7 +108,7 @@ class _EntryBriefSheet extends StatelessWidget {
                   child: OutlinedButton(
                     key: const ValueKey('entry-brief-close'),
                     onPressed: () => Navigator.pop(context, false),
-                    child: const Text('关闭'),
+                    child: Text(tr('关闭')),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -114,7 +116,7 @@ class _EntryBriefSheet extends StatelessWidget {
                   child: FilledButton(
                     key: const ValueKey('entry-brief-edit'),
                     onPressed: () => Navigator.pop(context, true),
-                    child: const Text('编辑'),
+                    child: Text(tr('编辑')),
                   ),
                 ),
               ],

@@ -4,6 +4,9 @@
 /// 跨夜时段记录按结束时刻归属，统计只用绝对时间戳。
 library;
 
+import '../../l10n/app_lang.dart';
+import '../../l10n/tr.dart';
+
 /// 默认换日时间：06:00。
 const int kDefaultDayStartMinutes = 6 * 60;
 
@@ -66,7 +69,15 @@ List<String> recentDayKeys(int count, {DateTime? now}) {
   return List<String>.generate(count, (i) => shiftDayKey(today, i - (count - 1)));
 }
 
-String clockOf(DateTime ts) => '${_pad2(ts.hour)}:${_pad2(ts.minute)}';
+/// 时刻。简体 / 繁体用 24 小时制，英文用 12 小时制 + AM/PM。
+String clockOf(DateTime ts) {
+  if (kAppLang == AppLang.en) {
+    final h12 = ts.hour % 12 == 0 ? 12 : ts.hour % 12;
+    final suffix = ts.hour < 12 ? 'AM' : 'PM';
+    return '$h12:${_pad2(ts.minute)} $suffix';
+  }
+  return '${_pad2(ts.hour)}:${_pad2(ts.minute)}';
+}
 
 int ageDaysOf(String birth, {DateTime? now}) {
   final b = parseDayKey(birth);
@@ -79,16 +90,18 @@ int ageDaysOf(String birth, {DateTime? now}) {
 
 String durationText(int? minutes) {
   if (minutes == null) return '—';
+  final en = kAppLang == AppLang.en;
+  final tw = kAppLang == AppLang.zhTw;
   final total = minutes < 0 ? 0 : minutes;
   final days = total ~/ 1440;
   final rest = total % 1440;
   final h = rest ~/ 60;
   final m = rest % 60;
   final parts = <String>[];
-  if (days > 0) parts.add('$days 天');
-  if (h > 0) parts.add('$h 小时');
-  if (m > 0 && days == 0) parts.add('$m 分');
-  if (parts.isEmpty) parts.add('0 分');
+  if (days > 0) parts.add(en ? '$days d' : '$days 天');
+  if (h > 0) parts.add(en ? '$h hr' : (tw ? '$h 小時' : '$h 小时'));
+  if (m > 0 && days == 0) parts.add(en ? '$m min' : '$m 分');
+  if (parts.isEmpty) parts.add(en ? '0 min' : '0 分');
   return parts.join(' ');
 }
 

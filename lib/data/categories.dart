@@ -223,6 +223,7 @@ class CategoryDef {
 
 const kCategoryOrder = <String>[
   'milk',
+  'pump',
   'diaper',
   'water',
   'sun',
@@ -237,6 +238,7 @@ const kCategoryOrder = <String>[
 
 const kCategoryIcons = <String, String>{
   'milk': '🍼',
+  'pump': '🧴',
   'diaper': '💧',
   'water': '🥤',
   'sun': '☀️',
@@ -416,6 +418,46 @@ final Map<String, CategoryDef> kCategories = {
         label: '拍嗝',
         options: ['已拍嗝', '没拍出', '未拍嗝'],
         kinds: ['breast', 'bottle'],
+      ),
+    ],
+  ),
+  // 吸奶：只记「吸出量」，独立于瓶喂摄入。背奶妈妈用来核对产量，
+  // 不参与亲喂 / 瓶喂 / 喂奶次数口径，避免与宝宝吃进去的量重复计算。
+  'pump': const CategoryDef(
+    key: 'pump',
+    title: '记录吸奶',
+    label: '吸奶',
+    types: [
+      EntryType(
+        value: '吸奶左',
+        kind: 'pump',
+        unit: 'ml',
+        amount: 90,
+        step: 10,
+        max: 500,
+        presets: [60, 80, 100, 120, 150],
+        hasQty: true,
+      ),
+      EntryType(
+        value: '吸奶右',
+        kind: 'pump',
+        unit: 'ml',
+        amount: 90,
+        step: 10,
+        max: 500,
+        presets: [60, 80, 100, 120, 150],
+        hasQty: true,
+      ),
+      EntryType(
+        value: '吸奶双侧',
+        kind: 'pump',
+        unit: 'ml',
+        amount: 120,
+        step: 10,
+        max: 600,
+        presets: [80, 100, 120, 150, 180],
+        hasQty: true,
+        quick: true,
       ),
     ],
   ),

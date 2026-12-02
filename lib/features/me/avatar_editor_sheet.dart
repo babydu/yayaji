@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../core/media/avatar_image.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
+import '../../l10n/tr.dart';
 import '../../widgets/m_toast.dart';
 
 /// 打开头像编辑器。返回裁好的 256×256 JPEG；取消或读不出来时返回 null。
@@ -107,7 +108,7 @@ class _AvatarEditorSheetState extends State<AvatarEditorSheet> {
     if (!mounted) return;
     if (bytes == null) {
       setState(() => _saving = false);
-      showToast(context, '头像处理失败，请换一张图片再试', error: true);
+      showToast(context, tr('头像处理失败，请换一张图片再试'), error: true);
       return;
     }
     Navigator.pop(context, bytes);
@@ -146,17 +147,17 @@ class _AvatarEditorSheetState extends State<AvatarEditorSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('编辑头像', style: YayaText.display(t, 21)),
+                      Text(tr('编辑头像'), style: YayaText.display(t, 21)),
                       const SizedBox(height: 3),
                       Text(
-                        '双指缩放、拖动调整位置，可左右转 90°',
+                        tr('双指缩放、拖动调整位置，可左右转 90°'),
                         style: YayaText.body(t, 12.5, color: t.muted),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                  tooltip: '重置',
+                  tooltip: tr('重置'),
                   onPressed: _saving ? null : () => _setCrop(AvatarCrop.initial),
                   icon: const Icon(Icons.restart_alt, size: 21),
                 ),
@@ -172,8 +173,10 @@ class _AvatarEditorSheetState extends State<AvatarEditorSheet> {
                   Center(child: _buildPreview(t, viewport)),
                   const SizedBox(height: 8),
                   Text(
-                    '头像最终以圆形显示，取景框内的内容都会保留；'
-                    '保存前不会改动原照片。',
+                    tr(
+                      '头像最终以圆形显示，取景框内的内容都会保留；'
+                      '保存前不会改动原照片。',
+                    ),
                     textAlign: TextAlign.center,
                     style: YayaText.body(t, 11, color: t.muted, height: 1.5),
                   ),
@@ -181,7 +184,7 @@ class _AvatarEditorSheetState extends State<AvatarEditorSheet> {
                   Row(
                     children: [
                       Text(
-                        '缩放',
+                        tr('缩放'),
                         style: YayaText.body(t, 12, color: t.muted),
                       ),
                       Expanded(
@@ -210,13 +213,13 @@ class _AvatarEditorSheetState extends State<AvatarEditorSheet> {
                       OutlinedButton.icon(
                         onPressed: _saving ? null : () => _rotate(-1),
                         icon: const Icon(Icons.rotate_left, size: 18),
-                        label: const Text('向左转'),
+                        label: Text(tr('向左转')),
                         style: _outlined(t),
                       ),
                       OutlinedButton.icon(
                         onPressed: _saving ? null : () => _rotate(1),
                         icon: const Icon(Icons.rotate_right, size: 18),
-                        label: const Text('向右转'),
+                        label: Text(tr('向右转')),
                         style: _outlined(t),
                       ),
                     ],
@@ -238,7 +241,7 @@ class _AvatarEditorSheetState extends State<AvatarEditorSheet> {
                         t,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      child: const Text('取消'),
+                      child: Text(tr('取消')),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -253,7 +256,9 @@ class _AvatarEditorSheetState extends State<AvatarEditorSheet> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.check, size: 18),
-                      label: Text(_saving ? '保存中…' : '保存头像'),
+                      label: Text(
+                        _saving ? tr('保存中…') : tr('保存头像'),
+                      ),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
@@ -287,7 +292,7 @@ class _AvatarEditorSheetState extends State<AvatarEditorSheet> {
       crop: crop,
     );
     return Semantics(
-      label: '头像预览，双指缩放，单指拖动调整位置',
+      label: tr('头像预览，双指缩放，单指拖动调整位置'),
       child: GestureDetector(
         key: const ValueKey('avatar-preview'),
         behavior: HitTestBehavior.opaque,

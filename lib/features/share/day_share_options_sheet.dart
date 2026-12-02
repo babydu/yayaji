@@ -6,6 +6,8 @@ import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
 import '../../core/time/day_window.dart';
 import '../../data/models/entry.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/tr.dart';
 
 /// 分享前的内容选择面板。返回 null 表示取消。
 Future<DayShareOptions?> showDayShareOptions(
@@ -65,9 +67,7 @@ class _DayShareOptionsSheetState extends State<_DayShareOptionsSheet> {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final date = parseDayKey(widget.dayKey);
-    final dateText = date == null
-        ? widget.dayKey
-        : '${date.year} 年 ${date.month} 月 ${date.day} 日';
+    final dateText = date == null ? widget.dayKey : fmtFullDate(date);
     final ready = !_options.isEmpty;
 
     return ConstrainedBox(
@@ -96,12 +96,15 @@ class _DayShareOptionsSheetState extends State<_DayShareOptionsSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        widget.isToday ? '分享今天' : '分享这一天',
+                        widget.isToday ? tr('分享今天') : tr('分享这一天'),
                         style: YayaText.display(t, 21),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '$dateText · ${widget.entries.length} 条记录',
+                        tr('{date} · {n} 条记录', {
+                          'date': dateText,
+                          'n': widget.entries.length,
+                        }),
                         style: YayaText.body(t, 12.5, color: t.muted),
                       ),
                     ],
@@ -110,7 +113,7 @@ class _DayShareOptionsSheetState extends State<_DayShareOptionsSheet> {
                 IconButton(
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close, size: 20),
-                  tooltip: '关闭',
+                  tooltip: tr('关闭'),
                 ),
               ],
             ),
@@ -122,17 +125,17 @@ class _DayShareOptionsSheetState extends State<_DayShareOptionsSheet> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _OptionTile(
-                    title: '数字概览',
-                    subtitle: '瓶喂、喂奶次数、睡眠、尿裤，另附亲喂 / 饮水 / 日晒',
+                    title: tr('数字概览'),
+                    subtitle: tr('瓶喂、喂奶次数、睡眠、尿裤，另附亲喂 / 饮水 / 日晒'),
                     selected: _options.has(ShareBlock.overview),
                     onTap: () => _toggleBlock(ShareBlock.overview),
                   ),
                   const SizedBox(height: 9),
                   _OptionTile(
-                    title: '分类数据',
+                    title: tr('分类数据'),
                     subtitle: _chartsReady
-                        ? '只选你愿意分享的类别，数字与小结同步裁剪'
-                        : '这一天还没有可统计的分类',
+                        ? tr('只选你愿意分享的类别，数字与小结同步裁剪')
+                        : tr('这一天还没有可统计的分类'),
                     selected: _options.has(ShareBlock.charts),
                     enabled: _chartsReady,
                     onTap: _chartsReady
@@ -164,8 +167,8 @@ class _DayShareOptionsSheetState extends State<_DayShareOptionsSheet> {
                     Padding(
                       padding: const EdgeInsets.only(left: 12),
                       child: _OptionTile(
-                        title: '附统计图表',
-                        subtitle: '记录条数条形图，睡眠另附条带',
+                        title: tr('附统计图表'),
+                        subtitle: tr('记录条数条形图，睡眠另附条带'),
                         selected: _options.graph,
                         onTap: () => setState(
                           () => _options = _options.toggleGraph(),
@@ -175,15 +178,15 @@ class _DayShareOptionsSheetState extends State<_DayShareOptionsSheet> {
                   ],
                   const SizedBox(height: 9),
                   _OptionTile(
-                    title: widget.isToday ? '今日小结' : '当日小结',
-                    subtitle: '每个类别一句话摘要',
+                    title: widget.isToday ? tr('今日小结') : tr('当日小结'),
+                    subtitle: tr('每个类别一句话摘要'),
                     selected: _options.has(ShareBlock.summary),
                     onTap: () => _toggleBlock(ShareBlock.summary),
                   ),
                   const SizedBox(height: 9),
                   _OptionTile(
-                    title: '记录明细',
-                    subtitle: '按时间完整列出，长图不截断',
+                    title: tr('记录明细'),
+                    subtitle: tr('按时间完整列出，长图不截断'),
                     selected: _options.has(ShareBlock.details),
                     onTap: () => _toggleBlock(ShareBlock.details),
                   ),
@@ -206,8 +209,10 @@ class _DayShareOptionsSheetState extends State<_DayShareOptionsSheet> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            '分享会生成一张纵向长图，内容多时自动加长；'
-                            '文字版同时带上勾选的数据。',
+                            tr(
+                              '分享会生成一张纵向长图，内容多时自动加长；'
+                              '文字版同时带上勾选的数据。',
+                            ),
                             style: YayaText.body(
                               t,
                               11.5,
@@ -236,7 +241,7 @@ class _DayShareOptionsSheetState extends State<_DayShareOptionsSheet> {
                           ? () => Navigator.pop(context, _options)
                           : null,
                       icon: const Icon(Icons.ios_share, size: 18),
-                      label: const Text('生成分享图'),
+                      label: Text(tr('生成分享图')),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(46),
                       ),
@@ -245,7 +250,7 @@ class _DayShareOptionsSheetState extends State<_DayShareOptionsSheet> {
                   if (!ready) ...[
                     const SizedBox(height: 7),
                     Text(
-                      '至少勾选一项内容才能分享',
+                      tr('至少勾选一项内容才能分享'),
                       style: YayaText.body(t, 11.5, color: t.muted),
                     ),
                   ],

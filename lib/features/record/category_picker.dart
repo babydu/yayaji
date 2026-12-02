@@ -4,6 +4,8 @@ import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
 import '../../data/categories.dart';
 import '../../data/models/custom_category.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../../state/app_scope.dart';
 import '../../state/app_state.dart';
 import '../../widgets/m_toast.dart';
@@ -40,7 +42,7 @@ Future<void> openCategoryPicker(BuildContext context) async {
     category: picked.split('@').first,
     initialMode: picked.contains('@') ? picked.split('@').last : '',
   );
-  if (saved == true && context.mounted) showToast(context, '已保存记录');
+  if (saved == true && context.mounted) showToast(context, tr('已保存记录'));
 }
 
 class _CategoryPickerSheet extends StatefulWidget {
@@ -87,7 +89,7 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
       await _state.clearPickerOrder();
       if (!mounted) return;
       setState(() => _order = _state.pickerKeys);
-      showToast(context, '已恢复自动排序');
+      showToast(context, tr('已恢复自动排序'));
     } finally {
       _busy = false;
     }
@@ -130,17 +132,17 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      _sorting ? '调整顺序' : '全部类别',
+                      _sorting ? tr('调整顺序') : tr('全部类别'),
                       style: YayaText.display(t, 17),
                     ),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
                         _sorting
-                            ? '长按拖动'
+                            ? tr('长按拖动')
                             : (_state.hasManualPickerOrder
-                                  ? '已按你的顺序排列'
-                                  : '最近记过的排在前面'),
+                                  ? tr('已按你的顺序排列')
+                                  : tr('最近记过的排在前面')),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: YayaText.body(t, 11, color: t.muted),
@@ -151,7 +153,7 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
               ),
               TextButton(
                 onPressed: _toggleSorting,
-                child: Text(_sorting ? '完成' : '排序'),
+                child: Text(_sorting ? tr('完成') : tr('排序')),
               ),
             ],
           ),
@@ -168,8 +170,8 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
                 Expanded(
                   child: Text(
                     _state.hasManualPickerOrder
-                        ? '手动顺序会一直保留，直到你恢复自动。'
-                        : '当前是自动排序（最近使用优先）。',
+                        ? tr('手动顺序会一直保留，直到你恢复自动。')
+                        : tr('当前是自动排序（最近使用优先）。'),
                     style: YayaText.body(t, 11, color: t.muted, height: 1.45),
                   ),
                 ),
@@ -177,15 +179,21 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
                   onPressed: _state.hasManualPickerOrder && !_busy
                       ? _restoreAuto
                       : null,
-                  child: const Text('恢复自动'),
+                  child: Text(tr('恢复自动')),
                 ),
               ],
             )
           else
             Text(
               _state.customCategories.length >= kMaxCustomCategories
-                  ? '自定义类别已有 $kMaxCustomCategories 个，达到上限；删掉一个才能再建。'
-                  : '自定义类别最多 $kMaxCustomCategories 个；删掉类别不会删掉已经记过的条目。',
+                  ? tr(
+                      '自定义类别已有 {n} 个，达到上限；删掉一个才能再建。',
+                      {'n': kMaxCustomCategories},
+                    )
+                  : tr(
+                      '自定义类别最多 {n} 个；删掉类别不会删掉已经记过的条目。',
+                      {'n': kMaxCustomCategories},
+                    ),
               style: YayaText.body(t, 11, color: t.muted, height: 1.45),
             ),
         ],
@@ -196,9 +204,9 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
   Widget _grid(AppTokens t, List<String> keys) {
     final tiles = <_PickerTile>[
       // 不参与统计的随手记：固定排第一格，照片 / 视频 + 一句话即可。
-      const _PickerTile(
+      _PickerTile(
         key: 'journal',
-        label: '随手记',
+        label: displayCategoryLabel('journal'),
         icon: Icons.photo_camera_outlined,
         value: 'journal',
       ),
@@ -206,22 +214,22 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
     for (final key in keys) {
       if (key == 'milk') {
         // 喂养拆成三个一级入口，底层仍是同一个 milk 类别。
-        tiles.addAll(const [
+        tiles.addAll([
           _PickerTile(
             key: 'milk-breast',
-            label: '亲喂',
+            label: displayType('亲喂'),
             emoji: '🤱',
             value: 'milk@breast',
           ),
           _PickerTile(
             key: 'milk-bottle',
-            label: '瓶喂',
+            label: displayType('瓶喂'),
             emoji: '🍼',
             value: 'milk@bottle',
           ),
           _PickerTile(
             key: 'milk-solid',
-            label: '辅食',
+            label: displayType('辅食'),
             emoji: '🥣',
             value: 'milk@solid',
           ),
@@ -255,7 +263,7 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
           return _Tile(
             key: const ValueKey('cat-tile-new'),
             icon: Icons.add,
-            label: '新建类别',
+            label: tr('新建类别'),
             accent: true,
             onTap: () => Navigator.of(context).pop('@new'),
           );
@@ -345,9 +353,9 @@ class _CategoryPickerSheetState extends State<_CategoryPickerSheet> {
   String _labelOf(String key) {
     if (key.startsWith('custom:')) {
       final c = _state.customCategoryById(key.substring(7));
-      return c == null ? '自定义' : c.label;
+      return c == null ? tr('自定义') : c.label;
     }
-    return kCategories[key]?.label ?? key;
+    return displayCategoryLabel(key);
   }
 }
 

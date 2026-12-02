@@ -1,6 +1,8 @@
 import '../../data/categories.dart';
 import '../../data/models/entry.dart';
-import '../format/entry_text.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../time/day_window.dart';
 
 /// 一条「每日小结」行：类别名 + 白话摘要。
@@ -48,12 +50,9 @@ List<SummaryRow> daySummaryRows(
         key.startsWith('custom:')
             ? (customLabels[key.substring(7)] ??
                   (groups[key]!.first.type.isEmpty
-                      ? '自定义记录'
+                      ? tr('自定义记录')
                       : groups[key]!.first.type))
-            : (kCategoryLabels[key] ??
-                  (groups[key]!.first.type.isEmpty
-                      ? key
-                      : groups[key]!.first.type)),
+            : displayCategoryLabel(key),
         _lineOf(
           groups[key]!,
           key,
@@ -70,7 +69,7 @@ String _lineOf(
   required bool imperial,
   bool isCustom = false,
 }) {
-  final count = '${items.length} 次';
+  final count = trn(items.length, '1 次', '{n} 次');
   if (key == 'milk') {
     var bottle = 0.0;
     var breast = 0.0;
@@ -86,10 +85,25 @@ String _lineOf(
     }
     final bits = <String>[count];
     if (bottle > 0) {
-      bits.add('瓶喂 ${_fmtMilk(bottle, imperial)} ${imperial ? 'fl oz' : 'ml'}');
+      bits.add(
+        tr('瓶喂 {v} {unit}', {
+          'v': _fmtMilk(bottle, imperial),
+          'unit': imperial ? 'fl oz' : 'ml',
+        }),
+      );
     }
-    if (breast > 0) bits.add('亲喂 ${trimNumber(breast, decimals: 0)} 分');
-    if (solid > 0) bits.add('辅食 ${trimNumber(solid, decimals: 0)}（g/ml 合计）');
+    if (breast > 0) {
+      bits.add(
+        tr('亲喂 {v} 分', {'v': trimNumber(breast, decimals: 0)}),
+      );
+    }
+    if (solid > 0) {
+      bits.add(
+        tr('辅食 {v}（g/ml 合计）', {
+          'v': trimNumber(solid, decimals: 0),
+        }),
+      );
+    }
     return bits.join(' · ');
   }
   if (key == 'sleep') {
@@ -100,26 +114,40 @@ String _lineOf(
           ? e.durationMin!
           : e.amount.round();
     }
-    return min > 0 ? '共 ${durationText(min)} · $count' : count;
+    return min > 0
+        ? tr('共 {dur} · {count}', {
+            'dur': durationText(min),
+            'count': count,
+          })
+        : count;
   }
   if (key == 'temp') {
     final vals = items.map((e) => e.amount).where((v) => v.isFinite).toList();
     if (vals.isEmpty) return count;
     vals.sort();
-    return '$count · 最高 ${vals.last.toStringAsFixed(1)} °C';
+    return tr('{count} · 最高 {v} °C', {
+      'count': count,
+      'v': vals.last.toStringAsFixed(1),
+    });
   }
   if (key == 'measure') {
     // 记录列表可能按时间倒序传入，取最新一条要看时间戳而不是位置。
     final last = items.reduce((a, b) => a.ts >= b.ts ? a : b);
     final bits = <String>[];
     if (last.heightCm != null) {
-      bits.add('身长 ${trimNumber(last.heightCm!, decimals: 1)} cm');
+      bits.add(
+        tr('身长 {v} cm', {'v': trimNumber(last.heightCm!, decimals: 1)}),
+      );
     }
     if (last.weightKg != null) {
-      bits.add('体重 ${trimNumber(last.weightKg!, decimals: 2)} kg');
+      bits.add(
+        tr('体重 {v} kg', {'v': trimNumber(last.weightKg!, decimals: 2)}),
+      );
     }
     if (last.headCm != null) {
-      bits.add('头围 ${trimNumber(last.headCm!, decimals: 1)} cm');
+      bits.add(
+        tr('头围 {v} cm', {'v': trimNumber(last.headCm!, decimals: 1)}),
+      );
     }
     return bits.isEmpty ? count : bits.join(' · ');
   }
@@ -129,15 +157,21 @@ String _lineOf(
         .map((e) => e.note.trim())
         .where((s) => s.isNotEmpty)
         .toList();
-    if (notes.isEmpty) return '${items.length} 条';
+    if (notes.isEmpty) return tr('{n} 条', {'n': items.length});
     if (notes.length == 1) return notes.first;
-    return '${notes.first} 等 ${notes.length} 条';
+    return tr('{first} 等 {n} 条', {
+      'first': notes.first,
+      'n': notes.length,
+    });
   }
 
   final def = kCategories[key];
   final byType = <String, _TypeGroup>{};
   for (final e in items) {
-    final name = e.type.isEmpty ? '记录' : e.type;
+    final name = displayType(
+      e.type.isEmpty ? '记录' : e.type,
+      builtin: !isCustom,
+    );
     final group = byType.putIfAbsent(name, () => _TypeGroup());
     group.items.add(e);
     final t = def?.byValue(e.type);
@@ -149,11 +183,16 @@ String _lineOf(
   final bits = <String>[count];
   byType.forEach((name, g) {
     final skipName = single && (key == 'water' || key == 'sun' || isCustom);
-    final label = skipName ? '' : '$name ';
     if (g.unit.isNotEmpty && g.unit != '次' && g.amount > 0) {
-      bits.add('$label${trimNumber(g.amount, decimals: 2)} ${g.unit}');
+      final v = trimNumber(g.amount, decimals: 2);
+      final unit = fmtUnit(g.unit);
+      bits.add(
+        skipName
+            ? tr('{v} {unit}', {'v': v, 'unit': unit})
+            : tr('{name} {v} {unit}', {'name': name, 'v': v, 'unit': unit}),
+      );
     } else if (!skipName) {
-      bits.add('$name ×${g.items.length}');
+      bits.add(tr('{name} ×{n}', {'name': name, 'n': g.items.length}));
     }
   });
   return bits.join(' · ');

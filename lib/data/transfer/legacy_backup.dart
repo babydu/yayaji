@@ -11,6 +11,7 @@ library;
 
 import '../../core/health/health_rules.dart';
 import '../../core/time/day_window.dart';
+import '../../l10n/tr.dart';
 import '../categories.dart';
 import '../dao/last_used_dao.dart';
 import '../models/baby.dart';
@@ -124,14 +125,16 @@ LegacyBackup parseLegacyBackup(
   final clock = now ?? DateTime.now();
   final version = _intOf(raw['version']) ?? 1;
   if (version < 1) {
-    throw const FormatException('文件版本号无法识别');
+    throw FormatException(tr('文件版本号无法识别'));
   }
   if (version > kLegacyVersion) {
-    throw FormatException('文件来自更高版本（v$version），请先升级应用');
+    throw FormatException(
+      tr('文件来自更高版本（v{version}），请先升级应用', {'version': version}),
+    );
   }
   final rawEntries = raw['entries'];
   if (rawEntries is! List) {
-    throw const FormatException('文件缺少 entries 记录列表');
+    throw FormatException(tr('文件缺少 entries 记录列表'));
   }
 
   final warnings = <String>[];
@@ -172,7 +175,7 @@ LegacyBackup parseLegacyBackup(
     babies.add(
       Baby(
         id: id,
-        name: _text(item['name'], max: 12) ?? '宝宝',
+        name: _text(item['name'], max: 12) ?? tr('宝宝'),
         gender: item['gender'] == '男宝' ? '男宝' : '女宝',
         birth: birth,
         color: kBabyColors.contains(color) ? color : kBabyColors[0],
@@ -184,7 +187,7 @@ LegacyBackup parseLegacyBackup(
     babies.add(
       Baby(
         id: 'baby-1',
-        name: '宝宝',
+        name: tr('宝宝'),
         gender: '女宝',
         birth: '',
         color: kBabyColors[0],
@@ -340,7 +343,7 @@ LegacyBackup parseLegacyBackup(
   // ---- 进行中的计时 ----
   // 本版已移除计时功能，旧备份里的 running 不再导入。
   if (raw['running'] is Map) {
-    warnings.add('旧版进行中的计时已忽略：请在记录里补填起止时间。');
+    warnings.add(tr('旧版进行中的计时已忽略：请在记录里补填起止时间。'));
   }
 
   // ---- 上次用量 ----
@@ -386,7 +389,7 @@ LegacyBackup parseLegacyBackup(
     }
   }
   if (raw.containsKey('bases')) {
-    warnings.add('旧版示例基数（bases）已忽略：新版本只统计真实记录。');
+    warnings.add(tr('旧版示例基数（bases）已忽略：新版本只统计真实记录。'));
   }
 
   return LegacyBackup(

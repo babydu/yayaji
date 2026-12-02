@@ -9,12 +9,16 @@ class MCard extends StatelessWidget {
     super.key,
     this.title,
     this.meta,
+    this.trailing,
     this.child,
     this.padding = const EdgeInsets.all(15),
   });
 
   final String? title;
   final String? meta;
+
+  /// 标题右侧的轻量动作（如「搜索」），比 meta 更靠右。
+  final Widget? trailing;
   final Widget? child;
   final EdgeInsetsGeometry padding;
 
@@ -65,6 +69,10 @@ class MCard extends StatelessWidget {
                         style: YayaText.mono(t, 10.5, color: t.muted),
                       ),
                     ),
+                  if (trailing != null) ...[
+                    const SizedBox(width: 4),
+                    trailing!,
+                  ],
                 ],
               ),
             ),

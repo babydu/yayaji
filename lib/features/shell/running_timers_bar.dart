@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
 import '../../data/models/running_timer.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../../state/app_scope.dart';
 import '../../state/app_state.dart';
 import '../record/record_sheet.dart';
@@ -111,17 +113,17 @@ class _RunningTimersBarState extends State<RunningTimersBar> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('丢弃这段计时？'),
-        content: const Text('丢弃后不会生成记录。'),
+        title: Text(tr('丢弃这段计时？')),
+        content: Text(tr('丢弃后不会生成记录。')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
+            child: Text(tr('取消')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              '丢弃',
+              tr('丢弃'),
               style: TextStyle(color: Theme.of(ctx).colorScheme.error),
             ),
           ),
@@ -161,7 +163,7 @@ class _RunningTimersBarState extends State<RunningTimersBar> {
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
-                          '${timer.type.isEmpty ? _labelOf(state, timer) : timer.type}'
+                          '${timer.type.isEmpty ? _labelOf(state, timer) : displayType(timer.type, builtin: !timer.category.startsWith('custom:'))}'
                           ' · ${_elapsed(timer, state)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -185,7 +187,7 @@ class _RunningTimersBarState extends State<RunningTimersBar> {
                             ),
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                          child: const Text('换侧'),
+                          child: Text(tr('换侧')),
                         ),
                       TextButton(
                         key: ValueKey('timer-end-${timer.id}'),
@@ -198,14 +200,14 @@ class _RunningTimersBarState extends State<RunningTimersBar> {
                           ),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        child: const Text('结束'),
+                        child: Text(tr('结束')),
                       ),
                       IconButton(
                         key: ValueKey('timer-discard-${timer.id}'),
                         onPressed: () => _discard(context, timer),
                         icon: const Icon(Icons.close, size: 15),
                         color: t.muted,
-                        tooltip: '丢弃计时',
+                        tooltip: tr('丢弃计时'),
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints.tightFor(
@@ -223,6 +225,10 @@ class _RunningTimersBarState extends State<RunningTimersBar> {
     );
   }
 
-  String _labelOf(AppState state, RunningTimer timer) =>
-      state.categoryDef(timer.category)?.label ?? timer.type;
+  String _labelOf(AppState state, RunningTimer timer) {
+    if (timer.category.startsWith('custom:')) {
+      return state.categoryDef(timer.category)?.label ?? timer.type;
+    }
+    return displayCategoryLabel(timer.category);
+  }
 }

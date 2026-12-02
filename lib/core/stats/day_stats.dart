@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/entry.dart';
+import '../../l10n/tr.dart';
 import '../../state/app_state.dart' show DayTotals;
 
 /// 一天的完整统计。
@@ -13,6 +14,8 @@ class DayStats {
   const DayStats({
     required this.base,
     this.solidAmount = 0,
+    this.pumpMl = 0,
+    this.pumpCount = 0,
     this.sleepSegments = 0,
     this.longestSleepMin = 0,
     this.wakeCount = 0,
@@ -37,6 +40,10 @@ class DayStats {
 
   /// 辅食量：g 与 ml 都按数值相加，不做换算。
   final double solidAmount;
+
+  /// 吸出量：单独统计，不并入瓶喂摄入。
+  final double pumpMl;
+  final int pumpCount;
 
   /// 有效睡眠段数（不含夜醒 / 醒着）。
   final int sleepSegments;
@@ -66,6 +73,8 @@ class DayStats {
   bool get isEmpty =>
       base.isEmpty &&
       solidAmount == 0 &&
+      pumpMl == 0 &&
+      pumpCount == 0 &&
       sleepSegments == 0 &&
       wakeCount == 0 &&
       tempCount == 0 &&
@@ -78,6 +87,8 @@ class DayStats {
 
   static DayStats of(Iterable<Entry> entries) {
     var solidAmount = 0.0;
+    var pumpMl = 0.0;
+    var pumpCount = 0;
     var sleepSegments = 0;
     var longestSleepMin = 0;
     var wakeCount = 0;
@@ -101,6 +112,10 @@ class DayStats {
       switch (e.category) {
         case 'milk':
           if (e.typeKind == 'solid') solidAmount += e.amount;
+          break;
+        case 'pump':
+          pumpCount++;
+          pumpMl += e.amount;
           break;
         case 'sleep':
           if (e.typeKind == 'wake' || e.typeKind == 'awake') {
@@ -167,6 +182,8 @@ class DayStats {
     return DayStats(
       base: DayTotals.of(entries),
       solidAmount: solidAmount,
+      pumpMl: pumpMl,
+      pumpCount: pumpCount,
       sleepSegments: sleepSegments,
       longestSleepMin: longestSleepMin,
       wakeCount: wakeCount,
@@ -250,58 +267,68 @@ List<DayMetric> dayMetrics({
   return [
     DayMetric(
       key: 'bottle',
-      label: '瓶喂',
-      title: '瓶喂量',
+      label: tr('瓶喂'),
+      title: tr('瓶喂量'),
       unit: 'ml',
       decimals: 0,
       category: 'milk',
       pick: (s) => s.base.bottleMl,
-      note: '只算能记毫升数的奶液，母乳亲喂按分钟另算。',
+      note: tr('只算能记毫升数的奶液，母乳亲喂按分钟另算。'),
     ),
     DayMetric(
       key: 'breast',
-      label: '亲喂',
-      title: '亲喂时长',
+      label: tr('亲喂'),
+      title: tr('亲喂时长'),
       unit: '分',
       decimals: 0,
       category: 'milk',
       pick: (s) => s.base.breastMin.toDouble(),
-      note: '亲喂按分钟累计，左右侧分开记的会加在一起。',
+      note: tr('亲喂按分钟累计，左右侧分开记的会加在一起。'),
     ),
     DayMetric(
       key: 'solid',
-      label: '辅食',
-      title: '辅食量',
+      label: tr('辅食'),
+      title: tr('辅食量'),
       unit: 'g/ml',
       decimals: 0,
       category: 'milk',
       pick: (s) => s.solidAmount,
-      note: '不论 g 还是 ml 都按数值相加，不做单位换算。',
+      note: tr('不论 g 还是 ml 都按数值相加，不做单位换算。'),
     ),
     DayMetric(
       key: 'feed',
-      label: '喂奶',
-      title: '喂奶次数',
+      label: tr('喂奶'),
+      title: tr('喂奶次数'),
       unit: '次',
       decimals: 0,
       category: 'milk',
       pick: (s) => s.base.feedCount.toDouble(),
-      note: '含亲喂、瓶喂与辅食，每次计一次。',
+      note: tr('含亲喂、瓶喂与辅食，每次计一次。'),
+    ),
+    DayMetric(
+      key: 'pump',
+      label: tr('吸奶'),
+      title: tr('吸出量'),
+      unit: 'ml',
+      decimals: 0,
+      category: 'pump',
+      pick: (s) => s.pumpMl,
+      note: tr('吸出量单独统计，不并入瓶喂摄入。'),
     ),
     DayMetric(
       key: 'sleep',
-      label: '睡眠',
-      title: '睡眠时长',
+      label: tr('睡眠'),
+      title: tr('睡眠时长'),
       unit: '分',
       decimals: 0,
       category: 'sleep',
       pick: (s) => s.base.sleepMin.toDouble(),
-      note: '按育儿日累计，跨夜睡眠记在醒来那天。',
+      note: tr('按育儿日累计，跨夜睡眠记在醒来那天。'),
     ),
     DayMetric(
       key: 'sleep_segments',
-      label: '睡眠段数',
-      title: '睡眠段数',
+      label: tr('睡眠段数'),
+      title: tr('睡眠段数'),
       unit: '段',
       decimals: 0,
       category: 'sleep',
@@ -310,8 +337,8 @@ List<DayMetric> dayMetrics({
     ),
     DayMetric(
       key: 'sleep_wake',
-      label: '夜醒',
-      title: '夜醒次数',
+      label: tr('夜醒'),
+      title: tr('夜醒次数'),
       unit: '次',
       decimals: 0,
       category: 'sleep',
@@ -320,18 +347,18 @@ List<DayMetric> dayMetrics({
     ),
     DayMetric(
       key: 'diaper',
-      label: '尿裤',
-      title: '换尿裤次数',
+      label: tr('尿裤'),
+      title: tr('换尿裤次数'),
       unit: '次',
       decimals: 0,
       category: 'diaper',
       pick: (s) => s.base.diaperCount.toDouble(),
-      note: '尿尿、拉屎与混合都各计一次。',
+      note: tr('尿尿、拉屎与混合都各计一次。'),
     ),
     DayMetric(
       key: 'pee',
-      label: '尿尿',
-      title: '尿尿次数',
+      label: tr('尿尿'),
+      title: tr('尿尿次数'),
       unit: '次',
       decimals: 0,
       category: 'diaper',
@@ -339,8 +366,8 @@ List<DayMetric> dayMetrics({
     ),
     DayMetric(
       key: 'poop',
-      label: '拉屎',
-      title: '拉屎次数',
+      label: tr('拉屎'),
+      title: tr('拉屎次数'),
       unit: '次',
       decimals: 0,
       category: 'diaper',
@@ -348,38 +375,38 @@ List<DayMetric> dayMetrics({
     ),
     DayMetric(
       key: 'water',
-      label: '喝水',
-      title: '喝水量',
+      label: tr('喝水'),
+      title: tr('喝水量'),
       unit: 'ml',
       decimals: 0,
       category: 'water',
       pick: (s) => s.base.waterMl,
-      note: '只算喝水记录，奶液不计入。',
+      note: tr('只算喝水记录，奶液不计入。'),
     ),
     DayMetric(
       key: 'sun',
-      label: '日晒',
-      title: '晒太阳时长',
+      label: tr('日晒'),
+      title: tr('晒太阳时长'),
       unit: '分',
       decimals: 0,
       category: 'sun',
       pick: (s) => s.base.sunMin.toDouble(),
-      note: '只有「户外」计入日晒，阳台与窗边不算。',
+      note: tr('只有「户外」计入日晒，阳台与窗边不算。'),
     ),
     DayMetric(
       key: 'temp',
-      label: '体温',
-      title: '体温',
+      label: tr('体温'),
+      title: tr('体温'),
       unit: '°C',
       decimals: 1,
       category: 'temp',
       pick: (s) => s.tempCount > 0 ? s.tempMax : 0,
-      note: '每天取最高一次；37.5 °C 以上视为发热。',
+      note: tr('每天取最高一次；37.5 °C 以上视为发热。'),
     ),
     DayMetric(
       key: 'med',
-      label: '用药',
-      title: '用药次数',
+      label: tr('用药'),
+      title: tr('用药次数'),
       unit: '次',
       decimals: 0,
       category: 'med',
@@ -387,8 +414,8 @@ List<DayMetric> dayMetrics({
     ),
     DayMetric(
       key: 'care',
-      label: '洗护',
-      title: '洗护次数',
+      label: tr('洗护'),
+      title: tr('洗护次数'),
       unit: '次',
       decimals: 0,
       category: 'care',
@@ -396,8 +423,8 @@ List<DayMetric> dayMetrics({
     ),
     DayMetric(
       key: 'vax',
-      label: '疫苗',
-      title: '疫苗记录',
+      label: tr('疫苗'),
+      title: tr('疫苗记录'),
       unit: '次',
       decimals: 0,
       category: 'vax',
@@ -406,8 +433,8 @@ List<DayMetric> dayMetrics({
     ),
     DayMetric(
       key: 'tooth',
-      label: '出牙',
-      title: '出牙记录',
+      label: tr('出牙'),
+      title: tr('出牙记录'),
       unit: '颗',
       decimals: 0,
       category: 'tooth',
@@ -416,8 +443,8 @@ List<DayMetric> dayMetrics({
     ),
     DayMetric(
       key: 'measure',
-      label: '测量',
-      title: '测量记录',
+      label: tr('测量'),
+      title: tr('测量记录'),
       unit: '次',
       decimals: 0,
       category: 'measure',
@@ -429,8 +456,8 @@ List<DayMetric> dayMetrics({
         key: 'custom:$id',
         label: custom[id]!.label,
         title: custom[id]!.unit == '次'
-            ? '${custom[id]!.label}次数'
-            : '${custom[id]!.label}用量',
+            ? tr('{label}次数', {'label': custom[id]!.label})
+            : tr('{label}用量', {'label': custom[id]!.label}),
         unit: custom[id]!.unit.isEmpty ? '次' : custom[id]!.unit,
         decimals: custom[id]!.decimals,
         category: 'custom',

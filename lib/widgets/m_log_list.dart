@@ -5,6 +5,7 @@ import '../core/theme/tokens.dart';
 import '../core/theme/yaya_theme.dart';
 import '../core/time/day_window.dart';
 import '../data/models/entry.dart';
+import '../l10n/tr.dart';
 
 /// 今日时间线。行结构对齐 css 的 .m-log：
 /// 时间 42 宽 · 标题/副标题 · 右侧数值。
@@ -33,7 +34,10 @@ class MLogList extends StatelessWidget {
     if (entries.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Text(emptyText, style: YayaText.body(t, 12.5, color: t.muted)),
+        child: Text(
+          tr(emptyText),
+          style: YayaText.body(t, 12.5, color: t.muted),
+        ),
       );
     }
     return Column(

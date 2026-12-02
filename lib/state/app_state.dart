@@ -1,10 +1,14 @@
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 
 import '../core/health/health_rules.dart';
 import '../core/time/day_window.dart';
+import '../l10n/app_lang.dart';
+import '../l10n/formats.dart';
+import '../l10n/tr.dart';
 import '../data/attachment/attachment_store.dart';
 import '../data/categories.dart';
 import '../data/dao/attachment_dao.dart';
@@ -342,11 +346,28 @@ class AppState extends ChangeNotifier {
   String get ageLabel {
     final b = _baby;
     if (b == null) return '';
-    return b.birth.isEmpty ? '未填生日' : '第 $ageDays 天';
+    return b.birth.isEmpty ? tr('未填生日') : fmtAgeDays(ageDays);
   }
 
   String setting(String key, [String fallback = '']) =>
       _settingMap[key] ?? fallback;
+
+  /// 语言设置：缺省与非法值都按默认简体中文处理。
+  String get langSetting {
+    final v = _settingMap[AppLangSetting.key];
+    if (v == null || !AppLangSetting.values.contains(v)) {
+      return AppLangSetting.zh;
+    }
+    return v;
+  }
+
+  /// 当前实际生效的语言。「跟随系统」时读系统语言，非中英回落中文。
+  AppLang get lang => AppLangSetting.resolve(
+    langSetting,
+    ui.PlatformDispatcher.instance.locales,
+  );
+
+  Future<void> setLang(String value) => setSetting(AppLangSetting.key, value);
 
   bool settingOn(String key, {bool fallback = false}) {
     final v = _settingMap[key];
@@ -492,12 +513,12 @@ class AppState extends ChangeNotifier {
       : entry.category;
 
   String? _customNameError(String label, {String? excludeId}) {
-    if (label.isEmpty) return '请填写名称';
+    if (label.isEmpty) return tr('请填写名称');
     if (_customList.any((c) => c.label == label && c.id != excludeId)) {
-      return '已经有同名的类别了';
+      return tr('已经有同名的类别了');
     }
     if (kCategories.values.any((d) => d.label == label)) {
-      return '这个名称和自带类别重名了，换一个吧';
+      return tr('这个名称和自带类别重名了，换一个吧');
     }
     return null;
   }
@@ -518,9 +539,9 @@ class AppState extends ChangeNotifier {
     final unitText = unit.trim();
     final error = _customNameError(name);
     if (error != null) return error;
-    if (unitText.isEmpty) return '请填写单位，比如 次、ml、分';
+    if (unitText.isEmpty) return tr('请填写单位，比如 次、ml、分');
     if (_customList.length >= kMaxCustomCategories) {
-      return '最多 $kMaxCustomCategories 个自定义类别';
+      return tr('最多 {n} 个自定义类别', {'n': kMaxCustomCategories});
     }
     final md = customMeasureOf(measure);
     final safeStep = (step > 0 && step.isFinite)
@@ -579,12 +600,12 @@ class AppState extends ChangeNotifier {
     required bool home,
   }) async {
     final old = customCategoryById(id);
-    if (old == null) return '这个类别已经不在了';
+    if (old == null) return tr('这个类别已经不在了');
     final name = label.trim();
     final unitText = unit.trim();
     final error = _customNameError(name, excludeId: id);
     if (error != null) return error;
-    if (unitText.isEmpty) return '请填写单位，比如 次、ml、分';
+    if (unitText.isEmpty) return tr('请填写单位，比如 次、ml、分');
     final md = customMeasureOf(measure);
     final safeStep = (step > 0 && step.isFinite)
         ? math.min(step, 100.0)
@@ -698,10 +719,10 @@ class AppState extends ChangeNotifier {
     required String value,
   }) async {
     final text = value.trim();
-    if (text.isEmpty) return '请填写选项内容';
-    if (text.length > 12) return '选项最多 12 个字';
+    if (text.isEmpty) return tr('请填写选项内容');
+    if (text.length > 12) return tr('选项最多 12 个字');
     final live = _liveOptions(categoryKey, attrId);
-    if (live.length >= 20) return '每组属性最多 20 个自定义选项';
+    if (live.length >= 20) return tr('每组属性最多 20 个自定义选项');
     final nowMs = now.millisecondsSinceEpoch;
     final deleted = _attrOptionList.where(
       (o) =>
@@ -722,7 +743,7 @@ class AppState extends ChangeNotifier {
       return null;
     }
     if (_optionTexts(categoryKey).contains(text)) {
-      return '这个类别里已经有「$text」了';
+      return tr('这个类别里已经有「{value}」了', {'value': text});
     }
     await _attrOptionDao.insert(
       AttrOption(
@@ -748,16 +769,16 @@ class AppState extends ChangeNotifier {
   }) async {
     final text = newValue.trim();
     if (text == oldValue) return null;
-    if (text.isEmpty) return '请填写选项内容';
-    if (text.length > 12) return '选项最多 12 个字';
+    if (text.isEmpty) return tr('请填写选项内容');
+    if (text.length > 12) return tr('选项最多 12 个字');
     if (_isBuiltinOption(categoryKey, attrId, oldValue)) {
-      return '内置选项不能改名';
+      return tr('内置选项不能改名');
     }
     final live = _liveOptions(categoryKey, attrId);
     final existing = live.where((o) => o.value == oldValue).toList();
-    if (existing.isEmpty) return '这个选项已经不在了';
+    if (existing.isEmpty) return tr('这个选项已经不在了');
     if (_optionTexts(categoryKey).contains(text)) {
-      return '这个类别里已经有「$text」了';
+      return tr('这个类别里已经有「{value}」了', {'value': text});
     }
     final nowMs = now.millisecondsSinceEpoch;
     final isCustom = categoryKey.startsWith('custom:');
@@ -810,7 +831,9 @@ class AppState extends ChangeNotifier {
     required String attrId,
     required String value,
   }) async {
-    if (_isBuiltinOption(categoryKey, attrId, value)) return '内置选项不能删除';
+    if (_isBuiltinOption(categoryKey, attrId, value)) {
+      return tr('内置选项不能删除');
+    }
     await _attrOptionDao.setDeleted(categoryKey, attrId, value, true);
     _attrOptionList = await _attrOptionDao.all();
     notifyListeners();
@@ -1328,6 +1351,13 @@ class AppState extends ChangeNotifier {
   /// 最近 [days] 个育儿日，从旧到新，最后一项是今天。
   List<String> dayKeysOf(int days) => recentDayKeys(days, now: now);
 
+  /// 全库检索：当前宝宝、按筛选条件，结果按时间倒序。
+  Future<List<Entry>> searchEntries(EntrySearchFilter filter) async {
+    final current = _baby;
+    if (current == null) return const [];
+    return _entries.search(current.id, filter);
+  }
+
   /// 任意育儿日区间（含起止两天）的记录，自由统计用。
   Future<List<Entry>> entriesBetweenKeys(String fromKey, String toKey) async {
     final current = _baby;
@@ -1396,11 +1426,13 @@ class AppState extends ChangeNotifier {
   /// 新增家庭成员。名字必填、去重、最多 8 位；返回错误文案，成功返回 null。
   Future<String?> addFamilyMember(String name, {String role = '家人'}) async {
     final trimmed = name.trim();
-    if (trimmed.isEmpty) return '请填写名字';
-    if (trimmed.length > 12) return '名字最多 12 个字';
-    if (_familyList.any((m) => m.name == trimmed)) return '已经有「$trimmed」了';
+    if (trimmed.isEmpty) return tr('请填写名字');
+    if (trimmed.length > 12) return tr('名字最多 12 个字');
+    if (_familyList.any((m) => m.name == trimmed)) {
+      return tr('已经有「{name}」了', {'name': trimmed});
+    }
     if (_familyList.length >= maxFamilyMembers) {
-      return '最多 $maxFamilyMembers 位家庭成员';
+      return tr('最多 {n} 位家庭成员', {'n': maxFamilyMembers});
     }
     await _familyDao.insert(
       FamilyMember(
@@ -1417,7 +1449,7 @@ class AppState extends ChangeNotifier {
 
   /// 删除家庭成员：至少留一位；删的是默认记录人则清空设置；历史记录不动。
   Future<String?> removeFamilyMember(String id) async {
-    if (_familyList.length <= 1) return '至少保留一位家庭成员';
+    if (_familyList.length <= 1) return tr('至少保留一位家庭成员');
     final idx = _familyList.indexWhere((m) => m.id == id);
     if (idx < 0) return null;
     final removed = _familyList[idx];
@@ -1438,9 +1470,11 @@ class AppState extends ChangeNotifier {
     String gender = '女宝',
   }) async {
     final trimmed = name.trim();
-    if (trimmed.isEmpty) return '请填写宝宝名字';
-    if (trimmed.length > 12) return '名字最多 12 个字';
-    if (_babyList.length >= maxBabies) return '最多 $maxBabies 个宝宝档案';
+    if (trimmed.isEmpty) return tr('请填写宝宝名字');
+    if (trimmed.length > 12) return tr('名字最多 12 个字');
+    if (_babyList.length >= maxBabies) {
+      return tr('最多 {n} 个宝宝档案', {'n': maxBabies});
+    }
     final id = 'baby-${DateTime.now().microsecondsSinceEpoch}';
     await _babies.insert(
       Baby(
@@ -1489,7 +1523,7 @@ class AppState extends ChangeNotifier {
       await load();
       return null;
     } catch (_) {
-      return '头像保存失败，请换一张图片再试';
+      return tr('头像保存失败，请换一张图片再试');
     }
   }
 
@@ -1511,7 +1545,7 @@ class AppState extends ChangeNotifier {
 
   /// 删除宝宝：至少留一个；删当前则切到第一个；关联记录随外键级联删除。
   Future<String?> deleteBaby(String id) async {
-    if (_babyList.length <= 1) return '至少保留一个宝宝档案';
+    if (_babyList.length <= 1) return tr('至少保留一个宝宝档案');
     final idx = _babyList.indexWhere((b) => b.id == id);
     final removedAvatar = idx >= 0 ? _babyList[idx].avatarPath : '';
     await _babies.delete(id);

@@ -12,6 +12,10 @@ import '../../core/theme/yaya_theme.dart';
 import '../../core/time/day_window.dart';
 import '../../data/models/baby.dart';
 import '../../data/models/entry.dart';
+import '../../l10n/app_lang.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../../widgets/baby_avatar.dart';
 
 /// 分享卡固定用暖砂色：截图会离开应用，浅底更耐看也更省墨。
@@ -88,8 +92,10 @@ class DayShareCard extends StatelessWidget {
     final date = parseDayKey(dayKey);
     final dateText = date == null
         ? dayKey
-        : '${date.year} 年 ${date.month} 月 ${date.day} 日 · ${_weekdayOf(date)}';
-    final name = (baby?.name ?? '').trim().isEmpty ? '宝宝' : baby!.name.trim();
+        : '${fmtFullDate(date)} · ${fmtWeekday(date)}';
+    final name = (baby?.name ?? '').trim().isEmpty
+        ? tr('宝宝')
+        : baby!.name.trim();
 
     return Container(
       width: width,
@@ -126,10 +132,10 @@ class DayShareCard extends StatelessWidget {
             const SizedBox(height: 14),
             _box(
               t,
-              title: '分享内容',
+              title: tr('分享内容'),
               children: [
                 Text(
-                  '这一次没有勾选任何内容。',
+                  tr('这一次没有勾选任何内容。'),
                   style: YayaText.body(t, 14, color: t.muted),
                 ),
               ],
@@ -190,15 +196,18 @@ class DayShareCard extends StatelessWidget {
     final base = stats.base;
     final bottle = _volume(base.bottleMl);
     final stats0 = [
-      (bottle, imperial ? '瓶喂 fl oz' : '瓶喂 ml'),
-      ('${base.feedCount}', '喂奶次'),
-      ((base.sleepMin / 60).toStringAsFixed(1), '睡眠 h'),
-      ('${base.diaperCount}', '尿裤次'),
+      (bottle, tr('瓶喂 {unit}', {'unit': imperial ? 'fl oz' : 'ml'})),
+      ('${base.feedCount}', tr('喂奶次')),
+      ((base.sleepMin / 60).toStringAsFixed(1), tr('睡眠 h')),
+      ('${base.diaperCount}', tr('尿裤次')),
     ];
     final secondary = [
-      ('${base.breastMin}', '亲喂 分'),
-      (_volume(base.waterMl), imperial ? '饮水 fl oz' : '饮水 ml'),
-      ('${base.sunMin}', '日晒 分'),
+      ('${base.breastMin}', tr('亲喂 {unit}', {'unit': fmtUnit('分')})),
+      (
+        _volume(base.waterMl),
+        tr('饮水 {unit}', {'unit': imperial ? 'fl oz' : 'ml'}),
+      ),
+      ('${base.sunMin}', tr('日晒 {unit}', {'unit': fmtUnit('分')})),
     ];
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 15),
@@ -293,8 +302,10 @@ class DayShareCard extends StatelessWidget {
     final maxCount = stats.fold<int>(1, (a, s) => math.max(a, s.count));
     return _box(
       t,
-      title: '分类统计',
-      trailing: graph ? '${stats.length} 类 · 按条数对比' : '${stats.length} 类',
+      title: tr('分类统计'),
+      trailing: graph
+          ? tr('{n} 类 · 按条数对比', {'n': stats.length})
+          : tr('{n} 类', {'n': stats.length}),
       children: [
         for (var i = 0; i < stats.length; i++) ...[
           if (i > 0) Container(height: 1, color: t.border),
@@ -347,9 +358,9 @@ class DayShareCard extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             SizedBox(
-              width: 46,
+              width: kAppLang == AppLang.en ? 66 : 46,
               child: Text(
-                '${stat.count} 条',
+                tr('{n} 条', {'n': stat.count}),
                 maxLines: 1,
                 textAlign: TextAlign.right,
                 style: YayaText.mono(t, 11, color: t.muted),
@@ -396,7 +407,7 @@ class DayShareCard extends StatelessWidget {
   Widget _summaryCard(AppTokens t, List<SummaryRow> rows) {
     return _box(
       t,
-      title: isToday ? '今日小结' : '当日小结',
+      title: isToday ? tr('今日小结') : tr('当日小结'),
       children: [
         for (var i = 0; i < rows.length; i++)
           Container(
@@ -433,14 +444,14 @@ class DayShareCard extends StatelessWidget {
   Widget _detailsCard(AppTokens t, List<Entry> sorted) {
     return _box(
       t,
-      title: isToday ? '今日记录' : '当日记录',
-      trailing: '${sorted.length} 条 · 完整',
+      title: isToday ? tr('今日记录') : tr('当日记录'),
+      trailing: tr('{n} 条 · 完整', {'n': sorted.length}),
       children: [
         if (sorted.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text(
-              isToday ? '今天还没有记录。' : '这一天还没有记录。',
+              isToday ? tr('今天还没有记录。') : tr('这一天还没有记录。'),
               style: YayaText.body(t, 14, color: t.muted),
             ),
           )
@@ -463,7 +474,10 @@ class DayShareCard extends StatelessWidget {
         ? (customLabels[e.customCategoryId] ?? entryTitle(e))
         : entryTitle(e);
     final value = entryValue(e, imperial: imperial);
+    final builtin = e.category != 'custom';
     final attrs = e.attrs.values
+        .where((v) => v.isNotEmpty)
+        .map((v) => displayAttr(v, builtin: builtin))
         .where((v) => v.isNotEmpty && !title.contains(v))
         .toList();
     final extra = value == '—' || value.isEmpty
@@ -547,7 +561,7 @@ class DayShareCard extends StatelessWidget {
                     Text('芽芽记', style: YayaText.display(t, 20)),
                     const SizedBox(height: 3),
                     Text(
-                      '由芽芽记 App 生成 · 记录宝宝生活',
+                      tr('由芽芽记 App 生成 · 记录宝宝生活'),
                       style: YayaText.body(
                         t,
                         12.5,
@@ -558,7 +572,7 @@ class DayShareCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '本地存储，不上传云端',
+                      tr('本地存储，不上传云端'),
                       style: YayaText.body(t, 12, color: t.muted),
                     ),
                   ],
@@ -569,7 +583,7 @@ class DayShareCard extends StatelessWidget {
         ),
         const SizedBox(height: 13),
         Text(
-          '—— 芽芽记 · 数据只保存在本机',
+          tr('—— 芽芽记 · 数据只保存在本机'),
           textAlign: TextAlign.center,
           style: YayaText.body(t, 11.5, color: t.muted),
         ),
@@ -618,11 +632,6 @@ class DayShareCard extends StatelessWidget {
   String _volume(double ml) => imperial
       ? trimNumber(ml / mlPerFlOz, decimals: 1)
       : trimNumber(ml, decimals: 0);
-
-  static String _weekdayOf(DateTime date) {
-    const names = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-    return names[date.weekday - 1];
-  }
 }
 
 /// 单日睡眠条带：06:00 → 次日 06:00，与趋势页同一套时段口径。
@@ -666,10 +675,10 @@ class _SleepStrip extends StatelessWidget {
           textBaseline: TextBaseline.alphabetic,
           children: [
             Expanded(
-              child: Text('睡眠条带', style: YayaText.display(t, 14)),
+              child: Text(tr('睡眠条带'), style: YayaText.display(t, 14)),
             ),
             Text(
-              '06:00 → 次日 06:00',
+              tr('06:00 → 次日 06:00'),
               style: YayaText.mono(t, 10.5, color: t.muted),
             ),
           ],
@@ -677,7 +686,7 @@ class _SleepStrip extends StatelessWidget {
         const SizedBox(height: 8),
         if (segments.isEmpty)
           Text(
-            '这一天没有睡眠时段记录。',
+            tr('这一天没有睡眠时段记录。'),
             style: YayaText.body(t, 12.5, color: t.muted),
           )
         else ...[

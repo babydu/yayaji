@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/tr.dart';
 import '../../state/app_scope.dart';
 import '../../widgets/baby_avatar.dart';
 import '../../widgets/yaya_logo.dart';
@@ -104,20 +106,22 @@ class _HomeShellState extends State<HomeShell>
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('欢迎使用芽芽记'),
-        content: const Text(
-          '要先加载一份示例数据看看效果吗？\n\n'
-          '示例记录都带标记，随时可以在「我的 → 示例数据」里一键清除，'
-          '不会和真实记录混在一起。',
+        title: Text(tr('欢迎使用芽芽记')),
+        content: Text(
+          tr(
+            '要先加载一份示例数据看看效果吗？\n\n'
+            '示例记录都带标记，随时可以在「我的 → 示例数据」里一键清除，'
+            '不会和真实记录混在一起。',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('从空白开始'),
+            child: Text(tr('从空白开始')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('加载示例数据'),
+            child: Text(tr('加载示例数据')),
           ),
         ],
       ),
@@ -126,11 +130,14 @@ class _HomeShellState extends State<HomeShell>
     if (loadSample == true) {
       final count = await state.loadSampleData();
       if (!mounted) return;
-      showPhaseToast(context, '已加载 $count 条示例记录');
+      showPhaseToast(context, tr('已加载 {n} 条示例记录', {'n': count}));
     } else {
       await state.startBlankData();
       if (!mounted) return;
-      showPhaseToast(context, '已创建空白档案，可在「我的」里完善宝宝信息');
+      showPhaseToast(
+        context,
+        tr('已创建空白档案，可在「我的」里完善宝宝信息'),
+      );
     }
   }
 
@@ -249,7 +256,7 @@ class _HomeShellState extends State<HomeShell>
   Widget _tabButton(int index) {
     final t = context.tokens;
     final selected = _index == index;
-    final label = _tabs[index].$1;
+    final label = tr(_tabs[index].$1);
     final icon = _tabs[index].$2;
     return Semantics(
       selected: selected,
@@ -293,7 +300,7 @@ class _HomeShellState extends State<HomeShell>
     final t = context.tokens;
     return Semantics(
       button: true,
-      label: '新建记录',
+      label: tr('新建记录'),
       child: InkResponse(
         radius: 34,
         onTap: () => openCategoryPicker(context),
@@ -364,7 +371,7 @@ class _TopBar extends StatelessWidget {
                     const SizedBox(width: 10),
                     Flexible(
                       child: Text(
-                        baby?.name ?? '未建档案',
+                        baby?.name ?? tr('未建档案'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: YayaText.display(t, 15, height: 1),
@@ -392,7 +399,11 @@ class _TopBar extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerRight,
               child: Text(
-                baby == null ? '建立档案' : state.ageLabel,
+                baby == null
+                    ? tr('建立档案')
+                    : (baby.birth.isEmpty
+                          ? tr('未填生日')
+                          : fmtAgeDays(state.ageDays)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: YayaText.mono(t, 10.5, color: t.muted),

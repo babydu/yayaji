@@ -1,3 +1,6 @@
+import '../../l10n/app_lang.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/tr.dart';
 import '../time/day_window.dart';
 
 /// 统计区间：固定预设 + 自定义，统一按育儿日 key 计算。
@@ -28,14 +31,25 @@ class StatRange {
   bool get weekly => days > weeklyThreshold;
 
   String get label => switch (kind) {
-    StatRangeKind.d7 => '近 7 天',
-    StatRangeKind.d30 => '近 30 天',
-    StatRangeKind.thisMonth => '本月',
-    StatRangeKind.lastMonth => '上月',
-    StatRangeKind.custom => '自定义区间',
+    StatRangeKind.d7 => tr('近 7 天'),
+    StatRangeKind.d30 => tr('近 30 天'),
+    StatRangeKind.thisMonth => tr('本月'),
+    StatRangeKind.lastMonth => tr('上月'),
+    StatRangeKind.custom => tr('自定义区间'),
   };
 
-  String get spanText => '${shortDay(fromKey)} – ${shortDay(toKey)}';
+  String get spanText => tr('{from} – {to}', {
+    'from': _spanDay(fromKey),
+    'to': _spanDay(toKey),
+  });
+
+  static String _spanDay(String key) {
+    if (kAppLang == AppLang.en) {
+      final d = parseDayKey(key);
+      if (d != null) return fmtMonthDayCompact(d);
+    }
+    return shortDay(key);
+  }
 
   /// 从旧到新的每一天。
   List<String> dayKeys() => [

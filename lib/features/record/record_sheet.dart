@@ -15,6 +15,9 @@ import '../../data/categories.dart';
 import '../../data/models/attachment.dart';
 import '../../data/models/entry.dart';
 import '../../data/models/running_timer.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../../state/app_scope.dart';
 import '../../state/app_state.dart';
 import '../../state/reminder_controller.dart';
@@ -197,14 +200,21 @@ class _RecordSheetState extends State<RecordSheet> {
 
   String _unitSettingKey(EntryType t) => 'unit.${_def.key}.${t.value}';
 
+  /// 类别显示名：内置类别跟随语言，自定义类别原样显示用户名称。
+  String get _defLabel =>
+      _def.customId.isNotEmpty ? _def.label : displayCategoryLabel(_def.key);
+
   String get _sheetTitle {
-    if (_isEdit) return '编辑${_def.label}';
+    if (_isEdit) return tr('编辑{name}', {'name': _defLabel});
     if (widget.initialMode.isNotEmpty) {
       for (final m in _def.modes) {
-        if (m.id == widget.initialMode) return '记录${m.label}';
+        if (m.id == widget.initialMode) {
+          return tr('记录{name}', {'name': tr(m.label)});
+        }
       }
     }
-    return _def.title;
+    if (_def.key == 'journal') return displayCategoryLabel('journal');
+    return tr('记录{name}', {'name': _defLabel});
   }
 
   @override
@@ -654,7 +664,7 @@ class _RecordSheetState extends State<RecordSheet> {
       lastDate: _allowsFuture
           ? DateTime(now.year + 1, now.month, now.day)
           : DateTime(now.year, now.month, now.day),
-      helpText: isStart ? '选择开始日期' : '选择日期',
+      helpText: isStart ? tr('选择开始日期') : tr('选择日期'),
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -678,7 +688,7 @@ class _RecordSheetState extends State<RecordSheet> {
       initialDate: _endDay,
       firstDate: DateTime(now.year - 3),
       lastDate: DateTime(now.year, now.month, now.day + 1),
-      helpText: '选择结束日期',
+      helpText: tr('选择结束日期'),
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -692,7 +702,7 @@ class _RecordSheetState extends State<RecordSheet> {
     final picked = await showTimePicker(
       context: context,
       initialTime: current,
-      helpText: isStart ? '选择开始时间' : '选择时间',
+      helpText: isStart ? tr('选择开始时间') : tr('选择时间'),
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -878,36 +888,50 @@ class _RecordSheetState extends State<RecordSheet> {
       if (!_allowsFuture &&
           instant.millisecondsSinceEpoch >
               _state.now.millisecondsSinceEpoch + 60000) {
-        return '记录时间不能晚于现在';
+        return tr('记录时间不能晚于现在');
       }
     }
     // 时长类的量由起止时间决定，不再校验独立的用量输入。
     if (_type.hasQty && !_isSpan) {
       final v = _qtyValue(_eff);
-      if (v <= 0) return '请填写${_eff.unit == '' ? '数值' : _eff.unit}';
+      if (v <= 0) {
+        return _eff.unit.isEmpty
+            ? tr('请填写数值')
+            : tr('请填写{unit}', {'unit': fmtUnit(_eff.unit)});
+      }
       final metric = qtyToMetric(_eff, v, _imperial);
       if (metric < _eff.min || metric > _eff.max) {
-        final unit = qtyUnitOf(_eff, _imperial);
-        return '${_eff.value}应在 ${trimNumber(qtyDisplay(_eff, _eff.min, _imperial))}–'
-            '${trimNumber(qtyDisplay(_eff, _eff.max, _imperial))} $unit 之间';
+        final unit = fmtUnit(qtyUnitOf(_eff, _imperial));
+        return tr('{type}应在 {min}–{max} {unit} 之间', {
+          'type': displayType(_eff.value),
+          'min': trimNumber(qtyDisplay(_eff, _eff.min, _imperial)),
+          'max': trimNumber(qtyDisplay(_eff, _eff.max, _imperial)),
+          'unit': unit,
+        });
       }
     }
     if (_def.key == 'measure' && _metricTexts().isEmpty) {
-      return '身长、体重、头围至少填一项';
+      return tr('身长、体重、头围至少填一项');
     }
     if (_def.key == 'journal' &&
         _attachments.isEmpty &&
         _noteCtrl.text.trim().isEmpty) {
-      return '写一句话或加一张照片 / 视频再保存';
+      return tr('写一句话或加一张照片 / 视频再保存');
     }
     for (final f in _def.fields) {
       final raw = (_metricCtrls[f.key]?.text ?? '').trim();
       if (raw.isEmpty) continue;
       final v = double.tryParse(raw);
-      if (v == null) return '${f.label}填写有误';
+      if (v == null) {
+        return tr('{field}填写有误', {'field': displayField(f.label)});
+      }
       if (v < f.min || v > f.max) {
-        return '${f.label}应在 ${trimNumber(f.min, decimals: f.decimals)}–'
-            '${trimNumber(f.max, decimals: f.decimals)} ${f.unit} 之间';
+        return tr('{field}应在 {min}–{max} {unit} 之间', {
+          'field': displayField(f.label),
+          'min': trimNumber(f.min, decimals: f.decimals),
+          'max': trimNumber(f.max, decimals: f.decimals),
+          'unit': f.unit,
+        });
       }
     }
     return null;
@@ -926,7 +950,10 @@ class _RecordSheetState extends State<RecordSheet> {
   Future<void> _pickFromCamera() async {
     if (_attachBusy) return;
     if (_attachmentsFull) {
-      showToast(context, '每条记录最多 $kMaxAttachments 个附件');
+      showToast(
+        context,
+        tr('每条记录最多 {n} 个附件', {'n': kMaxAttachments}),
+      );
       return;
     }
     try {
@@ -935,7 +962,7 @@ class _RecordSheetState extends State<RecordSheet> {
       await _addPhotos([file]);
     } catch (_) {
       if (mounted) {
-        showToast(context, '打不开相机，请检查系统相机权限后再试', error: true);
+        showToast(context, tr('打不开相机，请检查系统相机权限后再试'), error: true);
       }
     }
   }
@@ -944,7 +971,10 @@ class _RecordSheetState extends State<RecordSheet> {
     if (_attachBusy) return;
     final room = kMaxAttachments - _attachments.length;
     if (room <= 0) {
-      showToast(context, '每条记录最多 $kMaxAttachments 个附件');
+      showToast(
+        context,
+        tr('每条记录最多 {n} 个附件', {'n': kMaxAttachments}),
+      );
       return;
     }
     try {
@@ -958,18 +988,27 @@ class _RecordSheetState extends State<RecordSheet> {
       }
       if (files.isEmpty || !mounted) return;
       if (files.length > room) {
-        showToast(context, '每条记录最多 $kMaxAttachments 个附件，多选的先加前 $room 个');
+        showToast(
+          context,
+          tr('每条记录最多 {n} 个附件，多选的先加前 {room} 个', {
+            'n': kMaxAttachments,
+            'room': room,
+          }),
+        );
       }
       await _addPhotos(files.take(room).toList());
     } catch (_) {
-      if (mounted) showToast(context, '打不开相册，请稍后再试', error: true);
+      if (mounted) showToast(context, tr('打不开相册，请稍后再试'), error: true);
     }
   }
 
   Future<void> _pickVideo() async {
     if (_attachBusy) return;
     if (_attachmentsFull) {
-      showToast(context, '每条记录最多 $kMaxAttachments 个附件');
+      showToast(
+        context,
+        tr('每条记录最多 {n} 个附件', {'n': kMaxAttachments}),
+      );
       return;
     }
     try {
@@ -981,7 +1020,7 @@ class _RecordSheetState extends State<RecordSheet> {
       }
       setState(() {
         _attachBusy = true;
-        _attachNote = '正在保存视频…';
+        _attachNote = tr('正在保存视频…');
       });
       final ref = await _state.attachmentStore.putVideo(
         sourcePath: file.path,
@@ -999,11 +1038,16 @@ class _RecordSheetState extends State<RecordSheet> {
         _attachments = [..._attachments, ref];
         _pending.add(ref);
       });
-      showToast(context, '已添加视频 ${formatBytes(size)}，播放交给系统');
+      showToast(
+        context,
+        tr('已添加视频 {size}，播放交给系统', {
+          'size': formatBytes(size),
+        }),
+      );
     } on AttachmentException catch (e) {
       if (mounted) showToast(context, e.message, error: true);
     } catch (_) {
-      if (mounted) showToast(context, '视频没有保存成功，请重试', error: true);
+      if (mounted) showToast(context, tr('视频没有保存成功，请重试'), error: true);
     } finally {
       if (mounted) {
         setState(() {
@@ -1025,7 +1069,12 @@ class _RecordSheetState extends State<RecordSheet> {
     try {
       for (var i = 0; i < files.length; i++) {
         if (!mounted) return;
-        setState(() => _attachNote = '正在压缩第 ${i + 1} / ${files.length} 张…');
+        setState(
+          () => _attachNote = tr('正在压缩第 {i} / {total} 张…', {
+            'i': i + 1,
+            'total': files.length,
+          }),
+        );
         try {
           final bytes = await files[i].readAsBytes();
           final photo = await PhotoCompressor.compress(bytes);
@@ -1062,7 +1111,7 @@ class _RecordSheetState extends State<RecordSheet> {
       }
     }
     if (!mounted) return;
-    if (added > 0) showToast(context, '已添加 $added 张照片');
+    if (added > 0) showToast(context, trn(added, '已添加 1 张照片', '已添加 {n} 张照片'));
     if (failure != null) showToast(context, failure.message, error: true);
   }
 
@@ -1081,7 +1130,7 @@ class _RecordSheetState extends State<RecordSheet> {
     if (pendingIndex >= 0) {
       await _state.attachmentStore.deleteRef(ref);
     }
-    if (mounted) showToast(context, '已移除附件');
+    if (mounted) showToast(context, tr('已移除附件'));
   }
 
   Future<void> _openAttachment(int index) async {
@@ -1100,12 +1149,12 @@ class _RecordSheetState extends State<RecordSheet> {
         final result = await OpenFilex.open(path, type: ref.mime);
         if (!mounted) return;
         if (result.type == ResultType.noAppToOpen) {
-          showToast(context, '手机上还没有能打开这个视频的应用');
+          showToast(context, tr('手机上还没有能打开这个视频的应用'));
         } else if (result.type != ResultType.done) {
-          showToast(context, '这个视频打不开，请稍后再试', error: true);
+          showToast(context, tr('这个视频打不开，请稍后再试'), error: true);
         }
       } catch (_) {
-        if (mounted) showToast(context, '这个视频打不开，请稍后再试', error: true);
+        if (mounted) showToast(context, tr('这个视频打不开，请稍后再试'), error: true);
       }
       return;
     }
@@ -1137,7 +1186,7 @@ class _RecordSheetState extends State<RecordSheet> {
               child: Align(
                 alignment: Alignment.topRight,
                 child: IconButton(
-                  tooltip: '关闭',
+                  tooltip: tr('关闭'),
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close, color: Colors.white),
                 ),
@@ -1167,7 +1216,7 @@ class _RecordSheetState extends State<RecordSheet> {
   Future<void> _save() async {
     if (_saving) return;
     if (_attachBusy) {
-      setState(() => _error = '照片还在处理，请稍等一下再保存');
+      setState(() => _error = tr('照片还在处理，请稍等一下再保存'));
       return;
     }
     final problem = _validate();
@@ -1221,7 +1270,9 @@ class _RecordSheetState extends State<RecordSheet> {
       setState(() {
         _saving = false;
         _attachments = kept;
-        _error = e is AttachmentException ? e.message : '记录保存失败，附件已回滚';
+        _error = e is AttachmentException
+            ? e.message
+            : tr('记录保存失败，附件已回滚');
       });
       return;
     }
@@ -1259,17 +1310,19 @@ class _RecordSheetState extends State<RecordSheet> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('删除这条记录？'),
-        content: Text('${entryTitle(widget.entry!)} 删除后无法恢复。'),
+        title: Text(tr('删除这条记录？')),
+        content: Text(
+          tr('{title} 删除后无法恢复。', {'title': entryTitle(widget.entry!)}),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
+            child: Text(tr('取消')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
-              '删除',
+              tr('删除'),
               style: TextStyle(color: Theme.of(ctx).colorScheme.error),
             ),
           ),
@@ -1296,7 +1349,7 @@ class _RecordSheetState extends State<RecordSheet> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = '删除失败，记录仍在，请重试';
+        _error = tr('删除失败，记录仍在，请重试');
       });
     }
   }
@@ -1391,14 +1444,14 @@ class _RecordSheetState extends State<RecordSheet> {
             TextButton(
               onPressed: _saving ? null : _delete,
               child: Text(
-                '删除',
+                tr('删除'),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),
           IconButton(
             onPressed: _saving ? null : () => Navigator.of(context).pop(false),
             icon: const Icon(Icons.close, size: 20),
-            tooltip: '关闭',
+            tooltip: tr('关闭'),
           ),
         ],
       ),
@@ -1412,7 +1465,12 @@ class _RecordSheetState extends State<RecordSheet> {
       runSpacing: 8,
       children: [
         for (final ty in types)
-          _pill(t, ty.value, _type.value == ty.value, () => _setType(ty)),
+          _pill(
+            t,
+            displayType(ty.value),
+            _type.value == ty.value,
+            () => _setType(ty),
+          ),
       ],
     );
   }
@@ -1424,7 +1482,7 @@ class _RecordSheetState extends State<RecordSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 12),
-        _label(t, '记录人'),
+        _label(t, tr('记录人')),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -1432,7 +1490,7 @@ class _RecordSheetState extends State<RecordSheet> {
             for (final name in options)
               _pill(
                 t,
-                name,
+                displayOperator(name),
                 _operator == name,
                 () => setState(() => _operator = name),
               ),
@@ -1497,12 +1555,12 @@ class _RecordSheetState extends State<RecordSheet> {
         preview.millisecondsSinceEpoch >
             _state.now.millisecondsSinceEpoch + 60000;
     return [
-      _label(t, '时间', hint: isLate ? '晚于现在' : null),
+      _label(t, tr('时间'), hint: isLate ? tr('晚于现在') : null),
       Row(
         children: [
           _boxButton(
             t,
-            '${_day.month}月${_day.day}日',
+            fmtMonthDayCompact(_day),
             () => _pickDate(isStart: false),
           ),
           const SizedBox(width: 8),
@@ -1513,7 +1571,7 @@ class _RecordSheetState extends State<RecordSheet> {
         Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text(
-            '测量日期可以选更早的一天，时间按当前时刻。',
+            tr('测量日期可以选更早的一天，时间按当前时刻。'),
             style: YayaText.body(t, 10.5, color: t.muted),
           ),
         ),
@@ -1521,22 +1579,22 @@ class _RecordSheetState extends State<RecordSheet> {
       Wrap(
         spacing: 8,
         children: [
-          _pill(t, '现在', false, () => _applyInstantOffset(Duration.zero)),
+          _pill(t, tr('现在'), false, () => _applyInstantOffset(Duration.zero)),
           _pill(
             t,
-            '-15 分',
+            tr('-15 分'),
             false,
             () => _applyInstantOffset(const Duration(minutes: 15)),
           ),
           _pill(
             t,
-            '-30 分',
+            tr('-30 分'),
             false,
             () => _applyInstantOffset(const Duration(minutes: 30)),
           ),
           _pill(
             t,
-            '-1 小时',
+            tr('-1 小时'),
             false,
             () => _applyInstantOffset(const Duration(hours: 1)),
           ),
@@ -1556,12 +1614,12 @@ class _RecordSheetState extends State<RecordSheet> {
         _timerSection(t),
         const SizedBox(height: 12),
       ],
-      _label(t, '开始', hint: '结束时刻归属育儿日'),
+      _label(t, tr('开始'), hint: tr('结束时刻归属育儿日')),
       Row(
         children: [
           _boxButton(
             t,
-            '${_startDay.month}月${_startDay.day}日',
+            fmtMonthDayCompact(_startDay),
             () => _pickDate(isStart: true),
           ),
           const SizedBox(width: 8),
@@ -1569,10 +1627,10 @@ class _RecordSheetState extends State<RecordSheet> {
         ],
       ),
       const SizedBox(height: 10),
-      _label(t, '结束'),
+      _label(t, tr('结束')),
       Row(
         children: [
-          _boxButton(t, '${_endDay.month}月${_endDay.day}日', _pickEndDate),
+          _boxButton(t, fmtMonthDayCompact(_endDay), _pickEndDate),
           const SizedBox(width: 8),
           _boxButton(t, _clockText(_endTime), () => _pickTime(isStart: false)),
         ],
@@ -1582,11 +1640,11 @@ class _RecordSheetState extends State<RecordSheet> {
         spacing: 8,
         children: [
           for (final m in const [15, 30, 45, 60, 90])
-            _pill(t, '$m 分', false, () => _applyDuration(m)),
+            _pill(t, tr('{n} 分', {'n': m}), false, () => _applyDuration(m)),
         ],
       ),
       const SizedBox(height: 10),
-      _label(t, '时长', hint: '由起止时间自动计算'),
+      _label(t, tr('时长'), hint: tr('由起止时间自动计算')),
       Container(
         key: const ValueKey('span-duration'),
         width: double.infinity,
@@ -1597,7 +1655,13 @@ class _RecordSheetState extends State<RecordSheet> {
         ),
         child: Text(
           span.ok
-              ? '共 ${durationText(span.minutes)}${span.cross ? ' · 跨夜，按结束时刻归属' : ''}'
+              ? (span.cross
+                    ? tr('共 {duration} · 跨夜，按结束时刻归属', {
+                        'duration': durationText(span.minutes),
+                      })
+                    : tr('共 {duration}', {
+                        'duration': durationText(span.minutes),
+                      }))
               : spanErrorText(span.reason),
           style: span.ok
               ? YayaText.mono(t, 12.5)
@@ -1618,18 +1682,20 @@ class _RecordSheetState extends State<RecordSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _label(t, '分侧时长', hint: '一侧喂完接另一侧，各填各的；合计即总时长'),
+        _label(t, tr('分侧时长'), hint: tr('一侧喂完接另一侧，各填各的；合计即总时长')),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _sideField(t, '左侧', _leftCtrl, 'breast-left')),
+            Expanded(child: _sideField(t, tr('左侧'), _leftCtrl, 'breast-left')),
             const SizedBox(width: 8),
-            Expanded(child: _sideField(t, '右侧', _rightCtrl, 'breast-right')),
+            Expanded(child: _sideField(t, tr('右侧'), _rightCtrl, 'breast-right')),
           ],
         ),
         const SizedBox(height: 6),
         Text(
-          total > 0 ? '合计 $total 分；改两侧会同步结束时间' : '两侧都空时，按起止时间与当前类型自动拆分',
+          total > 0
+              ? tr('合计 {n} 分；改两侧会同步结束时间', {'n': total})
+              : tr('两侧都空时，按起止时间与当前类型自动拆分'),
           style: YayaText.body(t, 11, color: t.muted),
         ),
       ],
@@ -1704,7 +1770,7 @@ class _RecordSheetState extends State<RecordSheet> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _label(t, '计时', hint: '也可以直接手动填写下方起止时间'),
+          _label(t, tr('计时'), hint: tr('也可以直接手动填写下方起止时间')),
           GestureDetector(
             key: const ValueKey('span-start-timer'),
             onTap: _saving ? null : _startTimer,
@@ -1726,7 +1792,7 @@ class _RecordSheetState extends State<RecordSheet> {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    '现在开始计时',
+                    tr('现在开始计时'),
                     style: YayaText.body(
                       t,
                       12.5,
@@ -1744,7 +1810,7 @@ class _RecordSheetState extends State<RecordSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _label(t, '计时', hint: '退出应用也会继续'),
+        _label(t, tr('计时'), hint: tr('退出应用也会继续')),
         Container(
           padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
           decoration: BoxDecoration(
@@ -1757,13 +1823,15 @@ class _RecordSheetState extends State<RecordSheet> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '计时中 · 从 ${_clockText(TimeOfDay.fromDateTime(timer.start))} 开始',
+                  tr('计时中 · 从 {time} 开始', {
+                    'time': _clockText(TimeOfDay.fromDateTime(timer.start)),
+                  }),
                   style: YayaText.body(t, 12, color: t.accentStrong),
                 ),
               ),
               TextButton(
                 onPressed: _saving ? null : () => _fillFromTimer(timer),
-                child: const Text('结束并填入'),
+                child: Text(tr('结束并填入')),
               ),
             ],
           ),
@@ -1781,12 +1849,16 @@ class _RecordSheetState extends State<RecordSheet> {
     );
     if (!mounted) return;
     if (timer == null) {
-      setState(() => _error = '还没有宝宝档案，无法开始计时');
+      setState(() => _error = tr('还没有宝宝档案，无法开始计时'));
       return;
     }
     messenger.showSnackBar(
       SnackBar(
-        content: Text('已开始计时 · ${_type.value}，回首页顶部可结束'),
+        content: Text(
+          tr('已开始计时 · {type}，回首页顶部可结束', {
+            'type': displayType(_type.value),
+          }),
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -1811,8 +1883,8 @@ class _RecordSheetState extends State<RecordSheet> {
     if (!allowed && !_state.timerNotifWarned) {
       await _state.markTimerNotifWarned();
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('通知权限未开启：计时照常进行，只是通知栏不会显示。'),
+        SnackBar(
+          content: Text(tr('通知权限未开启：计时照常进行，只是通知栏不会显示。')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -1889,7 +1961,7 @@ class _RecordSheetState extends State<RecordSheet> {
   }
 
   String _clockText(TimeOfDay time) =>
-      '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+      clockOf(DateTime(2000, 1, 1, time.hour, time.minute));
 
   Widget _qtySection(AppTokens t) {
     final et = _eff;
@@ -1900,17 +1972,21 @@ class _RecordSheetState extends State<RecordSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (_type.units.length > 1) ...[
-          _label(t, '单位'),
+          _label(t, tr('单位')),
           Wrap(
             spacing: 8,
             children: [
               for (final u in _type.units)
-                _pill(t, u, et.unit == u, () => _setUnit(u)),
+                _pill(t, displayUnit(u), et.unit == u, () => _setUnit(u)),
             ],
           ),
           const SizedBox(height: 10),
         ],
-        _label(t, _isSpan ? '时长（分）' : '用量', hint: unit.isEmpty ? null : unit),
+        _label(
+          t,
+          _isSpan ? tr('时长（分）') : tr('用量'),
+          hint: unit.isEmpty ? null : fmtUnit(unit),
+        ),
         Row(
           children: [
             _stepButton(t, Icons.remove, () {
@@ -1947,7 +2023,7 @@ class _RecordSheetState extends State<RecordSheet> {
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide(color: t.border),
                   ),
-                  suffixText: unit.isEmpty ? null : unit,
+                  suffixText: unit.isEmpty ? null : fmtUnit(unit),
                 ),
               ),
             ),
@@ -2037,7 +2113,11 @@ class _RecordSheetState extends State<RecordSheet> {
         Row(
           children: [
             Expanded(
-              child: _label(t, def.label, hint: def.multi ? '可多选' : null),
+              child: _label(
+                t,
+                displayAttr(def.label),
+                hint: def.multi ? tr('可多选') : null,
+              ),
             ),
             TextButton(
               onPressed: _saving ? null : () => _openAttrManager(def),
@@ -2046,7 +2126,7 @@ class _RecordSheetState extends State<RecordSheet> {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: Text(
-                '管理',
+                tr('管理'),
                 style: YayaText.body(t, 11.5, color: t.accentStrong),
               ),
             ),
@@ -2057,7 +2137,13 @@ class _RecordSheetState extends State<RecordSheet> {
           runSpacing: 8,
           children: [
             for (final o in [...options, ...stale])
-              _pill(t, stale.contains(o) ? '$o（已删除）' : o, picked.contains(o), () {
+              _pill(
+                t,
+                stale.contains(o)
+                    ? tr('{option}（已删除）', {'option': displayAttr(o)})
+                    : (custom.contains(o) ? o : displayAttr(o)),
+                picked.contains(o),
+                () {
                 setState(() {
                   if (def.multi) {
                     if (o == exclusive) {
@@ -2101,7 +2187,7 @@ class _RecordSheetState extends State<RecordSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 14),
-        _label(t, def.label, hint: '点图可多选'),
+        _label(t, displayAttr(def.label), hint: tr('点图可多选')),
         ToothChart(
           tag: 'sheet',
           selected: picked,
@@ -2116,14 +2202,19 @@ class _RecordSheetState extends State<RecordSheet> {
           },
           onHelp: () => showToast(
             context,
-            '$kToothChartOrientation；点选多颗，长按可看萌出月龄。',
+            tr('{orientation}；点选多颗，长按可看萌出月龄。', {
+              'orientation': tr(kToothChartOrientation),
+            }),
           ),
         ),
         const SizedBox(height: 8),
         Text(
           picked.isEmpty
-              ? '还没有选中牙位，点图上刚冒出来的那颗牙。'
-              : '已选 ${picked.length} 颗：${picked.join('、')}',
+              ? tr('还没有选中牙位，点图上刚冒出来的那颗牙。')
+              : tr('已选 {n} 颗：{names}', {
+                  'n': picked.length,
+                  'names': picked.map(displayAttr).join(tr('、')),
+                }),
           style: YayaText.body(
             t,
             11.5,
@@ -2139,9 +2230,14 @@ class _RecordSheetState extends State<RecordSheet> {
             runSpacing: 8,
             children: [
               for (final o in stale)
-                _pill(t, '$o（已删除）', true, () {
-                  setState(() => _attrs.remove(o));
-                }),
+                _pill(
+                  t,
+                  tr('{option}（已删除）', {'option': displayAttr(o)}),
+                  true,
+                  () {
+                    setState(() => _attrs.remove(o));
+                  },
+                ),
             ],
           ),
         ],
@@ -2151,7 +2247,7 @@ class _RecordSheetState extends State<RecordSheet> {
 
   String _toothDayText(String dayKey) {
     final d = parseDayKey(dayKey);
-    return d == null ? dayKey : '${d.month} 月 ${d.day} 日';
+    return d == null ? dayKey : fmtMonthDay(d);
   }
 
   Widget _orphanSection(AppTokens t) {
@@ -2160,17 +2256,22 @@ class _RecordSheetState extends State<RecordSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 14),
-        _label(t, '历史选项', hint: '已删除，默认保留'),
+        _label(t, tr('历史选项'), hint: tr('已删除，默认保留')),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
             for (final o in keys)
-              _pill(t, '$o（已删除）', _orphanAttrs.contains(o), () {
-                setState(() {
-                  if (!_orphanAttrs.remove(o)) _orphanAttrs.add(o);
-                });
-              }),
+              _pill(
+                t,
+                tr('{option}（已删除）', {'option': displayAttr(o)}),
+                _orphanAttrs.contains(o),
+                () {
+                  setState(() {
+                    if (!_orphanAttrs.remove(o)) _orphanAttrs.add(o);
+                  });
+                },
+              ),
           ],
         ),
       ],
@@ -2198,27 +2299,37 @@ class _RecordSheetState extends State<RecordSheet> {
   List<Widget> _vaxSection(AppTokens t) {
     return [
       const SizedBox(height: 14),
-      _label(t, '疫苗名称'),
+      _label(t, tr('疫苗名称')),
       Wrap(
         spacing: 8,
         runSpacing: 8,
         children: [
           for (final v in _def.vaxNames)
-            _pill(t, v, _vaxName == v, () => setState(() => _vaxName = v)),
+            _pill(t, displayVax(v), _vaxName == v, () {
+              setState(() => _vaxName = v);
+            }),
         ],
       ),
       const SizedBox(height: 14),
       Row(
         children: [
           Expanded(
-            child: _textField(t, '剂次', _doseCtrl, hint: '如 1', number: true),
+            child: _textField(
+              t,
+              tr('剂次'),
+              _doseCtrl,
+              hint: tr('如 1'),
+              number: true,
+            ),
           ),
           const SizedBox(width: 10),
-          Expanded(child: _textField(t, '接种点', _clinicCtrl, hint: '选填')),
+          Expanded(
+            child: _textField(t, tr('接种点'), _clinicCtrl, hint: tr('选填')),
+          ),
         ],
       ),
       const SizedBox(height: 10),
-      _textField(t, '批号', _batchCtrl, hint: '选填'),
+      _textField(t, tr('批号'), _batchCtrl, hint: tr('选填')),
     ];
   }
 
@@ -2233,7 +2344,10 @@ class _RecordSheetState extends State<RecordSheet> {
                 padding: EdgeInsets.only(right: f == _def.fields.last ? 0 : 10),
                 child: _textField(
                   t,
-                  '${f.label}（${f.unit}）',
+                  tr('{field}（{unit}）', {
+                    'field': displayField(f.label),
+                    'unit': f.unit,
+                  }),
                   _metricCtrls[f.key]!,
                   hint: trimNumber(f.min, decimals: f.decimals),
                   number: true,
@@ -2259,8 +2373,8 @@ class _RecordSheetState extends State<RecordSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(def.label, style: YayaText.body(t, 12.5)),
-                Text(def.text, style: YayaText.body(t, 10.5, color: t.muted)),
+                Text(tr(def.label), style: YayaText.body(t, 12.5)),
+                Text(tr(def.text), style: YayaText.body(t, 10.5, color: t.muted)),
               ],
             ),
           ),
@@ -2272,7 +2386,12 @@ class _RecordSheetState extends State<RecordSheet> {
   Widget _textSection(AppTokens t, TextFieldDef def) {
     return Padding(
       padding: const EdgeInsets.only(top: 10),
-      child: _textField(t, def.label, _medNameCtrl, hint: def.placeholder),
+      child: _textField(
+        t,
+        tr(def.label),
+        _medNameCtrl,
+        hint: tr(def.placeholder),
+      ),
     );
   }
 
@@ -2322,12 +2441,17 @@ class _RecordSheetState extends State<RecordSheet> {
     if (_def.key == 'journal') {
       return _textField(
         t,
-        '文字',
+        tr('文字'),
         _noteCtrl,
-        hint: '选填，如：今天第一次自己翻身',
+        hint: tr('选填，如：今天第一次自己翻身'),
       );
     }
-    return _textField(t, '备注', _noteCtrl, hint: '选填，如：吃完就睡了');
+    return _textField(
+      t,
+      tr('备注'),
+      _noteCtrl,
+      hint: tr('选填，如：吃完就睡了'),
+    );
   }
 
   Widget _errorBox(AppTokens t) {
@@ -2366,7 +2490,9 @@ class _RecordSheetState extends State<RecordSheet> {
               ),
             ),
             child: Text(
-              _saving ? '保存中…' : (_isEdit ? '保存修改' : '保存记录'),
+              _saving
+                  ? tr('保存中…')
+                  : (_isEdit ? tr('保存修改') : tr('保存记录')),
               style: YayaText.body(
                 t,
                 14,
@@ -2435,22 +2561,22 @@ class _AttrOptionManagerSheetState extends State<_AttrOptionManagerSheet> {
     final next = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('重命名选项'),
+        title: Text(tr('重命名选项')),
         content: TextField(
           controller: controller,
           autofocus: true,
           maxLength: 12,
-          decoration: const InputDecoration(hintText: '1–12 个字'),
+          decoration: InputDecoration(hintText: tr('1–12 个字')),
           onSubmitted: (v) => Navigator.of(ctx).pop(v),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('取消'),
+            child: Text(tr('取消')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(controller.text),
-            child: const Text('保存'),
+            child: Text(tr('保存')),
           ),
         ],
       ),
@@ -2465,7 +2591,7 @@ class _AttrOptionManagerSheetState extends State<_AttrOptionManagerSheet> {
     );
     if (!mounted) return;
     setState(() => _error = error ?? '');
-    if (error == null) showToast(context, '已改名');
+    if (error == null) showToast(context, tr('已改名'));
   }
 
   Future<void> _delete(String value) async {
@@ -2515,19 +2641,19 @@ class _AttrOptionManagerSheetState extends State<_AttrOptionManagerSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    '管理「${widget.def.label}」',
+                    tr('管理「{name}」', {'name': displayAttr(widget.def.label)}),
                     style: YayaText.display(t, 16),
                   ),
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close, size: 20),
-                  tooltip: '关闭',
+                  tooltip: tr('关闭'),
                 ),
               ],
             ),
             Text(
-              '内置选项只读；自定义选项可以改名或删除，历史记录不会丢。',
+              tr('内置选项只读；自定义选项可以改名或删除，历史记录不会丢。'),
               style: YayaText.body(t, 11, color: t.muted, height: 1.45),
             ),
             const SizedBox(height: 8),
@@ -2566,7 +2692,7 @@ class _AttrOptionManagerSheetState extends State<_AttrOptionManagerSheet> {
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _add(),
                     decoration: InputDecoration(
-                      hintText: '新增选项',
+                      hintText: tr('新增选项'),
                       counterText: '',
                       isDense: true,
                       filled: true,
@@ -2598,7 +2724,7 @@ class _AttrOptionManagerSheetState extends State<_AttrOptionManagerSheet> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text('添加'),
+                    child: Text(tr('添加')),
                   ),
                 ),
               ],
@@ -2614,7 +2740,12 @@ class _AttrOptionManagerSheetState extends State<_AttrOptionManagerSheet> {
       padding: const EdgeInsets.symmetric(vertical: 1),
       child: Row(
         children: [
-          Expanded(child: Text(value, style: YayaText.body(t, 13))),
+          Expanded(
+            child: Text(
+              builtin ? displayAttr(value) : value,
+              style: YayaText.body(t, 13),
+            ),
+          ),
           if (builtin)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
@@ -2624,7 +2755,7 @@ class _AttrOptionManagerSheetState extends State<_AttrOptionManagerSheet> {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                '内置',
+                tr('内置'),
                 style: YayaText.body(t, 10, color: t.muted),
               ),
             )
@@ -2632,13 +2763,13 @@ class _AttrOptionManagerSheetState extends State<_AttrOptionManagerSheet> {
             IconButton(
               onPressed: _busy ? null : () => _rename(value),
               icon: const Icon(Icons.edit_outlined, size: 18),
-              tooltip: '改名',
+              tooltip: tr('改名'),
               visualDensity: VisualDensity.compact,
             ),
             IconButton(
               onPressed: _busy ? null : () => _delete(value),
               icon: const Icon(Icons.delete_outline, size: 18),
-              tooltip: '删除',
+              tooltip: tr('删除'),
               visualDensity: VisualDensity.compact,
             ),
           ],

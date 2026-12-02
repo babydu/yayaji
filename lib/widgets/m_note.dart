@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/tokens.dart';
 import '../core/theme/yaya_theme.dart';
+import '../l10n/tr.dart';
 import '../state/app_scope.dart';
 
 /// 提示条：默认虚线提示的实线近似（bg 底 + 细边），
@@ -65,12 +66,20 @@ class HintDismissButton extends StatelessWidget {
     final state = AppScope.of(context);
     return PopupMenuButton<String>(
       key: ValueKey('hint-close-$hintId'),
-      tooltip: '关闭这条说明',
+      tooltip: tr('关闭这条说明'),
       padding: EdgeInsets.zero,
       onSelected: (v) => state.dismissHint(hintId, forever: v == 'never'),
-      itemBuilder: (_) => const [
-        PopupMenuItem(value: 'off', height: 40, child: Text('先关掉')),
-        PopupMenuItem(value: 'never', height: 40, child: Text('永久不再提示')),
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: 'off',
+          height: 40,
+          child: Text(tr('先关掉')),
+        ),
+        PopupMenuItem(
+          value: 'never',
+          height: 40,
+          child: Text(tr('永久不再提示')),
+        ),
       ],
       child: Padding(
         padding: const EdgeInsets.all(4),

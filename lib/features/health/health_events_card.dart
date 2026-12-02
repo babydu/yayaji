@@ -6,6 +6,9 @@ import '../../core/theme/yaya_theme.dart';
 import '../../core/time/day_window.dart';
 import '../../data/categories.dart';
 import '../../data/models/entry.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../../state/app_scope.dart';
 import '../../widgets/m_card.dart';
 import '../../widgets/m_note.dart';
@@ -40,8 +43,8 @@ class _HealthEventsCardState extends State<HealthEventsCard> {
           ];
 
     return MCard(
-      title: '健康事项',
-      meta: '不受统计区间限制 · ${all.length} 条',
+      title: tr('健康事项'),
+      meta: tr('不受统计区间限制 · {n} 条', {'n': all.length}),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -52,7 +55,7 @@ class _HealthEventsCardState extends State<HealthEventsCard> {
               _chip(
                 t,
                 key: 'all',
-                label: '全部',
+                label: tr('全部'),
                 count: all.length,
                 selected: _filter == null,
                 onTap: () => setState(() => _filter = null),
@@ -61,7 +64,7 @@ class _HealthEventsCardState extends State<HealthEventsCard> {
                 _chip(
                   t,
                   key: category,
-                  label: kCategoryLabels[category] ?? category,
+                  label: displayCategoryLabel(category),
                   count: all.where((e) => e.category == category).length,
                   selected: _filter == category,
                   onTap: () => setState(() => _filter = category),
@@ -71,11 +74,13 @@ class _HealthEventsCardState extends State<HealthEventsCard> {
           const SizedBox(height: 9),
           if (all.isEmpty)
             MNote(
-              '还没有健康事项。出牙、测量、用药、疫苗会在这里按时间排好，'
-              '不受 7 天窗口限制。',
+              tr(
+                '还没有健康事项。出牙、测量、用药、疫苗会在这里按时间排好，'
+                '不受 7 天窗口限制。',
+              ),
             )
           else if (items.isEmpty)
-            MNote('这个类别还没有记录。')
+            MNote(tr('这个类别还没有记录。'))
           else
             for (var i = 0; i < items.length; i++) ...[
               if (i > 0) Divider(height: 1, color: t.border.withValues(alpha: 0.6)),
@@ -140,7 +145,7 @@ class _HealthEventsCardState extends State<HealthEventsCard> {
             SizedBox(
               width: 46,
               child: Text(
-                '${date.month} 月 ${date.day} 日',
+                fmtMonthDay(date),
                 style: YayaText.mono(t, 10, color: t.muted),
               ),
             ),
@@ -203,8 +208,11 @@ class _HealthEventsCardState extends State<HealthEventsCard> {
     ];
     if (names.isEmpty) return entryTitle(entry);
     return names.length == 1
-        ? '出牙 · ${names.first}'
-        : '出牙 · ${names.first} 等 ${names.length} 颗';
+        ? tr('出牙 · {name}', {'name': displayAttr(names.first)})
+        : tr('出牙 · {name} 等 {n} 颗', {
+            'name': displayAttr(names.first),
+            'n': names.length,
+          });
   }
 
   Future<void> _edit(BuildContext context, Entry entry) async {
@@ -213,6 +221,6 @@ class _HealthEventsCardState extends State<HealthEventsCard> {
       category: entry.category,
       entry: entry,
     );
-    if (saved == true && context.mounted) showToast(context, '已更新记录');
+    if (saved == true && context.mounted) showToast(context, tr('已更新记录'));
   }
 }

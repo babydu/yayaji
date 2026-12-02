@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../data/models/entry.dart';
+import '../../l10n/tr.dart';
 import '../health/health_rules.dart';
 import '../time/day_window.dart';
 
@@ -47,8 +48,12 @@ FeedReminder? feedReminderFor({
   final lastClock = clockOf(lastMilk.dateTime);
   final dueClock = clockOf(DateTime.fromMillisecondsSinceEpoch(due));
   return FeedReminder(
-    title: '该喂奶了',
-    body: '上次 $lastClock · 需要时 $dueClock · 已等 ${_minutesText(waited)}',
+    title: tr('该喂奶了'),
+    body: tr('上次 {last} · 需要时 {due} · 已等 {waited}', {
+      'last': lastClock,
+      'due': dueClock,
+      'waited': _minutesText(waited),
+    }),
     dueTs: due,
   );
 }
@@ -80,17 +85,25 @@ String vaxReminderBody({
   required VaxItem item,
 }) {
   final status = item.dueDays < 0
-      ? '已逾期 ${-item.dueDays} 天'
+      ? tr('已逾期 {n} 天', {'n': -item.dueDays})
       : item.dueDays == 0
-      ? '今天应种'
-      : '还有 ${item.dueDays} 天应种';
-  final name = item.name.isEmpty ? '疫苗' : item.name;
-  return '「$babyName」$name 第 ${item.dose} 剂 · $status · 提醒日 ${item.reminderDate}';
+      ? tr('今天应种')
+      : tr('还有 {n} 天应种', {'n': item.dueDays});
+  final name = item.name.isEmpty ? tr('疫苗') : item.name;
+  return tr('「{name}」{vax} 第 {dose} 剂 · {status} · 提醒日 {date}', {
+    'name': babyName,
+    'vax': name,
+    'dose': item.dose,
+    'status': status,
+    'date': item.reminderDate,
+  });
 }
 
 String _minutesText(int minutes) {
-  if (minutes < 60) return '$minutes 分钟';
+  if (minutes < 60) return tr('{n} 分钟', {'n': minutes});
   final h = minutes ~/ 60;
   final m = minutes % 60;
-  return m == 0 ? '$h 小时' : '$h 小时 $m 分';
+  return m == 0
+      ? tr('{n} 小时', {'n': h})
+      : tr('{h} 小时 {m} 分', {'h': h, 'm': m});
 }

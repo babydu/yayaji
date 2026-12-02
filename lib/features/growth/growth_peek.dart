@@ -3,12 +3,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../core/format/entry_text.dart';
 import '../../core/media/attachment_limits.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
 import '../../data/attachment/attachment_store.dart';
 import '../../data/models/baby_photo.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 
 /// 长按 logo 的「成长一瞥」：先长一棵小芽，有照片时随机翻到一张。
 /// 返回值 true 表示用户点了「看成长相册」。
@@ -20,7 +22,7 @@ Future<bool?> showGrowthPeek(
   return showGeneralDialog<bool>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: '关闭',
+    barrierLabel: tr('关闭'),
     barrierColor: Colors.black.withValues(alpha: 0.42),
     transitionDuration: const Duration(milliseconds: 180),
     pageBuilder: (context, _, _) =>
@@ -111,20 +113,24 @@ class _PeekDialogState extends State<_PeekDialog>
           children: [
             Row(
               children: [
-                Text('成长一瞥', style: YayaText.display(t, 16)),
+                Text(tr('成长一瞥'), style: YayaText.display(t, 16)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     widget.photos.isEmpty
-                        ? '还没有照片'
-                        : '共 ${widget.photos.length} 张照片',
+                        ? tr('还没有照片')
+                        : trn(
+                            widget.photos.length,
+                            '共 1 张照片',
+                            '共 {n} 张照片',
+                          ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: YayaText.body(t, 11, color: t.muted),
                   ),
                 ),
                 IconButton(
-                  tooltip: '关闭',
+                  tooltip: tr('关闭'),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => Navigator.of(context).pop(false),
                   icon: Icon(Icons.close, size: 18, color: t.muted),
@@ -147,8 +153,10 @@ class _PeekDialogState extends State<_PeekDialog>
             const SizedBox(height: 6),
             if (photo == null)
               Text(
-                '在记录里附上照片，就能在这里回看宝宝的成长瞬间——'
-                '照片只按时间整理，不受统计区间限制。',
+                tr(
+                  '在记录里附上照片，就能在这里回看宝宝的成长瞬间——'
+                  '照片只按时间整理，不受统计区间限制。',
+                ),
                 style: YayaText.body(t, 12, color: t.muted, height: 1.55),
               )
             else ...[
@@ -166,9 +174,10 @@ class _PeekDialogState extends State<_PeekDialog>
               ),
               const SizedBox(height: 8),
               Text(
-                '${photo.dateTime.year} 年 ${photo.dateTime.month} 月 '
-                '${photo.dateTime.day} 日 · '
-                '${kCategoryLabels[photo.category] ?? '记录'}',
+                tr('{date} · {category}', {
+                  'date': fmtFullDate(photo.dateTime),
+                  'category': displayCategoryLabel(photo.category),
+                }),
                 style: YayaText.body(t, 12, height: 1.4),
               ),
             ],
@@ -178,8 +187,8 @@ class _PeekDialogState extends State<_PeekDialog>
                 Expanded(
                   child: Text(
                     photo == null
-                        ? '先从记录里附一张照片吧。'
-                        : '这是随机的旧照片，每次长按都可能不一样。',
+                        ? tr('先从记录里附一张照片吧。')
+                        : tr('这是随机的旧照片，每次长按都可能不一样。'),
                     maxLines: 2,
                     style: YayaText.body(t, 10.5, color: t.muted, height: 1.4),
                   ),
@@ -188,12 +197,12 @@ class _PeekDialogState extends State<_PeekDialog>
                 if (photo != null)
                   FilledButton(
                     onPressed: () => Navigator.of(context).pop(true),
-                    child: const Text('看成长相册'),
+                    child: Text(tr('看成长相册')),
                   )
                 else
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(false),
-                    child: const Text('知道了'),
+                    child: Text(tr('知道了')),
                   ),
               ],
             ),
@@ -233,18 +242,22 @@ class _AlbumSheet extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 10, 8, 6),
             child: Row(
               children: [
-                Text('成长相册', style: YayaText.display(t, 16)),
+                Text(tr('成长相册'), style: YayaText.display(t, 16)),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${photos.length} 张 · 按记录时间倒序',
+                    trn(
+                      photos.length,
+                      '1 张 · 按记录时间倒序',
+                      '{n} 张 · 按记录时间倒序',
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: YayaText.body(t, 11, color: t.muted),
                   ),
                 ),
                 IconButton(
-                  tooltip: '关闭',
+                  tooltip: tr('关闭'),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => Navigator.of(context).pop(),
                   icon: Icon(Icons.close, size: 18, color: t.muted),
@@ -258,7 +271,7 @@ class _AlbumSheet extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(24),
                       child: Text(
-                        '还没有照片。记录时附上一张照片，就会出现在这里。',
+                        tr('还没有照片。记录时附上一张照片，就会出现在这里。'),
                         textAlign: TextAlign.center,
                         style: YayaText.body(
                           t,
@@ -349,9 +362,9 @@ Future<void> _openPhoto(
                 child: Image.file(
                   File(path),
                   fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => const Text(
-                    '这张照片打不开了',
-                    style: TextStyle(color: Colors.white),
+                  errorBuilder: (_, _, _) => Text(
+                    tr('这张照片打不开了'),
+                    style: const TextStyle(color: Colors.white),
                   ),
                 ),
               ),
@@ -363,7 +376,7 @@ Future<void> _openPhoto(
                 Align(
                   alignment: Alignment.topRight,
                   child: IconButton(
-                    tooltip: '关闭',
+                    tooltip: tr('关闭'),
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close, color: Colors.white),
                   ),
@@ -372,8 +385,10 @@ Future<void> _openPhoto(
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                   child: Text(
-                    '${d.year} 年 ${d.month} 月 ${d.day} 日 · '
-                    '${kCategoryLabels[photo.category] ?? '记录'}',
+                    tr('{date} · {category}', {
+                      'date': fmtFullDate(d),
+                      'category': displayCategoryLabel(photo.category),
+                    }),
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: Colors.white70, fontSize: 12),
                   ),

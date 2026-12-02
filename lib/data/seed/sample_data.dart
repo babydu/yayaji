@@ -4,6 +4,7 @@ import 'package:image/image.dart' as img;
 import 'package:sqflite/sqflite.dart';
 
 import '../../core/time/day_window.dart';
+import '../../l10n/tr.dart';
 import '../attachment/attachment_store.dart';
 import '../dao/attachment_dao.dart';
 import '../dao/custom_category_dao.dart';
@@ -107,7 +108,7 @@ class SampleData {
     await CustomCategoryDao(db).insert(
       CustomCategory(
         id: customCategoryId,
-        label: '拍嗝',
+        label: tr('拍嗝'),
         icon: '🫧',
         color: 'milk',
         measure: 'count',
@@ -181,7 +182,7 @@ class SampleData {
           start: wakeStart,
           end: wakeEnd,
           durationMin: min,
-          note: '抱起来拍了一会儿又睡了',
+          note: tr('抱起来拍了一会儿又睡了'),
         );
       }
 
@@ -253,6 +254,19 @@ class SampleData {
         unit: '分',
         side: 'right',
       );
+
+      // 吸奶：最近 25 天每天一次，让背奶妈妈一眼看到「吸出量」卡片。
+      if (d <= 24) {
+        add(
+          category: 'pump',
+          at: at(10, 35 + wobble % 20),
+          type: '吸奶双侧',
+          typeKind: 'pump',
+          amount: 105 + ((d * 9) % 50).toDouble(),
+          unit: 'ml',
+          note: d % 6 == 0 ? tr('背奶存了一袋') : '',
+        );
+      }
 
       // 辅食：最近 33 天（8 个月宝宝）每天一到两餐，一餐多选。
       if (d <= 32) {
@@ -336,7 +350,7 @@ class SampleData {
           amount: 38.4,
           unit: '°C',
           attrs: const {'稍蔫': '稍蔫', '流涕': '流涕'},
-          note: '打完疫苗第二天，精神一般',
+          note: tr('打完疫苗第二天，精神一般'),
         );
         add(
           category: 'med',
@@ -346,7 +360,7 @@ class SampleData {
           amount: 4,
           unit: 'ml',
           medName: '布洛芬混悬液',
-          note: '按体重给的剂量',
+          note: tr('按体重给的剂量'),
         );
       } else {
         add(
@@ -400,7 +414,7 @@ class SampleData {
         add(
           category: 'custom',
           at: at(7, 55),
-          type: '拍嗝',
+          type: tr('拍嗝'),
           typeKind: 'custom',
           amount: 1,
           unit: '次',
@@ -494,12 +508,12 @@ class SampleData {
     // 里程碑。
     final milestoneDao = MilestoneDao(db);
     final milestones = [
-      ('俯卧抬头 45°', baseDay.subtract(const Duration(days: 160))),
-      ('追视红球', baseDay.subtract(const Duration(days: 140))),
-      ('逗笑出声', baseDay.subtract(const Duration(days: 120))),
-      ('翻身', baseDay.subtract(const Duration(days: 80))),
-      ('独坐', baseDay.subtract(const Duration(days: 18))),
-      ('匍匐爬', baseDay.subtract(const Duration(days: 4))),
+      (tr('俯卧抬头 45°'), baseDay.subtract(const Duration(days: 160))),
+      (tr('追视红球'), baseDay.subtract(const Duration(days: 140))),
+      (tr('逗笑出声'), baseDay.subtract(const Duration(days: 120))),
+      (tr('翻身'), baseDay.subtract(const Duration(days: 80))),
+      (tr('独坐'), baseDay.subtract(const Duration(days: 18))),
+      (tr('匍匐爬'), baseDay.subtract(const Duration(days: 4))),
     ];
     for (var i = 0; i < milestones.length; i++) {
       await milestoneDao.upsert(

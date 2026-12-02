@@ -7,6 +7,7 @@ import '../core/theme/tokens.dart';
 import '../core/theme/yaya_theme.dart';
 import '../core/time/day_window.dart';
 import '../data/models/entry.dart';
+import '../l10n/tr.dart';
 
 /// 首页时间轴：从换日时刻起算的 24 小时单轴，所有类别共用一个坐标。
 ///
@@ -59,7 +60,7 @@ class DayTimeline extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Text(
-          '这一天还没有记录。记下第一笔后，这里会按时间出现图标和时长色带。',
+          tr('这一天还没有记录。记下第一笔后，这里会按时间出现图标和时长色带。'),
           style: YayaText.body(t, 12, color: t.muted, height: 1.5),
         ),
       );
@@ -169,7 +170,7 @@ class DayTimeline extends StatelessWidget {
             ),
             const SizedBox(height: 3),
             Text(
-              '点图标选中，长按直接编辑；上方图标是点记录，下方色带是持续时段，竖线是现在。',
+              tr('点图标选中，长按直接编辑；上方图标是点记录，下方色带是持续时段，竖线是现在。'),
               style: YayaText.body(t, 10.5, color: t.muted, height: 1.4),
             ),
           ],

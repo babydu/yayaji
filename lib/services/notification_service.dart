@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import '../l10n/tr.dart';
+
 /// 大类提醒的固定 id，按类别区分，避免互相覆盖。
 const int kFeedNotificationId = 20201;
 const int kVaxNotificationId = 20202;
@@ -82,7 +84,13 @@ class PlatformNotificationService implements NotificationService {
     required String title,
     required String body,
   }) async {
-    await _call('show', {'id': id, 'title': title, 'body': body});
+    await _call('show', {
+      'id': id,
+      'title': title,
+      'body': body,
+      'channelName': tr('提醒'),
+      'channelDesc': tr('喂养、疫苗与用药提醒'),
+    });
   }
 
   @override
@@ -101,6 +109,9 @@ class PlatformNotificationService implements NotificationService {
       'startedAt': startedAt,
       'chronometer': chronometer,
       'switchSideTimerId': switchSideTimerId,
+      'channelName': tr('计时'),
+      'channelDesc': tr('睡眠、亲喂等正在进行的静默计时'),
+      'actionText': tr('换侧'),
     });
   }
 

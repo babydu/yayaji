@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../core/health/health_rules.dart';
 import '../core/notify/reminder_rules.dart';
 import '../core/time/day_window.dart';
+import '../l10n/tr.dart';
 import '../services/notification_service.dart';
 import 'app_state.dart';
 
@@ -138,7 +139,7 @@ class ReminderController extends ChangeNotifier {
     if (_disposed) return;
     await _service.showAlert(
       id: kVaxNotificationId,
-      title: '芽芽记 · 疫苗提醒',
+      title: '芽芽记 · ${tr('疫苗提醒')}',
       body: vaxReminderBody(babyName: baby.name, item: item),
     );
   }
@@ -167,8 +168,8 @@ class ReminderController extends ChangeNotifier {
     if (_disposed) return;
     await _service.showAlert(
       id: kMedNotificationId,
-      title: '芽芽记 · 用药提醒',
-      body: '今天的常规补剂还没记，方便时补一条吧。',
+      title: '芽芽记 · ${tr('用药提醒')}',
+      body: tr('今天的常规补剂还没记，方便时补一条吧。'),
     );
   }
 

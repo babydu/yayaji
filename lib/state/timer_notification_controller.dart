@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 
 import '../core/time/day_window.dart';
 import '../data/models/running_timer.dart';
+import '../l10n/names.dart';
+import '../l10n/tr.dart';
 import '../services/notification_service.dart';
 import 'app_state.dart';
 
@@ -138,8 +140,8 @@ class TimerNotificationController {
     _shown = true;
 
     final title = single
-        ? '芽芽记 · ${_labelOf(timers.single.category)}计时中'
-        : '芽芽记 · ${timers.length} 段计时中';
+        ? '芽芽记 · ${tr('{name}计时中', {'name': _labelOf(timers.single.category)})}'
+        : '芽芽记 · ${tr('{n} 段计时中', {'n': timers.length})}';
     final body = single
         ? _singleBody(timers.single)
         : timers
@@ -167,14 +169,17 @@ class TimerNotificationController {
     final start = t.start;
     final hh = start.hour.toString().padLeft(2, '0');
     final mm = start.minute.toString().padLeft(2, '0');
-    return '${type.isEmpty ? _labelOf(t.category) : type} · 从 $hh:$mm 开始';
+    final label = type.isEmpty
+        ? _labelOf(t.category)
+        : displayType(type, builtin: t.category != 'custom');
+    return tr('{label} · 从 {time} 开始', {'label': label, 'time': '$hh:$mm'});
   }
 
   String _labelOf(String category) =>
-      _state.categoryDef(category)?.label ?? '计时';
+      tr(_state.categoryDef(category)?.label ?? '计时');
 
   String _elapsedText(Duration d) =>
-      d.inMinutes < 1 ? '刚起步' : durationText(d.inMinutes);
+      d.inMinutes < 1 ? tr('刚起步') : durationText(d.inMinutes);
 
   void dispose() {
     _disposed = true;

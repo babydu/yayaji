@@ -29,7 +29,11 @@ object NotifyPlugin {
         val id = (payload["id"] as? Number)?.toInt() ?: 1
         val title = payload["title"] as? String ?: "芽芽记"
         val body = payload["body"] as? String ?: ""
-        ensureChannel(context)
+        val channelName =
+            (payload["channelName"] as? String).orEmpty().ifBlank { "提醒" }
+        val channelDesc =
+            (payload["channelDesc"] as? String).orEmpty().ifBlank { "喂养、疫苗与用药提醒" }
+        ensureChannel(context, channelName, channelDesc)
 
         val builder = NotificationCompat.Builder(context, ALERT_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notify)
@@ -72,7 +76,15 @@ object NotifyPlugin {
         val switchSideTimerId = payload["switchSideTimerId"] as? String ?: ""
         val startedAt =
             (payload["startedAt"] as? Number)?.toLong() ?: System.currentTimeMillis()
-        ensureTimerChannel(context)
+        val channelName =
+            (payload["channelName"] as? String).orEmpty().ifBlank { "计时" }
+        val actionText =
+            (payload["actionText"] as? String).orEmpty().ifBlank { "换侧" }
+        val channelDesc =
+            (payload["channelDesc"] as? String).orEmpty().ifBlank {
+                "睡眠、亲喂等正在进行中的静默计时"
+            }
+        ensureTimerChannel(context, channelName, channelDesc)
 
         val builder = NotificationCompat.Builder(context, TIMER_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notify)
@@ -116,7 +128,7 @@ object NotifyPlugin {
             }
             builder.addAction(
                 R.drawable.ic_notify,
-                "换侧",
+                actionText,
                 PendingIntent.getActivity(
                     context,
                     switchSideTimerId.hashCode(),
@@ -148,30 +160,28 @@ object NotifyPlugin {
             PendingIntent.FLAG_UPDATE_CURRENT
         }
 
-    private fun ensureChannel(context: Context) {
+    private fun ensureChannel(context: Context, name: String, desc: String) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (manager.getNotificationChannel(ALERT_CHANNEL_ID) != null) return
         val channel = NotificationChannel(
             ALERT_CHANNEL_ID,
-            "提醒",
+            name,
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "喂养、疫苗与用药提醒"
+            description = desc
         }
         manager.createNotificationChannel(channel)
     }
 
-    private fun ensureTimerChannel(context: Context) {
+    private fun ensureTimerChannel(context: Context, name: String, desc: String) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (manager.getNotificationChannel(TIMER_CHANNEL_ID) != null) return
         val channel = NotificationChannel(
             TIMER_CHANNEL_ID,
-            "计时",
+            name,
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
-            description = "睡眠、亲喂等正在进行中的静默计时"
+            description = desc
             setSound(null, null)
             enableVibration(false)
             setShowBadge(false)

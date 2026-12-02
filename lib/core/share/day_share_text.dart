@@ -1,4 +1,7 @@
 import '../../data/models/entry.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../format/entry_text.dart';
 import '../stats/day_summary.dart';
 import '../time/day_window.dart';
@@ -24,9 +27,11 @@ String buildDayShareText({
 }) {
   final opts = options ?? DayShareOptions.defaultsFor(entries);
   final date = parseDayKey(dayKey);
-  final name = babyName.trim().isEmpty ? '宝宝' : babyName.trim();
-  final dateText = date == null ? dayKey : '${date.month} 月 ${date.day} 日';
-  final prefix = isToday ? '今日' : '当日';
+  final name = babyName.trim().isEmpty ? tr('宝宝') : babyName.trim();
+  final dateText = date == null ? dayKey : fmtMonthDay(date);
+  final overviewTitle = isToday ? tr('今日概览') : tr('当日概览');
+  final summaryTitle = isToday ? tr('今日小结') : tr('当日小结');
+  final statsTitle = isToday ? tr('今日统计') : tr('当日统计');
 
   final sorted = [...entries]
     ..sort((a, b) {
@@ -37,7 +42,9 @@ String buildDayShareText({
   final sections = <String>['芽芽记 · $dateText · $name'];
 
   if (opts.has(ShareBlock.overview)) {
-    sections.add('$prefix概览\n${_overviewOf(sorted, imperial: imperial)}');
+    sections.add(
+      '$overviewTitle\n${_overviewOf(sorted, imperial: imperial)}',
+    );
   }
 
   final rows = daySummaryRows(
@@ -52,8 +59,11 @@ String buildDayShareText({
       : rows;
   if (opts.has(ShareBlock.summary) && summaryRows.isNotEmpty) {
     sections.add(
-      '$prefix小结\n'
-      '${summaryRows.map((r) => '${r.label}：${r.text}').join('\n')}',
+      '$summaryTitle\n'
+      '${summaryRows.map((r) => tr('{label}：{text}', {
+            'label': r.label,
+            'text': r.text,
+          })).join('\n')}',
     );
   } else if (!opts.has(ShareBlock.summary) && opts.showsCategories) {
     // 没有小结时，用勾选的类别补一段紧凑统计，保证文字里也有数据。
@@ -65,18 +75,20 @@ String buildDayShareText({
     );
     if (stats.isNotEmpty) {
       sections.add(
-        '$prefix统计\n'
-        '${stats.map((s) => '${s.label}：${s.value}'
-            '${s.detail.isEmpty ? '' : ' · ${s.detail}'}').join('\n')}',
+        '$statsTitle\n'
+        '${stats.map((s) {
+              final text = s.detail.isEmpty ? s.value : '${s.value} · ${s.detail}';
+              return tr('{label}：{text}', {'label': s.label, 'text': text});
+            }).join('\n')}',
       );
     }
   }
 
   if (opts.has(ShareBlock.details)) {
-    final detailTitle = isToday ? '今日记录' : '当日记录';
+    final detailTitle = isToday ? tr('今日记录') : tr('当日记录');
     if (sorted.isEmpty) {
       sections.add(
-        '$detailTitle\n${isToday ? '今天还没有记录。' : '这一天还没有记录。'}',
+        '$detailTitle\n${isToday ? tr('今天还没有记录。') : tr('这一天还没有记录。')}',
       );
     } else {
       final shown = sorted.take(kShareDetailLimit).toList();
@@ -85,12 +97,14 @@ String buildDayShareText({
           _detailLine(e, imperial: imperial, customLabels: customLabels),
       ];
       final rest = sorted.length - shown.length;
-      if (rest > 0) lines.add('另有 $rest 条，完整明细见分享长图');
+      if (rest > 0) {
+        lines.add(tr('另有 {n} 条，完整明细见分享长图', {'n': rest}));
+      }
       sections.add('$detailTitle\n${lines.join('\n')}');
     }
   }
 
-  sections.add('—— 由芽芽记生成，数据只保存在本机');
+  sections.add(tr('—— 由芽芽记生成，数据只保存在本机'));
   return sections.join('\n\n');
 }
 
@@ -128,8 +142,16 @@ String _overviewOf(List<Entry> entries, {required bool imperial}) {
   final water = imperial
       ? '${trimNumber(waterMl / mlPerFlOz, decimals: 1)} fl oz'
       : '${trimNumber(waterMl, decimals: 0)} ml';
-  return '瓶喂 $bottle｜喂奶 $feedCount 次｜睡眠 ${durationText(sleepMin)}'
-      '｜尿裤 $diaperCount 次｜饮水 $water';
+  return tr(
+    '瓶喂 {bottle}｜喂奶 {feeds} 次｜睡眠 {sleep}｜尿裤 {diapers} 次｜饮水 {water}',
+    {
+      'bottle': bottle,
+      'feeds': feedCount,
+      'sleep': durationText(sleepMin),
+      'diapers': diaperCount,
+      'water': water,
+    },
+  );
 }
 
 /// 一条明细：`08:10 喂奶 · 瓶喂 120 ml`。
@@ -142,7 +164,10 @@ String _detailLine(
       ? (customLabels[e.customCategoryId] ?? entryTitle(e))
       : entryTitle(e);
   final value = entryValue(e, imperial: imperial);
+  final builtin = e.category != 'custom';
   final attrs = e.attrs.values
+      .where((v) => v.isNotEmpty)
+      .map((v) => displayAttr(v, builtin: builtin))
       .where((v) => v.isNotEmpty && !title.contains(v))
       .toList();
   final line = '${clockOf(e.dateTime)} $title';

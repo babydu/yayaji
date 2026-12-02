@@ -1,6 +1,8 @@
 import '../../data/categories.dart';
 import '../../data/models/entry.dart';
-import '../format/entry_text.dart';
+import '../../l10n/formats.dart';
+import '../../l10n/names.dart';
+import '../../l10n/tr.dart';
 import '../stats/day_stats.dart';
 import '../time/day_window.dart';
 
@@ -60,9 +62,9 @@ String shareCategoryLabelOf(
         return e.type.trim();
       }
     }
-    return '自定义记录';
+    return tr('自定义记录');
   }
-  return kCategoryLabels[key] ?? key;
+  return displayCategoryLabel(key);
 }
 
 /// 按勾选的类别生成统计数据。口径与今日概览 / 趋势页共用 [DayStats]。
@@ -97,78 +99,99 @@ List<ShareCategoryStat> shareCategoryStats({
         if (stats.base.bottleMl > 0) {
           value = volume(stats.base.bottleMl);
         } else if (stats.base.breastMin > 0) {
-          value = '${stats.base.breastMin} 分';
+          value = tr('{n} 分', {'n': stats.base.breastMin});
         } else if (stats.solidAmount > 0) {
           value = '${trimNumber(stats.solidAmount, decimals: 0)} g/ml';
         } else {
-          value = '$count 次';
+          value = fmtCount(count);
         }
-        final bits = <String>['喂奶 ${stats.base.feedCount} 次'];
-        if (stats.base.breastMin > 0) bits.add('亲喂 ${stats.base.breastMin} 分');
+        final bits = <String>[
+          tr('喂奶 {n} 次', {'n': stats.base.feedCount}),
+        ];
+        if (stats.base.breastMin > 0) {
+          bits.add(tr('亲喂 {n} 分', {'n': stats.base.breastMin}));
+        }
         if (stats.solidAmount > 0) {
-          bits.add('辅食 ${trimNumber(stats.solidAmount, decimals: 0)}（g/ml 合计）');
+          bits.add(
+            tr('辅食 {v}（g/ml 合计）', {
+              'v': trimNumber(stats.solidAmount, decimals: 0),
+            }),
+          );
         }
         detail = bits.join(' · ');
         break;
       case 'sleep':
         value = durationText(stats.base.sleepMin);
-        final bits = <String>['${stats.sleepSegments} 段'];
-        if (stats.wakeCount > 0) bits.add('夜醒 ${stats.wakeCount} 次');
+        final bits = <String>[
+          tr('{n} 段', {'n': stats.sleepSegments}),
+        ];
+        if (stats.wakeCount > 0) {
+          bits.add(tr('夜醒 {n} 次', {'n': stats.wakeCount}));
+        }
         detail = bits.join(' · ');
         break;
       case 'diaper':
-        value = '${stats.base.diaperCount} 次';
+        value = fmtCount(stats.base.diaperCount);
         final bits = <String>[];
-        if (stats.peeCount > 0) bits.add('尿 ${stats.peeCount}');
-        if (stats.poopCount > 0) bits.add('便 ${stats.poopCount}');
-        if (stats.mixedCount > 0) bits.add('混合 ${stats.mixedCount}');
-        if (stats.dryCount > 0) bits.add('干爽 ${stats.dryCount}');
+        if (stats.peeCount > 0) bits.add(tr('尿 {n}', {'n': stats.peeCount}));
+        if (stats.poopCount > 0) bits.add(tr('便 {n}', {'n': stats.poopCount}));
+        if (stats.mixedCount > 0) {
+          bits.add(tr('混合 {n}', {'n': stats.mixedCount}));
+        }
+        if (stats.dryCount > 0) bits.add(tr('干爽 {n}', {'n': stats.dryCount}));
         detail = bits.join(' · ');
         break;
       case 'water':
         value = volume(stats.base.waterMl);
-        detail = '$count 次';
+        detail = fmtCount(count);
+        break;
+      case 'pump':
+        value = volume(stats.pumpMl);
+        detail = fmtCount(count);
         break;
       case 'sun':
-        value = '${stats.base.sunMin} 分';
+        value = tr('{n} 分', {'n': stats.base.sunMin});
         var outdoor = 0;
         for (final e in entries) {
           if (e.category == 'sun' && e.typeKind == 'outdoor') outdoor++;
         }
-        detail = outdoor > 0 ? '户外 $outdoor 次 · 仅户外计入' : '仅户外计入';
+        detail = outdoor > 0
+            ? tr('户外 {n} 次 · 仅户外计入', {'n': outdoor})
+            : tr('仅户外计入');
         break;
       case 'temp':
         value = '${trimNumber(stats.tempMax, decimals: 1)} °C';
-        detail = '当天最高 · 共 ${stats.tempCount} 次';
+        detail = tr('当天最高 · 共 {n} 次', {'n': stats.tempCount});
         break;
       case 'tooth':
-        value = '$count 颗';
+        value = tr('{n} 颗', {'n': count});
         break;
       case 'vax':
       case 'med':
       case 'care':
       case 'measure':
-        value = '$count 次';
+        value = fmtCount(count);
         break;
       case 'journal':
-        value = '$count 条';
+        value = tr('{n} 条', {'n': count});
         break;
       default:
         if (key.startsWith('custom:')) {
           final amount = stats.customAmounts[key] ?? 0;
           final unit = (stats.customUnits[key] ?? '').trim();
           if (unit.isEmpty || unit == '次') {
-            value = '$count 次';
+            value = fmtCount(count);
           } else if (imperial && unit == 'ml') {
             // 自定义「容量」类别与内置 ml 一样跟随英制，避免汇总 ml、明细 fl oz。
             value = '${trimNumber(amount / mlPerFlOz, decimals: 1)} fl oz';
-            detail = '$count 次';
+            detail = fmtCount(count);
           } else {
-            value = '${trimNumber(amount, decimals: 2)} $unit';
-            detail = '$count 次';
+            value =
+                '${trimNumber(amount, decimals: 2)} ${displayUnit(unit)}';
+            detail = fmtCount(count);
           }
         } else {
-          value = '$count 次';
+          value = fmtCount(count);
         }
         break;
     }

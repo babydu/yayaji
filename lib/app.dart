@@ -7,6 +7,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/theme/tokens.dart';
 import 'core/theme/yaya_theme.dart';
 import 'features/shell/home_shell.dart';
+import 'l10n/app_lang.dart';
+import 'l10n/tr.dart';
 import 'state/app_scope.dart';
 import 'state/app_state.dart';
 import 'state/reminder_controller.dart';
@@ -93,6 +95,11 @@ class _YayaAppState extends State<YayaApp> with WidgetsBindingObserver {
       builder: (context, _) {
         final resolved =
             AppTokens.resolve(widget.state.themeChoice, brightness);
+        // 每次构建先把语言写进全局，纯函数（统计、分享、通知）随之生效。
+        final lang = widget.state.lang;
+        setAppLang(lang);
+        final followsSystem =
+            widget.state.langSetting == AppLangSetting.system;
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: overlayStyle.copyWith(
             statusBarColor: Colors.transparent,
@@ -107,8 +114,8 @@ class _YayaAppState extends State<YayaApp> with WidgetsBindingObserver {
           child: MaterialApp(
             title: '芽芽记',
             debugShowCheckedModeBanner: false,
-            locale: const Locale('zh', 'CN'),
-            supportedLocales: const [Locale('zh', 'CN')],
+            locale: followsSystem ? null : lang.locale,
+            supportedLocales: AppLangSetting.supportedLocales,
             localizationsDelegates: const [
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,
