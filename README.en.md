@@ -1,0 +1,164 @@
+# Yayangji (芽芽记)
+
+[简体中文](README.md) | [English](README.en.md)
+
+A **fully offline** baby-care tracker built with Flutter. Feeding, sleep, diapers, growth, health and doctor visits stay on your device — no account, no upload, no network. You decide when to export a backup or share a card.
+
+Current version: **0.11.0** (`versionCode 2026`, Android arm64-v8a)
+
+Download the APK from [GitHub Releases](https://github.com/babydu/yayaji/releases). The asset is named like `yayangji-0.11.0-arm64-v8a-release.apk`.
+
+---
+
+## Features
+
+### Today
+- 13 built-in categories: feeding, pumping, diapers, water, sunlight, sleep, vaccines, temperature, measurements, medicine, doctor visits, care, teething — plus a quick note with a photo and a sentence.
+- 24-hour timeline, daily overview, daily summary and record list; browse any past day.
+- Running timers for breastfeeding and sleep that survive backgrounding and save directly as records.
+- Long-press the overview to generate a shareable card for the day.
+- Search entry in the header: search all records by keyword, category, date, attachment or operator.
+
+### Trends
+- Last 7 days, last 30 days, this month, last month and custom ranges, with optional weekly grouping.
+- Compare against yesterday, the 7-day average or the same period last week.
+- Trends and composition for feeding, sleep, diapers, water, sunlight, temperature and medicine.
+- Teething, measurements, medicine, vaccines and visits are sparse health events and are excluded from trend statistics.
+
+### Health
+- **Health signals**: watch / consult-a-doctor hints based on axillary temperature, wet diapers, stool texture and sleep duration, with age-dependent thresholds.
+- **Vaccine plan**: due dates calculated from the birth date and a common immunization schedule; shows vaccinated, booked, due and overdue.
+- **Visit records**: clinic / department, diagnosis, doctor’s advice, follow-up date and attachments; upcoming or overdue follow-ups are highlighted at the top.
+- **Health items**: teething, measurements, medicine, vaccines and visits listed by time, outside the stats window.
+- All hints are rough reminders based only on local records. They are not a diagnosis and cannot replace a doctor.
+
+### Growth
+- WHO 0–60 month reference curves (approximate rounded values) with inner P15 / P85 reference lines.
+- Percentiles estimated with an LMS approximation for trend reference only, not a medical conclusion.
+- Optional due date in the baby profile; preterm babies can switch between corrected and chronological age.
+- Milestones, a tooth-eruption chart and a growth photo album.
+
+### Me
+- Up to 6 baby profiles with birth date, due date, gender, avatar and switching.
+- Family members and a default operator.
+- UI language: Simplified Chinese / Traditional Chinese / English, optionally following the system; saved content keeps the name it was written with.
+- Reminders: built-in feeding, vaccine and medicine alerts, plus up to 12 custom rules (N minutes since the last record, or a fixed daily time, with weekday filters and an on/off switch) and a quiet-hours window.
+- Four themes, ml / fl oz units, date-swipe direction and the parenting-day rollover time.
+- Custom record categories (up to 12).
+- Backup: export / import JSON or zip with backward compatibility; sample data can be loaded or cleared.
+
+---
+
+## Privacy and data
+
+- **No network permission**: the app makes no network requests and bundles no analytics or ad SDKs.
+- All records live in a local SQLite database; photos and attachments are stored in the app’s private directory.
+- Notifications are local and are only checked while the app is running.
+- Backup and sharing happen only when you explicitly use the system file picker or share sheet.
+- The repository contains no signing keys, keystores or passwords.
+
+---
+
+## Tech stack
+
+- Flutter 3.35+ / Dart 3
+- `sqflite` local database (schema v7)
+- `image_picker`, `image`, `path_provider`, `open_filex`, `share_plus`, `file_picker`, `archive`
+- Lightweight in-house localization: `tr(key, {args})` with Chinese/English/Traditional Chinese dictionaries
+- No third-party state-management package — `ChangeNotifier` + `InheritedNotifier` (`AppScope`)
+
+---
+
+## Project layout
+
+```text
+lib/
+├── main.dart / app.dart          # entry point, theme, language, AppScope
+├── core/                         # pure logic, no UI dependency
+│   ├── format/                   # record titles and summaries
+│   ├── growth/                   # 0–60 month references, LMS percentiles, corrected age
+│   ├── health/                   # health-signal thresholds and hints
+│   ├── notify/                   # built-in reminder rules, custom reminder model
+│   ├── share/                    # daily share-card data and text
+│   ├── stats/                    # daily stats, composition, ranges
+│   ├── theme/                    # four themes and design tokens
+│   └── time/                     # parenting day and date windows
+├── data/
+│   ├── categories.dart           # 13 built-in categories, types, attributes, icons
+│   ├── db/                       # SQLite schema and migrations
+│   ├── models/                   # Entry, Baby, Attachment, etc.
+│   ├── dao/                      # table access and search
+│   ├── attachment/               # attachment storage and cleanup
+│   ├── transfer/                 # backup export/import, legacy compatibility
+│   └── seed/                     # sample data
+├── features/
+│   ├── today/                    # home, timeline, summary, sharing
+│   ├── trend/                    # trends and range comparison
+│   ├── health/                   # signals, vaccines, visits, health items
+│   ├── growth/                   # curves, milestones, teething, album
+│   ├── me/                       # profiles, members, language, reminders, backup
+│   ├── record/                   # record form, category picker, attachments
+│   ├── history/                  # full-library search
+│   ├── share/                    # share cards and export
+│   └── shell/                    # bottom navigation and timer bar
+├── l10n/                         # tr, language settings, dictionaries
+├── services/                     # local notifications
+├── state/                        # AppState, reminder and timer controllers
+└── widgets/                      # cards, timeline, tooth chart, shared widgets
+
+test/
+├── core/ data/ record/ state/ transfer/ notify/ l10n/
+├── widget/                       # page and interaction tests
+├── golden/                       # screenshot baselines
+├── perf/                         # performance-related tests
+└── stats_parity_test.dart        # stats-parity guard
+```
+
+---
+
+## Development and build
+
+Requirements: Flutter 3.35+, Android SDK (arm64-v8a target).
+
+```bash
+flutter pub get
+flutter run
+
+# release build (arm64-v8a only)
+flutter build apk --release \
+  --target-platform android-arm64 \
+  --split-per-abi
+```
+
+Output: `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`.
+
+Release signing reads `~/.yayangji/keystore.properties` and the matching keystore on the build machine. Neither is part of this repository and neither should be committed.
+
+---
+
+## Tests
+
+```bash
+dart analyze lib test
+flutter test
+flutter test --update-goldens test/golden   # refresh baselines after UI changes
+```
+
+For 0.11.0: `dart analyze` is clean and all 317 tests pass, including the stats-parity guard, backup round-trips, reminder scheduling, growth references and visit records.
+
+---
+
+## Recent versions
+
+- **0.11.0**
+  - Configurable reminders: intervals or fixed daily times, weekday filters, on/off and de-duplication.
+  - Growth references extended to 0–60 months, LMS percentiles, P15 / P85 inner lines and corrected age for preterm babies.
+  - Visit records: clinic, diagnosis, doctor’s advice, follow-up date and attachments, with follow-up hints on the health page.
+  - Database upgraded to v7 with backward-compatible backups.
+- **0.10.0**: full-library search, pumping records and localization completion.
+
+---
+
+## License
+
+[MIT](LICENSE) © 2026 babydu
