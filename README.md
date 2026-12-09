@@ -6,7 +6,7 @@
 
 当前版本：**0.11.0**（`versionCode 2026`，Android arm64-v8a）
 
-> 官网：[https://yayaji.foxzzz.site/](https://yayaji.foxzzz.site/)（[English](https://yayaji.foxzzz.site/en.html)）· 产品介绍、真实截图、升级路线与下载入口。
+> 官网：[https://yayaji.foxzzz.site/](https://yayaji.foxzzz.site/)（[繁體中文](https://yayaji.foxzzz.site/zh-tw.html) · [English](https://yayaji.foxzzz.site/en.html)）· 产品介绍、真实截图、升级路线与下载入口。
 
 发布包在 [GitHub Releases](https://github.com/babydu/yayaji/releases) 下载，资产名形如 `yayangji-0.11.0-arm64-v8a-release.apk`。
 

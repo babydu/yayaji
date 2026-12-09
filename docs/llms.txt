@@ -31,7 +31,8 @@
 
 ## 页面
 
-- [中文首页](https://yayaji.foxzzz.site/)：产品介绍、功能、截图、示例评价、升级路线与下载
+- [中文首页](https://yayaji.foxzzz.site/)：简体中文产品介绍、功能、截图、示例评价、升级路线与下载
+- [繁體中文](https://yayaji.foxzzz.site/zh-tw.html)：繁体中文（台湾用语）产品介绍
 - [English](https://yayaji.foxzzz.site/en.html)：英文版产品介绍
 - [GitHub 仓库](https://github.com/babydu/yayaji)：源代码、README 与版本记录
 - [GitHub Releases](https://github.com/babydu/yayaji/releases)：APK 下载与版本说明

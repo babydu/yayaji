@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>芽芽記 · 離線寶寶紀錄 App｜餵奶、睡眠、成長與健康</title>
+  <meta name="description" content="芽芽記是一款完全離線的寶寶日常紀錄 App：13 類紀錄、24 小時時間軸、趨勢統計、分享長圖、可自訂提醒、健康警訊、疫苗時程與生長曲線。免註冊、無廣告、沒有網路權限，資料只保存在你的手機裡。">
+  <link rel="canonical" href="https://yayaji.foxzzz.site/zh-tw.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://yayaji.foxzzz.site/">
+  <link rel="alternate" hreflang="zh-TW" href="https://yayaji.foxzzz.site/zh-tw.html">
+  <link rel="alternate" hreflang="en" href="https://yayaji.foxzzz.site/en.html">
+  <link rel="alternate" hreflang="x-default" href="https://yayaji.foxzzz.site/">
+  <meta name="theme-color" content="#faf7f1">
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="芽芽記">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="芽芽記 · 把寶寶的一天，留成你們的回憶">
+  <meta property="og:description" content="完全離線的育兒紀錄 App：餵奶、睡眠、尿布、成長、健康與就診，點兩下就記完。無帳號、無廣告、無網路權限。">
+  <meta property="og:url" content="https://yayaji.foxzzz.site/zh-tw.html">
+  <meta property="og:image" content="https://yayaji.foxzzz.site/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="芽芽記：寶寶的一天，值得被好好記住">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="芽芽記 · 把寶寶的一天，留成你們的回憶">
+  <meta name="twitter:description" content="完全離線的育兒紀錄 App。紀錄留在本機，分享由你決定。">
+  <meta name="twitter:image" content="https://yayaji.foxzzz.site/assets/og.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://yayaji.foxzzz.site/#website",
+        "url": "https://yayaji.foxzzz.site/",
+        "name": "芽芽記",
+        "alternateName": "Yayaji",
+        "description": "完全離線的寶寶日常紀錄 App",
+        "inLanguage": ["zh-CN", "zh-TW", "en"]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://yayaji.foxzzz.site/#app",
+        "name": "芽芽記",
+        "alternateName": "Yayaji",
+        "url": "https://yayaji.foxzzz.site/zh-tw.html",
+        "applicationCategory": "LifestyleApplication",
+        "applicationSubCategory": "Baby Tracker",
+        "operatingSystem": "Android",
+        "softwareVersion": "0.11.0",
+        "softwareRequirements": "Android，arm64-v8a",
+        "inLanguage": ["zh-CN", "zh-TW", "en"],
+        "description": "芽芽記是一款完全離線的寶寶日常紀錄 App：餵奶、睡眠、尿布、成長、健康與就診都保存在本機。提供 24 小時時間軸、趨勢統計、分享長圖、可自訂提醒、健康警訊、疫苗時程、WHO 生長曲線與多語言介面。",
+        "downloadUrl": "https://github.com/babydu/yayaji/releases/download/v0.11.0/yayangji-0.11.0-arm64-v8a-release.apk",
+        "installUrl": "https://github.com/babydu/yayaji/releases/tag/v0.11.0",
+        "image": "https://yayaji.foxzzz.site/assets/og.png",
+        "screenshot": [
+          "https://yayaji.foxzzz.site/screenshots/01-today.png",
+          "https://yayaji.foxzzz.site/screenshots/02-trends.png",
+          "https://yayaji.foxzzz.site/screenshots/03-growth.png",
+          "https://yayaji.foxzzz.site/screenshots/04-health.png",
+          "https://yayaji.foxzzz.site/screenshots/05-profile.png",
+          "https://yayaji.foxzzz.site/screenshots/06-bottle-feeding.png"
+        ],
+        "featureList": [
+          "13 類日常紀錄與全資料庫搜尋",
+          "24 小時時間軸與今日小結",
+          "7 天、30 天、本月與自訂區間趨勢",
+          "每日分享長圖",
+          "可自訂提醒（間隔、固定時刻、重複星期、安靜時段）",
+          "健康警訊、疫苗時程與就診紀錄",
+          "WHO 0–60 月生長參考與早產矯正年齡",
+          "簡體中文、繁體中文與 English 介面",
+          "本機備份與匯入（JSON / zip）"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "CNY"
+        },
+        "license": "https://github.com/babydu/yayaji/blob/main/LICENSE",
+        "author": {
+          "@type": "Person",
+          "name": "babydu",
+          "url": "https://github.com/babydu"
+        },
+        "sameAs": "https://github.com/babydu/yayaji"
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://yayaji.foxzzz.site/zh-tw.html#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "芽芽記要收費嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "免費。芽芽記以 MIT 授權開源，沒有訂閱、沒有廣告，也沒有需要付費解鎖的功能。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "需要連網或註冊帳號嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不需要。App 的 Android 清單中沒有網路權限，所有紀錄保存在本機 SQLite，不建立帳號，也不會上傳資料。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "資料怎麼備份、換手機怎麼辦？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "在「我的 → 備份與匯出」匯出 JSON 或 zip 檔，再透過系統檔案選擇器存到新手機並匯入。匯入相容舊版備份。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "支援 iPhone 嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "目前只提供 Android 版本（arm64-v8a）。專案以 Flutter 撰寫，原始碼在 GitHub 上公開。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "可以記錄多個寶寶和家庭成員嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "可以。最多建立 6 個寶寶檔案，支援生日、預產期、性別與頭像切換；還可以新增家庭成員並指定預設紀錄人。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "健康提示能取代醫生嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不能。健康警訊、生長百分位與疫苗時程都只依本機紀錄做粗略提醒，不構成診斷，也不能取代醫生。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="zh-tw.html" aria-label="芽芽記首頁">
+        <img src="assets/icon.png" width="30" height="30" alt="">
+        <span>芽芽記 <small>Yayaji</small></span>
+      </a>
+      <nav class="nav" aria-label="主要導覽">
+        <a href="#features">功能</a>
+        <a href="#screens">截圖</a>
+        <a href="#reviews">評價</a>
+        <a href="#roadmap">藍圖</a>
+        <a href="#download">下載</a>
+      </nav>
+      <div class="header-actions">
+        <nav class="lang-group" aria-label="語言切換">
+          <a href="index.html" hreflang="zh-CN" lang="zh-CN">简</a>
+          <a href="zh-tw.html" hreflang="zh-TW" lang="zh-TW" aria-current="page">繁</a>
+          <a href="en.html" hreflang="en" lang="en">EN</a>
+        </nav>
+        <a class="icon-link" href="https://github.com/babydu/yayaji" aria-label="GitHub 儲存庫" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span class="sr-only">GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">為 0–3 歲家庭打造的育兒紀錄</p>
+          <h1 id="hero-title">把寶寶的一天，<br>留成你們的<span class="accent">回憶</span>。</h1>
+          <p class="lede">餵奶、睡眠、尿布、成長、健康與就診，點兩下就記完。所有資料只保存在這支手機裡——免註冊、不連網、沒有廣告。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/babydu/yayaji/releases/download/v0.11.0/yayangji-0.11.0-arm64-v8a-release.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+              下載 Android 版
+            </a>
+            <a class="btn btn-ghost" href="#features">看看能記什麼</a>
+          </div>
+          <p class="hero-meta">
+            <span>v0.11.0</span><span class="sep" aria-hidden="true"></span>
+            <span>Android arm64-v8a</span><span class="sep" aria-hidden="true"></span>
+            <span>23.7 MB</span><span class="sep" aria-hidden="true"></span>
+            <span>免費 · MIT 開源</span>
+          </p>
+        </div>
+
+        <div class="hero-visual">
+          <div class="stat-chip stat-chip--sleep" aria-hidden="true">
+            <div>
+              <span class="label">昨夜睡眠</span>
+              <strong>8 小時 9 分</strong>
+            </div>
+            <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="phone">
+            <img src="screenshots/01-today.png" width="540" height="1169" alt="芽芽記今日頁：今日概覽、24 小時時間軸與今日小結" fetchpriority="high">
+          </div>
+          <div class="stat-chip stat-chip--feed" aria-hidden="true">
+            <div>
+              <span class="label">今日瓶餵</span>
+              <strong>220 ml · 4 次</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats-band">
+      <div class="wrap">
+        <div class="stats">
+          <div class="stat"><strong>13 類</strong><span>日常紀錄，隨手就記</span></div>
+          <div class="stat"><strong>6 個</strong><span>寶寶檔案，隨時切換</span></div>
+          <div class="stat"><strong>3 種</strong><span>簡中、繁中與 English</span></div>
+          <div class="stat"><strong>0</strong><span>網路權限與統計 SDK</span></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">核心功能</p>
+            <h2 id="features-title">紀錄只要兩下，<br>回顧卻很有用。</h2>
+          </div>
+          <p>芽芽記把高頻紀錄做輕，把紀錄之後的統計、分享與健康提醒做紮實。沒有隱藏入口，也沒有「解鎖才能看」的報表。</p>
+        </div>
+
+        <div class="trio">
+          <article>
+            <span class="num">01</span>
+            <h3>24 小時，一眼看完</h3>
+            <p>時間軸把餵奶、睡眠、尿布與體溫排在同一條線上，中間是點紀錄，下方是持續時段，直線是目前時間。</p>
+          </article>
+          <article>
+            <span class="num">02</span>
+            <h3>趨勢，不只畫給你看</h3>
+            <p>近 7 天、30 天、本月或自訂區間，和昨天、近 7 天平均、上週同期比一比。睡眠條帶能看清每一段夜醒。</p>
+          </article>
+          <article>
+            <span class="num">03</span>
+            <h3>把今天，傳給家人</h3>
+            <p>長按今日概覽產生一張長圖：喝了多少、睡了幾次、換了幾片尿布。阿公阿嬤不用安裝 App 也能看懂。</p>
+          </article>
+        </div>
+
+        <div class="features" style="margin-top: clamp(48px, 7vw, 88px);">
+          <article class="feature">
+            <div class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+            </div>
+            <div>
+              <h3>13 類紀錄，還能自己加</h3>
+              <p>餵奶、擠奶、換尿布、喝水、曬太陽、睡眠、疫苗、體溫、測量、用藥、就診、清潔護理、長牙。支援自訂類別，最多 12 個。</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 19a2 2 0 0 0 3.4 0"/></svg>
+            </div>
+            <div>
+              <h3>照你的節奏提醒</h3>
+              <p>距離上次紀錄 N 分鐘，或每天固定時刻；可選星期、啟停與安靜時段。內建餵奶、疫苗、用藥三種範本，最多 12 條自訂規則。</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.3 7 9 4.1-1.7 7-4.7 7-9V6l-7-2.5Z"/><path d="M12 8v6M9 11h6"/></svg>
+            </div>
+            <div>
+              <h3>健康警訊與疫苗時程</h3>
+              <p>依腋溫、尿布次數、排便狀況與睡眠時長給出觀察提示，門檻隨月齡調整；疫苗時程依出生日期推算應接種日，回診將近會提前提醒。</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18c3.2 0 3.4-9 7-9s3.4 6 9 6"/><path d="M4 20h16"/><circle cx="11" cy="9" r="1.4"/></svg>
+            </div>
+            <div>
+              <h3>生長曲線，看得懂</h3>
+              <p>WHO 0–60 月參考曲線與 P15 / P85 內層參考，依 LMS 估算百分位。早產寶寶可切換矯正年齡，還記錄發展里程碑、長牙順序與相簿。</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.3 2.5 14.7 0 17M12 3.5c-2.5 2.3-2.5 14.7 0 17"/></svg>
+            </div>
+            <div>
+              <h3>中文、English 與四套主題</h3>
+              <p>簡體中文、繁體中文、English 可跟隨系統；四套主題、ml 與 fl oz 單位、日期滑動方向與育兒日換日時間都能調整。</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16v11H4z"/><path d="M4 8V6h16v2M9 12h6"/></svg>
+            </div>
+            <div>
+              <h3>備份帶走，隨時回來</h3>
+              <p>匯出 JSON 或 zip，換手機時再匯入；相容舊版備份。全資料庫搜尋可依關鍵字、類別、日期、附件與紀錄人找到任何一筆。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="shots-section" id="screens" aria-labelledby="screens-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">真實截圖</p>
+            <h2 id="screens-title">從紀錄，<br>到看得見的變化。</h2>
+          </div>
+          <p>以下截圖來自 Android 實機，使用內建範例資料，不含真實使用者資訊。左右滑動可以檢視全部。</p>
+        </div>
+
+        <ul class="shots-grid">
+          <li class="shot">
+            <figure style="margin:0">
+              <div class="frame"><img src="screenshots/01-today.png" width="540" height="1169" alt="今日頁：今日概覽、24 小時時間軸與今日小結"></div>
+              <figcaption><strong>今日</strong>概覽、時間軸與小結，一螢幕看懂今天。</figcaption>
+            </figure>
+          </li>
+          <li class="shot">
+            <figure style="margin:0">
+              <div class="frame"><img src="screenshots/02-trends.png" width="540" height="1169" alt="趨勢頁：睡眠條帶與今天、昨天、近 7 天平均的對照"></div>
+              <figcaption><strong>趨勢</strong>睡眠條帶與「今天 vs 對照」，差異一眼可見。</figcaption>
+            </figure>
+          </li>
+          <li class="shot">
+            <figure style="margin:0">
+              <div class="frame"><img src="screenshots/03-growth.png" width="540" height="1169" alt="成長頁：WHO 參考曲線、百分位與里程碑"></div>
+              <figcaption><strong>成長</strong>參考曲線、百分位與里程碑，依月齡解釋。</figcaption>
+            </figure>
+          </li>
+          <li class="shot">
+            <figure style="margin:0">
+              <div class="frame"><img src="screenshots/04-health.png" width="540" height="1169" alt="健康頁：健康警訊、疫苗時程與就診紀錄"></div>
+              <figcaption><strong>健康</strong>健康警訊、疫苗時程與就診紀錄，回診不遺漏。</figcaption>
+            </figure>
+          </li>
+          <li class="shot">
+            <figure style="margin:0">
+              <div class="frame"><img src="screenshots/05-profile.png" width="540" height="1169" alt="我的頁：寶寶檔案、語言、提醒與備份設定"></div>
+              <figcaption><strong>我的</strong>寶寶檔案、語言、主題、提醒與備份，都在這裡。</figcaption>
+            </figure>
+          </li>
+          <li class="shot">
+            <figure style="margin:0">
+              <div class="frame"><img src="screenshots/06-bottle-feeding.png" width="540" height="1169" alt="紀錄瓶餵：類型、奶量與時間的輸入介面"></div>
+              <figcaption><strong>紀錄</strong>瓶餵輸入只要幾秒，ml 與 fl oz 隨你切換。</figcaption>
+            </figure>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap">
+        <div class="privacy-inner">
+          <p class="eyebrow">隱私優先</p>
+          <h2 id="privacy-title">寶寶的資料，<br>不該離開這支手機。</h2>
+          <p class="privacy-lede">芽芽記的 Android 清單裡沒有網路權限。沒有帳號系統、沒有雲端，也沒有統計或廣告 SDK。你紀錄的是孩子的日常，不是一份可以被包裝的資料。</p>
+          <div class="privacy-list">
+            <div>
+              <h3>本機 SQLite</h3>
+              <p>紀錄、照片與附件都寫入 App 私有目錄，解除安裝前只屬於這台裝置。</p>
+            </div>
+            <div>
+              <h3>本機通知</h3>
+              <p>提醒只在 App 執行時檢查，不申請精確鬧鐘，也不常駐背景。</p>
+            </div>
+            <div>
+              <h3>由你決定</h3>
+              <p>備份透過系統檔案選擇器匯出，分享透過系統選單送出，沒有自動上傳。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="reviews" aria-labelledby="reviews-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">使用情境</p>
+            <h2 id="reviews-title">他們需要的，<br>剛好是這些。</h2>
+          </div>
+          <p>夜奶、擠奶、早產矯正年齡、回診、向長輩報平安——這些具體的時刻，決定了紀錄工具該長什麼樣子。</p>
+        </div>
+
+        <div class="quotes">
+          <figure class="quote" style="margin:0">
+            <span class="mark" aria-hidden="true">“</span>
+            <blockquote>半夜餵奶腦袋一團漿糊，點兩下就記完。隔天早上翻時間軸，昨晚幾點醒、餵了多久，一眼就清楚。</blockquote>
+            <figcaption>
+              <span class="avatar" aria-hidden="true">一</span>
+              <span><strong>一一媽媽</strong>寶寶 3 個月</span>
+            </figcaption>
+          </figure>
+          <figure class="quote" style="margin:0">
+            <span class="mark" aria-hidden="true">“</span>
+            <blockquote>早產寶寶一直用矯正年齡看曲線，這點很少見。回診前把身高體重和用藥紀錄翻出來，醫生問什麼都能答上。</blockquote>
+            <figcaption>
+              <span class="avatar" aria-hidden="true">滿</span>
+              <span><strong>小滿爸爸</strong>矯正年齡 8 個月</span>
+            </figcaption>
+          </figure>
+          <figure class="quote" style="margin:0">
+            <span class="mark" aria-hidden="true">“</span>
+            <blockquote>最打動我的是沒有網路權限。照片、紀錄都在自己手機裡，不用註冊，也不怕哪天服務停了。</blockquote>
+            <figcaption>
+              <span class="avatar" aria-hidden="true">芽</span>
+              <span><strong>芽芽媽</strong>寶寶 14 個月</span>
+            </figcaption>
+          </figure>
+        </div>
+        <p class="quote-note">以上為範例評價文案，用於展示版型，發布前可替換為真實使用者回饋。</p>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="roadmap" aria-labelledby="roadmap-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">發展藍圖</p>
+            <h2 id="roadmap-title">已經在路上。</h2>
+          </div>
+          <p>從 0.9 到 0.11，芽芽記依「先用得上，再好用」的順序迭代。以下內容來自儲存庫裡的公開藍圖，不承諾具體日期。</p>
+        </div>
+
+        <div class="roadmap">
+          <article class="roadmap-item">
+            <p class="ver">已發布 · v0.11.0</p>
+            <div>
+              <h3>提醒、成長與就診，補齊三塊缺口</h3>
+              <p>可自訂提醒支援間隔與固定時刻；成長參考擴到 0–60 月並支援矯正年齡；新增就診紀錄，回診將近會在健康頁提示。</p>
+              <div class="tags">
+                <span class="tag">自訂提醒</span>
+                <span class="tag">矯正年齡</span>
+                <span class="tag">就診紀錄</span>
+              </div>
+            </div>
+          </article>
+          <article class="roadmap-item">
+            <p class="ver">下一步 · P1</p>
+            <div>
+              <h3>就診報告 PDF</h3>
+              <p>把區間內的餵奶、睡眠、健康與成長整理成一份 A4 報告，回診時直接交給醫生，而不是翻幾十頁聊天紀錄。</p>
+              <div class="tags">
+                <span class="tag tag--soon">報告匯出</span>
+                <span class="tag tag--soon">回診情境</span>
+              </div>
+            </div>
+          </article>
+          <article class="roadmap-item">
+            <p class="ver">計畫中 · P2</p>
+            <div>
+              <h3>家人交接卡與 Android 小工具</h3>
+              <p>一張圖交接「上次餵奶、睡眠、尿布」，不做雲端同步；桌面小工具讓你不用打開 App 也能看到上次餵奶與今日尿布。</p>
+              <div class="tags">
+                <span class="tag tag--soon">家人交接</span>
+                <span class="tag tag--soon">桌面小工具</span>
+              </div>
+            </div>
+          </article>
+          <article class="roadmap-item">
+            <p class="ver">探索中</p>
+            <div>
+              <h3>如廁訓練與睡眠時段參考</h3>
+              <p>如廁紀錄只做次數與連續天數；睡眠時段依月齡與最近三天睡眠提供參考區間，預設關閉，不做保證式預測。</p>
+              <div class="tags">
+                <span class="tag tag--soon">驗證需求</span>
+                <span class="tag tag--soon">不做診斷</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section download" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="download-inner">
+          <div>
+            <p class="eyebrow">下載</p>
+            <h2 id="download-title">今天開始，<br>把成長記下來。</h2>
+            <p class="privacy-lede">Android 安裝檔直接下載，不需要註冊。安裝前請在系統中允許瀏覽器「安裝來自未知來源的應用程式」。</p>
+            <div class="meta">
+              <div><span>目前版本</span><strong>0.11.0（2026）</strong></div>
+              <div><span>安裝檔</span><strong>23.7 MB</strong></div>
+              <div><span>適用裝置</span><strong>Android arm64-v8a</strong></div>
+            </div>
+          </div>
+
+          <div class="release-card">
+            <div class="version">
+              <strong>v0.11.0</strong>
+              <span>versionCode 2026</span>
+            </div>
+            <p class="file">yayangji-0.11.0-arm64-v8a-release.apk</p>
+            <a class="btn btn-primary" href="https://github.com/babydu/yayaji/releases/download/v0.11.0/yayangji-0.11.0-arm64-v8a-release.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+              下載 APK
+            </a>
+            <p class="note">也可以在 <a href="https://github.com/babydu/yayaji/releases" style="text-decoration:underline; text-underline-offset:2px;">GitHub Releases</a> 查看版本說明與所有版本。免費、開源，採用 MIT 授權。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight" id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">常見問題</p>
+            <h2 id="faq-title">你可能想問。</h2>
+          </div>
+          <p>如果這裡沒有答案，可以在 GitHub 儲存庫開 Issue。</p>
+        </div>
+
+        <div class="faq">
+          <details>
+            <summary>芽芽記要收費嗎？</summary>
+            <p>免費。芽芽記以 MIT 授權開源，沒有訂閱、沒有廣告，也沒有需要付費解鎖的功能。</p>
+          </details>
+          <details>
+            <summary>需要連網或註冊帳號嗎？</summary>
+            <p>不需要。App 的 Android 清單中沒有網路權限，所有紀錄保存在本機 SQLite，不建立帳號，也不會上傳資料。</p>
+          </details>
+          <details>
+            <summary>資料怎麼備份、換手機怎麼辦？</summary>
+            <p>在「我的 → 備份與匯出」匯出 JSON 或 zip 檔，再透過系統檔案選擇器存到新手機並匯入。匯入相容舊版備份。</p>
+          </details>
+          <details>
+            <summary>支援 iPhone 嗎？</summary>
+            <p>目前只提供 Android 版本（arm64-v8a）。專案以 Flutter 撰寫，原始碼在 GitHub 上公開。</p>
+          </details>
+          <details>
+            <summary>可以記錄多個寶寶和家庭成員嗎？</summary>
+            <p>可以。最多建立 6 個寶寶檔案，支援生日、預產期、性別與頭像切換；還可以新增家庭成員並指定預設紀錄人。</p>
+          </details>
+          <details>
+            <summary>健康提示能取代醫生嗎？</summary>
+            <p>不能。健康警訊、生長百分位與疫苗時程都只依本機紀錄做粗略提醒，不構成診斷，也不能取代醫生。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="assets/icon.png" width="24" height="24" alt="">
+          <div>
+            芽芽記 Yayaji
+            <p>一款完全離線的育兒紀錄 App</p>
+          </div>
+        </div>
+        <nav class="footer-links" aria-label="頁尾導覽">
+          <a href="#features">功能</a>
+          <a href="#screens">截圖</a>
+          <a href="#roadmap">藍圖</a>
+          <a href="#download">下載</a>
+          <a href="https://github.com/babydu/yayaji" rel="noopener">GitHub</a>
+          <a href="https://github.com/babydu/yayaji/releases" rel="noopener">Releases</a>
+          <a href="https://github.com/babydu/yayaji/blob/main/LICENSE" rel="noopener">MIT 授權</a>
+          <a href="index.html" hreflang="zh-CN" lang="zh-CN">簡體中文</a>
+          <a href="en.html" hreflang="en" lang="en">English</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 babydu · 芽芽記不是醫療器材，健康提示不構成診斷。</span>
+        <span>本站為靜態頁面，未接入追蹤碼。</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
