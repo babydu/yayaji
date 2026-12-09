@@ -6,6 +6,8 @@ A **fully offline** baby-care tracker built with Flutter. Feeding, sleep, diaper
 
 Current version: **0.11.0** (`versionCode 2026`, Android arm64-v8a)
 
+> Website: [https://yayaji.foxzzz.site/](https://yayaji.foxzzz.site/) ([English](https://yayaji.foxzzz.site/en.html)) — product overview, real screenshots, roadmap and download.
+
 Download the APK from [GitHub Releases](https://github.com/babydu/yayaji/releases). The asset is named like `yayangji-0.11.0-arm64-v8a-release.apk`.
 
 ---
