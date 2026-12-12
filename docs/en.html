@@ -189,16 +189,16 @@
           <h1 id="hero-title">Keep the days<br>you'll want to <span class="accent">remember</span>.</h1>
           <p class="lede">Feeding, sleep, diapers, growth, health and doctor visits — logged in two taps. Everything stays on your phone: no account, no network permission, no ads.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="https://github.com/babydu/yayaji/releases/download/v0.11.0/yayangji-0.11.0-arm64-v8a-release.apk">
+            <a class="btn btn-primary" href="https://github.com/babydu/yayaji/releases/download/v0.11.0/yayangji-0.11.0-arm64-v8a-release.apk" data-download-link>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
               Download for Android
             </a>
             <a class="btn btn-ghost" href="#features">See what you can log</a>
           </div>
           <p class="hero-meta">
-            <span>v0.11.0</span><span class="sep" aria-hidden="true"></span>
+            <span data-version>v0.11.0</span><span class="sep" aria-hidden="true"></span>
             <span>Android arm64-v8a</span><span class="sep" aria-hidden="true"></span>
-            <span>23.7 MB</span><span class="sep" aria-hidden="true"></span>
+            <span data-apk-size>23.7 MB</span><span class="sep" aria-hidden="true"></span>
             <span>Free · MIT open source</span>
           </p>
         </div>
@@ -449,7 +449,7 @@
 
         <div class="roadmap">
           <article class="roadmap-item">
-            <p class="ver">Shipped · v0.11.0</p>
+            <p class="ver">Shipped · <span data-version>v0.11.0</span></p>
             <div>
               <h3>Reminders, growth and visits</h3>
               <p>Configurable reminders with intervals and fixed times; growth references extended to 0–60 months with corrected age; doctor visit records with a heads-up when a follow-up is near.</p>
@@ -505,19 +505,19 @@
             <h2 id="download-title">Start today.<br>Keep the growing up.</h2>
             <p class="privacy-lede">Download the Android APK directly. No sign-up. You'll need to allow your browser to install apps from unknown sources.</p>
             <div class="meta">
-              <div><span>Version</span><strong>0.11.0 (2026)</strong></div>
-              <div><span>Package</span><strong>23.7 MB</strong></div>
+              <div><span>Version</span><strong><span data-version-plain>0.11.0</span> (2026)</strong></div>
+              <div><span>Package</span><strong data-apk-size>23.7 MB</strong></div>
               <div><span>Requires</span><strong>Android arm64-v8a</strong></div>
             </div>
           </div>
 
           <div class="release-card">
             <div class="version">
-              <strong>v0.11.0</strong>
+              <strong data-version>v0.11.0</strong>
               <span>versionCode 2026</span>
             </div>
-            <p class="file">yayangji-0.11.0-arm64-v8a-release.apk</p>
-            <a class="btn btn-primary" href="https://github.com/babydu/yayaji/releases/download/v0.11.0/yayangji-0.11.0-arm64-v8a-release.apk">
+            <p class="file" data-apk-name>yayangji-0.11.0-arm64-v8a-release.apk</p>
+            <a class="btn btn-primary" href="https://github.com/babydu/yayaji/releases/download/v0.11.0/yayangji-0.11.0-arm64-v8a-release.apk" data-download-link>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
               Download APK
             </a>
@@ -595,5 +595,6 @@
       </div>
     </div>
   </footer>
+  <script src="version.js" defer></script>
 </body>
 </html>

@@ -189,16 +189,16 @@
           <h1 id="hero-title">把宝宝的一天，<br>留成你们的<span class="accent">记忆</span>。</h1>
           <p class="lede">喂奶、睡眠、尿裤、成长、健康与就诊，点两下就记完。所有数据只保存在这台手机里——不注册、不联网、没有广告。</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="https://github.com/babydu/yayaji/releases/download/v0.11.0/yayangji-0.11.0-arm64-v8a-release.apk">
+            <a class="btn btn-primary" href="https://github.com/babydu/yayaji/releases/download/v0.11.0/yayangji-0.11.0-arm64-v8a-release.apk" data-download-link>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
               下载 Android 版
             </a>
             <a class="btn btn-ghost" href="#features">看看能记什么</a>
           </div>
           <p class="hero-meta">
-            <span>v0.11.0</span><span class="sep" aria-hidden="true"></span>
+            <span data-version>v0.11.0</span><span class="sep" aria-hidden="true"></span>
             <span>Android arm64-v8a</span><span class="sep" aria-hidden="true"></span>
-            <span>23.7 MB</span><span class="sep" aria-hidden="true"></span>
+            <span data-apk-size>23.7 MB</span><span class="sep" aria-hidden="true"></span>
             <span>免费 · MIT 开源</span>
           </p>
         </div>
@@ -449,7 +449,7 @@
 
         <div class="roadmap">
           <article class="roadmap-item">
-            <p class="ver">已发布 · v0.11.0</p>
+            <p class="ver">已发布 · <span data-version>v0.11.0</span></p>
             <div>
               <h3>提醒、成长与就诊，补齐三块短板</h3>
               <p>可配置提醒支持间隔与固定时刻；成长参考扩到 0–60 月并支持矫正月龄；新增就诊记录，复诊临近会在健康页提示。</p>
@@ -505,19 +505,19 @@
             <h2 id="download-title">今天开始，<br>把成长记下来。</h2>
             <p class="privacy-lede">Android 安装包直接下载，不需要注册。安装前请在系统里允许浏览器「安装未知来源应用」。</p>
             <div class="meta">
-              <div><span>当前版本</span><strong>0.11.0（2026）</strong></div>
-              <div><span>安装包</span><strong>23.7 MB</strong></div>
+              <div><span>当前版本</span><strong><span data-version-plain>0.11.0</span>（2026）</strong></div>
+              <div><span>安装包</span><strong data-apk-size>23.7 MB</strong></div>
               <div><span>适用设备</span><strong>Android arm64-v8a</strong></div>
             </div>
           </div>
 
           <div class="release-card">
             <div class="version">
-              <strong>v0.11.0</strong>
+              <strong data-version>v0.11.0</strong>
               <span>versionCode 2026</span>
             </div>
-            <p class="file">yayangji-0.11.0-arm64-v8a-release.apk</p>
-            <a class="btn btn-primary" href="https://github.com/babydu/yayaji/releases/download/v0.11.0/yayangji-0.11.0-arm64-v8a-release.apk">
+            <p class="file" data-apk-name>yayangji-0.11.0-arm64-v8a-release.apk</p>
+            <a class="btn btn-primary" href="https://github.com/babydu/yayaji/releases/download/v0.11.0/yayangji-0.11.0-arm64-v8a-release.apk" data-download-link>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
               下载 APK
             </a>
@@ -595,5 +595,6 @@
       </div>
     </div>
   </footer>
+  <script src="version.js" defer></script>
 </body>
 </html>
