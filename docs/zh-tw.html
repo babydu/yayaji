@@ -521,6 +521,18 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
               下載 APK
             </a>
+            <button class="btn btn-ghost" type="button" data-cn-download hidden
+              data-gate-title="國內加速下載"
+              data-gate-desc="答對下面的算式即可開始下載。國內連線通常更快，不需要註冊。"
+              data-gate-label="答案"
+              data-gate-submit="驗證並下載"
+              data-gate-cancel="取消"
+              data-gate-error="答案不對，請再試一次。"
+              data-gate-note="此驗證只用於減少自動擷取與盜連，不構成安全防護。">
+              國內加速下載
+            </button>
+            <p class="dl-hint">國內連線較快，適合網路受限時使用。</p>
+            <noscript><p class="dl-hint">「國內加速下載」需要開啟 JavaScript，請使用上方的 GitHub 下載。</p></noscript>
             <p class="note">也可以在 <a href="https://github.com/babydu/yayaji/releases" style="text-decoration:underline; text-underline-offset:2px;">GitHub Releases</a> 查看版本說明與所有版本。免費、開源，採用 MIT 授權。</p>
           </div>
         </div>
@@ -596,5 +608,6 @@
     </div>
   </footer>
   <script src="version.js" defer></script>
+  <script src="download-gate.js" defer></script>
 </body>
 </html>

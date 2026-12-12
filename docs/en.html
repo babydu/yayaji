@@ -521,6 +521,18 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
               Download APK
             </a>
+            <button class="btn btn-ghost" type="button" data-cn-download hidden
+              data-gate-title="Fast download (China)"
+              data-gate-desc="Answer the question below to start the download. This mirror is usually faster in mainland China and needs no sign-up."
+              data-gate-label="Answer"
+              data-gate-submit="Verify and download"
+              data-gate-cancel="Cancel"
+              data-gate-error="Wrong answer, please try again."
+              data-gate-note="This check only reduces automated scraping and hotlinking. It is not a security measure.">
+              Fast download (China)
+            </button>
+            <p class="dl-hint">Usually faster on networks in mainland China.</p>
+            <noscript><p class="dl-hint">"Fast download (China)" needs JavaScript — use the GitHub download above.</p></noscript>
             <p class="note">See release notes and all versions on <a href="https://github.com/babydu/yayaji/releases" style="text-decoration:underline; text-underline-offset:2px;">GitHub Releases</a>. Free and open source under the MIT license.</p>
           </div>
         </div>
@@ -596,5 +608,6 @@
     </div>
   </footer>
   <script src="version.js" defer></script>
+  <script src="download-gate.js" defer></script>
 </body>
 </html>
