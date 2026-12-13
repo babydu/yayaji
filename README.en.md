@@ -18,11 +18,11 @@ Taken on a real Android device (arm64-v8a). The data shown is the built-in sampl
 
 | Today | Trends | Growth |
 | :---: | :---: | :---: |
-| ![Today: 24-hour timeline and daily summary](docs/screenshots/01-today.png) | ![Trends: range stats and comparisons](docs/screenshots/02-trends.png) | ![Growth: reference curves and milestones](docs/screenshots/03-growth.png) |
+| ![Today: 24-hour timeline and daily summary](docs/screenshots/en/01-today.png) | ![Trends: range stats and comparisons](docs/screenshots/en/02-trends.png) | ![Growth: reference curves and milestones](docs/screenshots/en/03-growth.png) |
 
 | Health | Me | Bottle feeding |
 | :---: | :---: | :---: |
-| ![Health: signals and vaccine plan](docs/screenshots/04-health.png) | ![Me: baby profiles and settings](docs/screenshots/05-profile.png) | ![Record: bottle-feeding entry](docs/screenshots/06-bottle-feeding.png) |
+| ![Health: signals and vaccine plan](docs/screenshots/en/04-health.png) | ![Me: baby profiles and settings](docs/screenshots/en/05-profile.png) | ![Record: bottle-feeding entry](docs/screenshots/en/06-bottle-feeding.png) |
 
 ---
 

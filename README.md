@@ -18,11 +18,11 @@
 
 | 今日 | 趋势 | 成长 |
 | :---: | :---: | :---: |
-| ![今日：24 小时时间轴与今日小结](docs/screenshots/01-today.png) | ![趋势：区间统计与对比](docs/screenshots/02-trends.png) | ![成长：参考曲线与里程碑](docs/screenshots/03-growth.png) |
+| ![今日：24 小时时间轴与今日小结](docs/screenshots/zh-Hans/01-today.png) | ![趋势：区间统计与对比](docs/screenshots/zh-Hans/02-trends.png) | ![成长：参考曲线与里程碑](docs/screenshots/zh-Hans/03-growth.png) |
 
 | 健康 | 我的 | 记录瓶喂 |
 | :---: | :---: | :---: |
-| ![健康：健康信号与疫苗计划](docs/screenshots/04-health.png) | ![我的：宝宝档案与设置](docs/screenshots/05-profile.png) | ![记录：瓶喂录入](docs/screenshots/06-bottle-feeding.png) |
+| ![健康：健康信号与疫苗计划](docs/screenshots/zh-Hans/04-health.png) | ![我的：宝宝档案与设置](docs/screenshots/zh-Hans/05-profile.png) | ![记录：瓶喂录入](docs/screenshots/zh-Hans/06-bottle-feeding.png) |
 
 ---
 
