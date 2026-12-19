@@ -68,12 +68,6 @@ const Map<String, String> kEnShell = <String, String>{
   '取消选中': 'Deselect',
 
   // ---- 外壳：首启与导航 ----
-  '欢迎使用芽芽记': 'Welcome to 芽芽记',
-  '要先加载一份示例数据看看效果吗？\n\n示例记录都带标记，随时可以在「我的 → 示例数据」里一键清除，不会和真实记录混在一起。': 'Would you like to load sample data to try it out?\n\nSample records are marked, and you can clear them anytime with one tap in “Me → Sample data”. They never mix with real records.',
-  '从空白开始': 'Start blank',
-  '加载示例数据': 'Load sample data',
-  '已加载 {n} 条示例记录': 'Loaded {n} sample records',
-  '已创建空白档案，可在「我的」里完善宝宝信息': 'Blank profile created. Add baby details in “Me”.',
   '趋势': 'Trends',
   '健康': 'Health',
   '成长': 'Growth',
@@ -113,4 +107,15 @@ const Map<String, String> kEnShell = <String, String>{
   '自定义类别最多 {n} 个；删掉类别不会删掉已经记过的条目。': 'Up to {n} custom categories. Deleting one won’t delete records already logged.',
   '新建类别': 'New category',
   '自定义': 'Custom',
+
+  // ---- 首次启动欢迎 ----
+  '欢迎使用芽芽记': 'Welcome to Yaya Journal',
+  '芽芽记会把喂奶、睡眠、尿裤、成长与健康记录都留在本机，不需要账号，也不需要联网。\n\n先在「我的」里填好宝宝信息，就可以开始记录了。所有数据只保存在这台设备上，换机前记得在「我的 → 备份与导出」导出完整备份。':
+      'Yaya Journal keeps feeding, sleep, diaper, growth, and health records on '
+          'this device. No account and no network needed.\n\nFill in the baby '
+          'profile under "Me" to start. All data stays on this device; export a '
+          'full backup under "Me → Backup & export" before switching devices.',
+  '开始使用': 'Get started',
+  '已创建宝宝档案，可在「我的」里完善信息':
+      'Baby profile created. You can complete it under "Me".',
 };

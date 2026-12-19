@@ -106,28 +106,59 @@ const Map<String, String> kEnMe = <String, String>{
   '只导出数据（JSON，不含照片）': 'Export data only (JSON, no photos)',
   '导出 CSV 表格': 'Export CSV table',
   '导入备份（zip 或 JSON）': 'Import backup (zip or JSON)',
-  '完整备份把照片、缩略图与头像一起打进 zip，换机导入后图片会一起回来；只导出数据则只有文字记录与附件引用。Web 版 0.7.2 的导出文件可直接导入：示例基数（bases）会忽略，无法识别的条目会跳过并告知数量；导入失败时原数据保持不动。':
+  '完整备份把照片、缩略图与头像一起打进 zip，换机导入后图片会一起回来；只导出数据则只有文字记录与附件引用。早期版本的导出文件也可直接导入：无法识别的条目会跳过并告知数量；导入失败时原数据保持不动。':
       'A full backup packs photos, thumbnails, and the avatar into a zip, so '
           'images come back when imported on another device; exporting data only '
           'keeps just text records and attachment references. Export files from '
-          'Web 0.7.2 can be imported directly: sample bases are ignored, '
-          'unrecognized entries are skipped and reported, and existing data is '
-          'left untouched if the import fails.',
+          'earlier versions can also be imported: unrecognized entries are '
+          'skipped and reported, and existing data is left untouched if the '
+          'import fails.',
 
   // 关于
   '关于': 'About',
-  '芽芽记 Flutter 版，与 Web 版并行开发。所有数据保存在本机数据库，没有账号、没有网络权限。':
-      '芽芽记 Flutter edition, developed alongside the Web edition. All data is '
-          'stored in a local database; there is no account and no network '
-          'access.',
+  '关于芽芽记': 'About Yaya Journal',
+  '芽芽记帮你把喂奶、睡眠、尿裤、成长与健康记录都留在本机。没有账号，也不需要联网，数据只保存在这台设备上。':
+      'Yaya Journal keeps feeding, sleep, diaper, growth, and health records on '
+          'this device. No account and no network needed; data stays on this '
+          'device only.',
+  '简介、隐私政策与用户协议': 'Overview, privacy policy & agreement',
+  '应用简介': 'About the app',
+  '数据和隐私': 'Data & privacy',
+  '医疗免责声明': 'Medical disclaimer',
+  '条款与支持': 'Terms & support',
+  '隐私政策': 'Privacy Policy',
+  '用户协议': 'User Agreement',
+  '开源许可': 'Open-source licenses',
+  '意见反馈': 'Feedback',
+  '会打开 GitHub Issues，反馈内容是公开的，请勿附上宝宝的真实信息。':
+      'Opens GitHub Issues. Feedback is public, so please do not include real '
+          'information about your baby.',
+  '版本 {version}（{code}）': 'Version {version} ({code})',
+  '本地记录 · 不上传 · 不联网': 'Local records · no upload · no network',
+  '芽芽记是一款纯本地记录的宝宝日常应用：喂奶、睡眠、尿裤、成长、健康与就诊都可以随手记下，并用图表回看趋势。':
+      'Yaya Journal is a fully local baby care journal: log feeding, sleep, '
+          'diapers, growth, health, and doctor visits, then review trends in '
+          'charts.',
+  '所有数据只保存在这台设备上，应用没有账号体系，也没有网络权限，不会上传任何记录。卸载应用会同时删除全部本机数据，换机前请先在「我的 → 备份与导出」导出完整备份。':
+      'All data stays on this device. The app has no account system and no '
+          'network permission, and never uploads records. Uninstalling deletes '
+          'all local data, so export a full backup under "Me → Backup & export" '
+          'before switching devices.',
+  '记录、统计、趋势与提醒仅供参考，不构成医疗建议、诊断或治疗方案，也不能替代医生判断。宝宝出现发热、呼吸异常、喂养困难等情况时，请及时就医，并遵医嘱用药与护理。':
+      'Records, statistics, trends, and reminders are for reference only. They '
+          'are not medical advice, diagnosis, or treatment, and cannot replace '
+          'a doctor\'s judgment. If your baby has a fever, breathing problems, '
+          'or feeding difficulties, seek medical care promptly and follow '
+          'medical instructions for medication and care.',
+  '无法打开浏览器，反馈链接已复制':
+      'Could not open a browser; the feedback link was copied.',
+  '条款内容读取失败，请重新安装应用后再试。':
+      'Could not read the terms. Please reinstall the app and try again.',
   '口径与说明': 'Definitions & notes',
   '各页说明可在那一条旁边就地关闭；这里保留全文供事后查阅，「先关掉」的可以随时恢复。':
       'Hints on each page can be dismissed inline; the full text is kept here '
           'for later reference, and dismissed hints can be restored anytime.',
   '恢复显示': 'Show again',
-  '包名 com.yayangji.app.flutter（可与现有版本并排安装）':
-      'Package com.yayangji.app.flutter (can be installed alongside the existing '
-          'version)',
   '今日数字由全部记录实时汇总，不设任何隐藏基数；长按概览可分享当天。':
       "Today's numbers are aggregated live from all records with no hidden base; "
           'long-press the overview to share the day.',
@@ -216,12 +247,12 @@ const Map<String, String> kEnMe = <String, String>{
   '读取文件失败，请换一个位置再试':
       'Could not read the file; try another location',
   '导入 {name}？': 'Import {name}?',
-  '导入会用文件里的数据替换本机全部记录、宝宝档案与设置。zip 完整备份会同时还原照片；支持 Web 版 0.7.2 的导出文件。如果文件无法识别，导入会整体取消，原数据不会丢失。':
+  '导入会用文件里的数据替换本机全部记录、宝宝档案与设置。zip 完整备份会同时还原照片；也支持早期版本导出的文件。如果文件无法识别，导入会整体取消，原数据不会丢失。':
       'Importing replaces all records, baby profiles, and settings on this '
           'device with the data in the file. A full zip backup also restores '
-          'photos; export files from Web 0.7.2 are supported. If the file is '
-          'unrecognized, the import is cancelled entirely and existing data is '
-          'kept.',
+          'photos; files exported by earlier versions are supported. If the '
+          'file is unrecognized, the import is cancelled entirely and existing '
+          'data is kept.',
   '取消': 'Cancel',
   '导入': 'Import',
   '正在校验并还原备份…': 'Validating and restoring backup…',
@@ -262,9 +293,9 @@ const Map<String, String> kEnMe = <String, String>{
 
   // 导入报告
   '导入完成': 'Import complete',
-  '来源：Web 版（数据版本 v{version}）':
-      'Source: Web edition (data version v{version})',
-  '来源：芽芽记 Flutter 备份': 'Source: 芽芽记 Flutter backup',
+  '来源：早期版本备份（数据版本 v{version}）':
+      'Source: backup from an earlier version (data version v{version})',
+  '来源：芽芽记备份': 'Source: Yaya Journal backup',
   '已把 {n} 个照片 / 头像文件还原到本机':
       'Restored {n} photo / avatar files to this device',
   '今日概览与每日小结已按导入数据重新计算。':
@@ -452,4 +483,28 @@ const Map<String, String> kEnMe = <String, String>{
   '未填预产期（早产儿可填）': 'No due date (optional for preemies)',
   '预产期 {date}': 'Due date {date}',
   '选择预产期': 'Select the due date',
+
+  // ---- 隐私同意与条款 ----
+  '本地育儿记录 · 不需要账号': 'Local baby journal · no account needed',
+  '开始前请阅读': 'Before you start',
+  '芽芽记的所有记录只保存在这台设备上，不会上传或共享。在开始使用前，请阅读并同意《隐私政策》与《用户协议》。':
+      'Everything recorded in Yaya Journal stays on this device and is never '
+          'uploaded or shared. Please read and accept the Privacy Policy and '
+          'User Agreement before you start.',
+  '我已阅读并同意《隐私政策》和《用户协议》':
+      'I have read and agree to the Privacy Policy and User Agreement',
+  '同意并开始使用': 'Agree and start',
+  '不同意': 'Disagree',
+  '未同意前，应用不会创建本地数据库、不会读取相册或相机，也不会申请任何权限。':
+      'Until you agree, the app does not create a local database, does not '
+          'access the camera or photo library, and does not request any '
+          'permission.',
+  '需要同意后才能使用': 'Agreement required',
+  '芽芽记需要在你同意《隐私政策》和《用户协议》后才能记录数据。你可以先只读查看条款，或退出应用。':
+      'Yaya Journal can only record data after you accept the Privacy Policy '
+          'and User Agreement. You can read the terms first or exit the app.',
+  '查看隐私政策': 'Read the Privacy Policy',
+  '退出应用': 'Exit the app',
+  '本地数据库打开失败': 'Could not open the local database',
+  '重试': 'Retry',
 };

@@ -4,11 +4,11 @@
 
 A **fully offline** baby-care tracker built with Flutter. Feeding, sleep, diapers, growth, health and doctor visits stay on your device — no account, no upload, no network. You decide when to export a backup or share a card.
 
-Current version: **0.11.0** (`versionCode 2026`, Android arm64-v8a)
+Current version: **1.0.0** (`versionCode 10000`, Android arm64-v8a)
 
 > Website: [https://yayaji.foxzzz.site/](https://yayaji.foxzzz.site/) ([繁體中文](https://yayaji.foxzzz.site/zh-tw.html) · [English](https://yayaji.foxzzz.site/en.html)) — product overview, real screenshots, roadmap and download.
 
-Download the APK from [GitHub Releases](https://github.com/babydu/yayaji/releases). The asset is named like `yayangji-0.11.0-arm64-v8a-release.apk`.
+Download the APK from [GitHub Releases](https://github.com/babydu/yayaji/releases). The asset is named like `yayangji-1.0.0-arm64-v8a-release.apk`.
 
 ---
 
@@ -61,15 +61,17 @@ Taken on a real Android device (arm64-v8a). The data shown is the built-in sampl
 - Reminders: built-in feeding, vaccine and medicine alerts, plus up to 12 custom rules (N minutes since the last record, or a fixed daily time, with weekday filters and an on/off switch) and a quiet-hours window.
 - Four themes, ml / fl oz units, date-swipe direction and the parenting-day rollover time.
 - Custom record categories (up to 12).
-- Backup: export / import JSON or zip with backward compatibility; sample data can be loaded or cleared.
+- Backup: export / import JSON or zip with backward compatibility.
+- About page: app overview, version, privacy policy, user agreement, open-source licenses and GitHub Issues feedback. First launch requires accepting the terms.
 
 ---
 
 ## Privacy and data
 
 - **No network permission**: the app makes no network requests and bundles no analytics or ad SDKs.
-- All records live in a local SQLite database; photos and attachments are stored in the app’s private directory.
-- Notifications are local and are only checked while the app is running.
+- On first launch the privacy policy and user agreement are shown; the database is only opened, and permissions are only requested, after you agree.
+- All records live in a local SQLite database; photos and attachments are stored in the app’s private directory. Uninstalling removes everything.
+- Notifications are local and only used for reminders and timers after you grant permission.
 - Backup and sharing happen only when you explicitly use the system file picker or share sheet.
 - The repository contains no signing keys, keystores or passwords.
 
@@ -79,7 +81,7 @@ Taken on a real Android device (arm64-v8a). The data shown is the built-in sampl
 
 - Flutter 3.35+ / Dart 3
 - `sqflite` local database (schema v7)
-- `image_picker`, `image`, `path_provider`, `open_filex`, `share_plus`, `file_picker`, `archive`
+- `image_picker`, `image`, `path_provider`, `open_filex`, `share_plus`, `file_picker`, `archive`, `url_launcher`
 - Lightweight in-house localization: `tr(key, {args})` with Chinese/English/Traditional Chinese dictionaries
 - No third-party state-management package — `ChangeNotifier` + `InheritedNotifier` (`AppScope`)
 
@@ -108,6 +110,7 @@ lib/
 │   ├── transfer/                 # backup export/import, legacy compatibility
 │   └── seed/                     # sample data
 ├── features/
+│   ├── consent/                  # first-launch privacy consent
 │   ├── today/                    # home, timeline, summary, sharing
 │   ├── trend/                    # trends and range comparison
 │   ├── health/                   # signals, vaccines, visits, health items
@@ -160,12 +163,18 @@ flutter test
 flutter test --update-goldens test/golden   # refresh baselines after UI changes
 ```
 
-For 0.11.0: `dart analyze` is clean and all 317 tests pass, including the stats-parity guard, backup round-trips, reminder scheduling, growth references and visit records.
+For 1.0.0: `dart analyze` is clean and all 321 tests pass, including the stats-parity guard, backup round-trips, reminder scheduling, growth references, visit records and privacy consent.
 
 ---
 
 ## Recent versions
 
+- **1.0.0**
+  - First-launch privacy policy and user agreement gate; consent is persisted per terms version.
+  - New "Me → About": overview, version, privacy policy, user agreement, open-source licenses, data & privacy notes, medical disclaimer and GitHub Issues feedback.
+  - Privacy policy and user agreement bundled in Simplified Chinese, Traditional Chinese and English, readable offline.
+  - Removed sample-data entry points and development-only wording; first launch shows a one-time welcome note.
+  - Release builds enable R8 shrinking and disable backups and cleartext traffic.
 - **0.11.0**
   - Configurable reminders: intervals or fixed daily times, weekday filters, on/off and de-duplication.
   - Growth references extended to 0–60 months, LMS percentiles, P15 / P85 inner lines and corrected age for preterm babies.

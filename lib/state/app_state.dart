@@ -131,7 +131,7 @@ class AppState extends ChangeNotifier {
     _runningDao = RunningTimerDao(_database.db);
   }
 
-  /// 与 Web 版一致：最多 6 个宝宝、8 位家庭成员。
+  /// 上限：最多 6 个宝宝、8 位家庭成员。
   static const int maxBabies = 6;
   static const int maxFamilyMembers = 8;
 
@@ -205,7 +205,7 @@ class AppState extends ChangeNotifier {
 
   String get todayKey => parentingDayKey(now);
 
-  /// 首次启动（既没有宝宝，也没做过选择）时询问是否加载示例数据。
+  /// 首次启动（既没有宝宝，也没做过选择）时展示欢迎说明。
   bool get needsSamplePrompt =>
       _loaded && _baby == null && setting('seeded').isEmpty;
 

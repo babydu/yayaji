@@ -1,6 +1,6 @@
 import 'dart:math';
 
-/// 与 Web 版 0.7.2 完全一致的取值，不要在这里单独调整。
+/// 附件大小与数量的统一取值，不要在这里单独调整。
 class PhotoLimits {
   const PhotoLimits._();
 

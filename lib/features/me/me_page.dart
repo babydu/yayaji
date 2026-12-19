@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/app_info.dart';
 import '../../core/media/avatar_image.dart';
 
 import '../../core/notify/custom_reminder.dart';
@@ -31,6 +32,7 @@ import '../../widgets/m_toast.dart';
 import '../record/custom_category_sheet.dart';
 import '../growth/growth_peek.dart';
 import '../history/history_search_page.dart';
+import 'about_page.dart';
 import 'custom_reminder_sheet.dart';
 import 'avatar_editor_sheet.dart';
 
@@ -610,43 +612,6 @@ class MePage extends StatelessWidget {
             child: _customCategories(context, state),
           ),
           Gap.v9,
-          _FoldCard(
-            title: tr('示例数据'),
-            meta: state.hasSampleData
-                ? tr('已加载 {n} 条', {'n': state.sampleEntryCount})
-                : tr('未加载'),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  tr(
-                    '示例记录覆盖近 45 天的全部类别、睡眠分段与夜醒、喂养、尿裤、体温、'
-                    '用药、洗护、疫苗、出牙、测量与自定义类别，还会带两张示例照片和头像，'
-                    '方便一进来就看到有内容的统计图表。\n'
-                    '示例记录都带独立标记，清除时只删这一批，自己记的内容、宝宝档案和设置都会保留。',
-                  ),
-                  style: YayaText.body(t, 11.5, color: t.muted, height: 1.55),
-                ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: () => _reloadSample(context, state),
-                  icon: const Icon(Icons.auto_awesome_outlined, size: 16),
-                  label: Text(tr('重新加载示例数据')),
-                  style: _dataButtonStyle(t),
-                ),
-                const SizedBox(height: 7),
-                OutlinedButton.icon(
-                  onPressed: () => _clearSample(context, state),
-                  icon: const Icon(Icons.cleaning_services_outlined, size: 16),
-                  label: Text(tr('清除示例数据')),
-                  style: _dataButtonStyle(t).copyWith(
-                    foregroundColor: WidgetStatePropertyAll(t.alert),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Gap.v9,
           MCard(
             title: tr('记录检索'),
             meta: tr('跨年搜索 · 按类别筛选'),
@@ -706,8 +671,8 @@ class MePage extends StatelessWidget {
                   tr(
                     '完整备份把照片、缩略图与头像一起打进 zip，换机导入后图片会一起回来；'
                     '只导出数据则只有文字记录与附件引用。'
-                    'Web 版 0.7.2 的导出文件可直接导入：示例基数（bases）会忽略，'
-                    '无法识别的条目会跳过并告知数量；导入失败时原数据保持不动。',
+                    '早期版本的导出文件也可直接导入：无法识别的条目会跳过并告知数量；'
+                    '导入失败时原数据保持不动。',
                   ),
                   style: YayaText.body(t, 11, color: t.muted, height: 1.55),
                 ),
@@ -717,26 +682,34 @@ class MePage extends StatelessWidget {
           Gap.v9,
           _SectionTitle(tr('关于')),
           MCard(
-            title: tr('关于'),
-            meta: 'v0.9.8',
+            title: tr('关于芽芽记'),
+            meta: kAppVersionLabel,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
                   tr(
-                    '芽芽记 Flutter 版，与 Web 版并行开发。所有数据保存在本机数据库，'
-                    '没有账号、没有网络权限。',
+                    '芽芽记帮你把喂奶、睡眠、尿裤、成长与健康记录都留在本机。'
+                    '没有账号，也不需要联网，数据只保存在这台设备上。',
                   ),
                   style: YayaText.body(t, 12, color: t.muted, height: 1.55),
                 ),
                 const SizedBox(height: 10),
-                Divider(height: 1, color: t.border),
-                const SizedBox(height: 10),
-                Text(
-                  tr('口径与说明'),
-                  style: YayaText.body(t, 12, weight: FontWeight.w600),
+                OutlinedButton.icon(
+                  onPressed: () => _openAbout(context),
+                  icon: const Icon(Icons.info_outline, size: 16),
+                  label: Text(tr('简介、隐私政策与用户协议')),
+                  style: _dataButtonStyle(t),
                 ),
-                const SizedBox(height: 4),
+              ],
+            ),
+          ),
+          Gap.v9,
+          MCard(
+            title: tr('口径与说明'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Text(
                   tr(
                     '各页说明可在那一条旁边就地关闭；这里保留全文供事后查阅，'
@@ -784,16 +757,17 @@ class MePage extends StatelessWidget {
                       ],
                     ),
                   ),
-                const SizedBox(height: 6),
-                Text(
-                  tr('包名 com.yayangji.app.flutter（可与现有版本并排安装）'),
-                  style: YayaText.mono(t, 10.5, color: t.muted),
-                ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  void _openAbout(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const AboutPage()),
     );
   }
 
@@ -1269,7 +1243,7 @@ class MePage extends StatelessWidget {
         content: Text(
           tr(
             '导入会用文件里的数据替换本机全部记录、宝宝档案与设置。'
-            'zip 完整备份会同时还原照片；支持 Web 版 0.7.2 的导出文件。'
+            'zip 完整备份会同时还原照片；也支持早期版本导出的文件。'
             '如果文件无法识别，导入会整体取消，原数据不会丢失。',
           ),
         ),
@@ -1388,81 +1362,6 @@ class MePage extends StatelessWidget {
     }
   }
 
-  Future<void> _reloadSample(BuildContext context, AppState state) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(tr('重新加载示例数据？')),
-        content: Text(
-          tr(
-            '会先清掉当前这批示例记录，再按今天重新生成一份完整示例。'
-            '自己记的内容、宝宝档案与设置不受影响。',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(tr('取消')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(tr('重新加载')),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    try {
-      final count = await state.loadSampleData();
-      if (!context.mounted) return;
-      showToast(context, tr('已加载 {n} 条示例记录', {'n': count}));
-    } catch (e) {
-      if (context.mounted) {
-        showToast(context, tr('加载失败：{error}', {'error': e}));
-      }
-    }
-  }
-
-  Future<void> _clearSample(BuildContext context, AppState state) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(tr('清除示例数据？')),
-        content: Text(
-          tr(
-            '只会删掉首次启动写入的示例记录与示例里程碑，'
-            '之后自己记的内容、宝宝档案、家人与设置都会保留。此操作不能撤销。',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(tr('取消')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(tr('清除')),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    try {
-      final removed = await state.clearSampleData();
-      if (!context.mounted) return;
-      showToast(
-        context,
-        removed > 0
-            ? tr('已清除 {n} 条示例记录', {'n': removed})
-            : tr('没有需要清除的示例记录'),
-      );
-    } catch (e) {
-      if (context.mounted) {
-        showToast(context, tr('清除失败：{error}', {'error': e}));
-      }
-    }
-  }
-
   /// 长任务弹一个不可取消的进度框；用路由本身移除，避免把别的页面弹掉。
   Future<T> _withProgress<T>(
     BuildContext context,
@@ -1514,10 +1413,10 @@ class MePage extends StatelessWidget {
             children: [
               Text(
                 report.legacy
-                    ? tr('来源：Web 版（数据版本 v{version}）', {
+                    ? tr('来源：早期版本备份（数据版本 v{version}）', {
                         'version': report.sourceVersion,
                       })
-                    : tr('来源：芽芽记 Flutter 备份'),
+                    : tr('来源：芽芽记备份'),
               ),
               const SizedBox(height: 6),
               Text(report.summary),

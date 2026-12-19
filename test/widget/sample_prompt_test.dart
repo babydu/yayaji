@@ -39,16 +39,18 @@ void main() {
     if (temp.existsSync()) await temp.delete(recursive: true);
   });
 
-  testWidgets('空库首次启动先询问是否加载示例数据', (tester) async {
+  testWidgets('空库首次启动只说明一次，不再询问示例数据', (tester) async {
     await tester.pumpWidget(YayaApp(state: state));
     await tester.pumpAndSettle();
 
     expect(find.text('欢迎使用芽芽记'), findsOneWidget);
-    expect(find.text('加载示例数据'), findsOneWidget);
-    expect(find.text('从空白开始'), findsOneWidget);
+    expect(find.text('开始使用'), findsOneWidget);
+    // 正式版不再提供示例数据入口。
+    expect(find.text('加载示例数据'), findsNothing);
+    expect(find.text('从空白开始'), findsNothing);
   });
 
-  testWidgets('已有宝宝就不再弹首启询问', (tester) async {
+  testWidgets('已有宝宝就不再弹首启说明', (tester) async {
     await tester.runAsync(state.startBlankData);
     await tester.pumpWidget(YayaApp(state: state));
     await tester.pumpAndSettle();

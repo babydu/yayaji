@@ -1,4 +1,4 @@
-/// 家庭成员：记录人 chips 的唯一来源（与 Web 版 family_members 对齐）。
+/// 家庭成员：记录人 chips 的唯一来源。
 class FamilyMember {
   const FamilyMember({
     required this.id,

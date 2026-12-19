@@ -223,7 +223,7 @@ class AppDatabase {
 
   static Future<AppDatabase> open({
     String? path,
-    /// 新装不再自动灌种子，首次启动由界面询问是否加载示例数据。
+    /// 新装不自动灌入任何演示数据，用户确认欢迎说明后建立空白档案。
     /// 测试 / 工具需要固定数据时显式传 true。
     bool enableSeed = false,
     DateTime? seedNow,

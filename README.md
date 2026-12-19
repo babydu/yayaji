@@ -4,11 +4,11 @@
 
 一款**完全离线**的宝宝日常记录 App，用 Flutter 编写。喂奶、睡眠、尿裤、成长、健康与就诊都记在本机，不上传、不联网，需要时由你导出备份或分享。
 
-当前版本：**0.11.0**（`versionCode 2026`，Android arm64-v8a）
+当前版本：**1.0.0**（`versionCode 10000`，Android arm64-v8a）
 
 > 官网：[https://yayaji.foxzzz.site/](https://yayaji.foxzzz.site/)（[繁體中文](https://yayaji.foxzzz.site/zh-tw.html) · [English](https://yayaji.foxzzz.site/en.html)）· 产品介绍、真实截图、升级路线与下载入口。
 
-发布包在 [GitHub Releases](https://github.com/babydu/yayaji/releases) 下载，资产名形如 `yayangji-0.11.0-arm64-v8a-release.apk`。
+发布包在 [GitHub Releases](https://github.com/babydu/yayaji/releases) 下载，资产名形如 `yayangji-1.0.0-arm64-v8a-release.apk`。
 
 ---
 
@@ -61,15 +61,17 @@
 - 提醒：喂养、疫苗、用药三类内置提醒，另可自定义最多 12 条规则（距上次记录 N 分钟，或每天固定时刻，可限定星期与启停），支持安静时段。
 - 四套主题、ml / fl oz 单位切换、日期滑动方向、育儿日换日时间。
 - 自定义记录类别（最多 12 个）。
-- 数据备份：导出 / 导入 JSON 或 zip，兼容旧版备份；示例数据可一键加载或清空。
+- 数据备份：导出 / 导入 JSON 或 zip，兼容早期版本备份。
+- 关于页：应用简介、版本号、隐私政策、用户协议、开源许可与意见反馈入口；首次启动需阅读并同意条款后才能使用。
 
 ---
 
 ## 隐私与数据
 
 - **没有网络权限**：App 不发起任何网络请求，也不包含统计或广告 SDK。
-- 所有记录存在本机 SQLite；照片与附件写入 App 私有目录。
-- 通知使用本地通知，只在 App 运行时检查并提示。
+- 首次启动先弹出隐私政策与用户协议，明确同意后才初始化数据库并进入应用；未同意不申请任何权限。
+- 所有记录存在本机 SQLite；照片与附件写入 App 私有目录；卸载即删除全部本机数据。
+- 通知使用本地通知，只在用户主动授权后用于提醒与计时。
 - 备份与分享仅在用户主动操作时通过系统文件选择器 / 分享面板完成。
 - 仓库不包含签名文件、密钥或密码。
 
@@ -79,7 +81,7 @@
 
 - Flutter 3.35+ / Dart 3
 - `sqflite` 本地数据库（当前 schema v7）
-- `image_picker`、`image`、`path_provider`、`open_filex`、`share_plus`、`file_picker`、`archive`
+- `image_picker`、`image`、`path_provider`、`open_filex`、`share_plus`、`file_picker`、`archive`、`url_launcher`
 - 自建轻量本地化：`tr(key, {args})` + 中英繁词表
 - 无状态管理第三方库，使用 `ChangeNotifier` + `InheritedNotifier`（`AppScope`）
 
@@ -108,6 +110,7 @@ lib/
 │   ├── transfer/                 # 备份导出 / 导入、旧备份兼容
 │   └── seed/                     # 示例数据
 ├── features/
+│   ├── consent/                  # 首次启动的隐私同意
 │   ├── today/                    # 今日首页、时间轴、小结、分享
 │   ├── trend/                    # 趋势与区间对比
 │   ├── health/                   # 健康信号、疫苗、就诊、健康事项
@@ -160,12 +163,18 @@ flutter test
 flutter test --update-goldens test/golden   # 界面变化后更新基线
 ```
 
-当前 0.11.0：`dart analyze` 无问题，全量 317 项测试通过，包含统计口径红线、备份往返、提醒调度、成长参考与就诊记录测试。
+当前 1.0.0：`dart analyze` 无问题，全量 321 项测试通过，包含统计口径红线、备份往返、提醒调度、成长参考、就诊记录与隐私同意测试。
 
 ---
 
 ## 版本记录（近期）
 
+- **1.0.0**
+  - 新增首次启动的隐私政策与用户协议同意页，同意状态按条款版本持久化。
+  - 新增「我的 → 关于」：简介、版本、隐私政策、用户协议、开源许可、数据与隐私说明、医疗免责声明与 GitHub Issues 反馈入口。
+  - 隐私政策与用户协议内置中英繁三语全文，离线可读。
+  - 移除示例数据入口与开发期文案，首启改为一次性欢迎说明。
+  - release 开启 R8 代码压缩与资源裁剪，关闭备份与明文流量。
 - **0.11.0**
   - 可配置提醒：间隔 / 每天固定时刻、重复星期、启停与去重。
   - 成长参考扩到 0–60 月，LMS 百分位、P15 / P85 内层参考与早产矫正月龄。

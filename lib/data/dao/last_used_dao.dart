@@ -17,7 +17,7 @@ class LastUsed {
 
 /// last_used 表：主键 (baby_id, category)。
 /// 这里把 [bucket] 写进 category 列（如 `milk:bottle`），
-/// 与 Web 版「按宝宝 + 类型桶记忆」一致，不需要改 schema。
+/// 按「宝宝 + 类型桶」记忆上次选择，不需要改 schema。
 class LastUsedDao {
   LastUsedDao(this._db);
 

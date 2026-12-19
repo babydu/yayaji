@@ -41,7 +41,7 @@ class CompressedPhoto {
   final int height;
 }
 
-/// 与 Web 版一致的压缩流程：
+/// 附件照片的统一压缩流程：
 /// 长边 1600 / q=0.8，超过 1.2 MB 先把质量降到 0.5，再按 0.82 缩尺寸，最多 5 次；
 /// 缩略图长边 320 / q=0.72；EXIF 方向在缩放前摆正；透明背景铺白。
 CompressResult compressPhotoBytes(

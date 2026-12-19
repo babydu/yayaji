@@ -49,8 +49,8 @@ class _HomeShellState extends State<HomeShell>
   @override
   void initState() {
     super.initState();
-    // 首启询问放在首帧之后：此时 AppScope 已可用，弹窗也能正常拿主题。
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAskSample());
+    // 首启说明放在首帧之后：此时 AppScope 已可用，弹窗也能正常拿主题。
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeWelcome());
   }
 
   @override
@@ -98,47 +98,36 @@ class _HomeShellState extends State<HomeShell>
     }
   }
 
-  Future<void> _maybeAskSample() async {
+  Future<void> _maybeWelcome() async {
     if (!mounted) return;
     final state = AppScope.of(context);
     if (!state.needsSamplePrompt) return;
-    final loadSample = await showDialog<bool>(
+    await showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: Text(tr('欢迎使用芽芽记')),
         content: Text(
           tr(
-            '要先加载一份示例数据看看效果吗？\n\n'
-            '示例记录都带标记，随时可以在「我的 → 示例数据」里一键清除，'
-            '不会和真实记录混在一起。',
+            '芽芽记会把喂奶、睡眠、尿裤、成长与健康记录都留在本机，'
+            '不需要账号，也不需要联网。\n\n'
+            '先在「我的」里填好宝宝信息，就可以开始记录了。'
+            '所有数据只保存在这台设备上，换机前记得在'
+            '「我的 → 备份与导出」导出完整备份。',
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(tr('从空白开始')),
-          ),
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(tr('加载示例数据')),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(tr('开始使用')),
           ),
         ],
       ),
     );
     if (!mounted) return;
-    if (loadSample == true) {
-      final count = await state.loadSampleData();
-      if (!mounted) return;
-      showPhaseToast(context, tr('已加载 {n} 条示例记录', {'n': count}));
-    } else {
-      await state.startBlankData();
-      if (!mounted) return;
-      showPhaseToast(
-        context,
-        tr('已创建空白档案，可在「我的」里完善宝宝信息'),
-      );
-    }
+    await state.startBlankData();
+    if (!mounted) return;
+    showPhaseToast(context, tr('已创建宝宝档案，可在「我的」里完善信息'));
   }
 
   static const _tabs = [

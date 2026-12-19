@@ -4,7 +4,7 @@ import '../../data/dao/last_used_dao.dart';
 import '../../data/models/entry.dart';
 import '../../l10n/tr.dart';
 
-/// 时段记录的校验结果。规则照搬 Web 版 spanInfoOf：
+/// 时段记录的校验结果。规则：
 /// 结束日期早于开始日期 → 报错；同一天结束 ≤ 开始 → 自动顺延到第二天；
 /// 单段超过 24 小时、结束晚于现在 → 报错。
 class SpanCheck {

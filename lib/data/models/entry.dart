@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// 一条记录。字段与 Web 版 store.js v5 的 entries 对齐；
+/// 一条记录。字段与早期备份（store.js v5）的 entries 对齐；
 /// 时段记录（睡眠/亲喂/日晒/抚触）以结束时刻 ts 归属育儿日。
 @immutable
 class Entry {

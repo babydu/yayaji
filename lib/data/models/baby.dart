@@ -1,4 +1,4 @@
-/// 新建宝宝按顺序取色，与 Web 版 BABY_COLORS 一致。
+/// 新建宝宝按顺序取色。
 const List<String> kBabyColors = [
   '#b05630',
   '#2b6b74',

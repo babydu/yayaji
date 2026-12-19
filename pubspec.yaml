@@ -1,8 +1,8 @@
 name: yayangji
-description: "芽芽记 · 本地育儿记录（Flutter 版）"
+description: "芽芽记 · 本地育儿记录"
 publish_to: 'none'
 
-version: 0.11.0+26
+version: 1.0.0+10000
 
 environment:
   sdk: ^3.13.7
@@ -23,6 +23,7 @@ dependencies:
   share_plus: ^13.3.1
   file_picker: ^13.3.3
   archive: ^4.6.0
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
@@ -34,3 +35,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/app_icon.png
+    - assets/legal/

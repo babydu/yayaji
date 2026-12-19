@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// 设计令牌：唯一来源是 Web 版 `css/tokens.css`。
+/// 设计令牌：界面颜色、字号与间距的唯一来源。
 /// 组件只引用令牌，切换主题不改任何组件样式。
 @immutable
 class AppTokens {
@@ -255,7 +255,7 @@ class AppTokens {
     return sand;
   }
 
-  /// 跟随系统：浅色 → 暖砂，深色 → 夜览（与 Web 版 AUTO_DARK_THEME 一致）。
+  /// 跟随系统：浅色 → 暖砂，深色 → 夜览。
   static AppTokens resolve(String choice, Brightness platformBrightness) {
     if (choice == 'auto') {
       return platformBrightness == Brightness.dark ? night : sand;
