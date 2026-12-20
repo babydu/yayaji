@@ -20,3 +20,6 @@ const String kAppSiteUrl = 'https://yayaji.foxzzz.site/';
 const String kAppFeedbackUrl = '${kAppSiteUrl}feedback.html';
 const String kAppFeedbackUrlZhTw = '${kAppSiteUrl}feedback.zh-tw.html';
 const String kAppFeedbackUrlEn = '${kAppSiteUrl}feedback.en.html';
+
+/// 备用联系方式：关于页展示并支持一键复制。
+const String kAppFeedbackEmail = 'yayaji@foxzzz.site';

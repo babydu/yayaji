@@ -1,11 +1,11 @@
 # Yaya Journal Privacy Policy
 
-> Effective date: December 19, 2026
+> Effective date: December 1, 2026
 > Applies to: Yaya Journal for Android 1.0.0 (versionCode 10000)
 
 ## 1. Overview
 
-Yaya Journal is a fully offline baby care journal for feeding, sleep, diapers, growth, health, and doctor visits. We do not collect, store, or process any of your information on a server, and the app has no account system.
+Yaya Journal is a fully offline baby care journal for feeding, sleep, diapers, growth, health, and doctor visits. We do not collect, store, or process any of your information on a server, and the app has no account system. The app is independently developed and operated by an individual developer. Contact email: yayaji@foxzzz.site.
 
 ## 2. How we handle your information
 
@@ -52,6 +52,6 @@ This policy is updated together with app releases. Significant changes to permis
 
 ## 10. Contact
 
-Questions or suggestions: https://yayaji.foxzzz.site/feedback.html
+Questions or suggestions: visit https://yayaji.foxzzz.site/feedback.html or email yayaji@foxzzz.site.
 
 Please do not post real names, photos, or birth dates of children in public feedback.

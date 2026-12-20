@@ -86,6 +86,7 @@ void main() {
     await tester.tap(find.text('简介、隐私政策与用户协议'));
     await tester.pumpAndSettle();
     expect(find.text('数据和隐私'), findsOneWidget);
+    expect(find.text('yayaji@foxzzz.site'), findsOneWidget);
 
     await tester.tap(find.text('隐私政策'));
     await tester.pumpAndSettle();

@@ -62,7 +62,7 @@ Taken on a real Android device (arm64-v8a). The data shown is the built-in sampl
 - Four themes, ml / fl oz units, date-swipe direction and the parenting-day rollover time.
 - Custom record categories (up to 12).
 - Backup: export / import JSON or zip with backward compatibility.
-- About page: app overview, version, privacy policy, user agreement, open-source licenses and website feedback. First launch requires accepting the terms.
+- About page: app overview, version, privacy policy, user agreement, open-source licenses, website feedback and a contact email. First launch requires accepting the terms.
 
 ---
 

@@ -133,6 +133,8 @@ const Map<String, String> kEnMe = <String, String>{
   '会打开系统浏览器访问官网反馈页，请勿附上宝宝的真实信息。':
       'Opens the official feedback page in your browser. Please do not include '
           'real information about your baby.',
+  '点击复制邮箱': 'Tap to copy the email address',
+  '邮箱已复制': 'Email address copied',
   '版本 {version}（{code}）': 'Version {version} ({code})',
   '本地记录 · 不上传 · 不联网': 'Local records · no upload · no network',
   '芽芽记是一款纯本地记录的宝宝日常应用：喂奶、睡眠、尿裤、成长、健康与就诊都可以随手记下，并用图表回看趋势。':

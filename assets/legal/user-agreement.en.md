@@ -1,11 +1,11 @@
 # Yaya Journal User Agreement
 
-> Effective date: December 19, 2026
+> Effective date: December 1, 2026
 > Applies to: Yaya Journal for Android 1.0.0 (versionCode 10000)
 
 ## 1. Scope
 
-This agreement covers your use of the Yaya Journal app. By using the app you confirm that you have read and accepted this agreement and the Privacy Policy. If you do not agree, please stop using the app and uninstall it.
+This agreement covers your use of the Yaya Journal app. By using the app you confirm that you have read and accepted this agreement and the Privacy Policy. If you do not agree, please stop using the app and uninstall it. The app is independently developed and operated by an individual developer. Contact email: yayaji@foxzzz.site.
 
 ## 2. License
 
@@ -47,4 +47,4 @@ This agreement is updated together with app releases. Continued use after an upd
 
 ## 11. Contact
 
-Questions or suggestions: https://github.com/babydu/yayaji/issues
+Questions or suggestions: visit https://yayaji.foxzzz.site/feedback.html or email yayaji@foxzzz.site.

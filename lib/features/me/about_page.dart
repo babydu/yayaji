@@ -122,6 +122,14 @@ class AboutPage extends StatelessWidget {
                   note: tr('会打开系统浏览器访问官网反馈页，请勿附上宝宝的真实信息。'),
                   onTap: () => _openFeedback(context),
                 ),
+                _divider(t),
+                _link(
+                  t,
+                  icon: Icons.mail_outline,
+                  title: kAppFeedbackEmail,
+                  note: tr('点击复制邮箱'),
+                  onTap: () => _copyEmail(context),
+                ),
               ],
             ),
           ),
@@ -233,6 +241,12 @@ class AboutPage extends StatelessWidget {
     AppLang.en => kAppFeedbackUrlEn,
     AppLang.zh => kAppFeedbackUrl,
   };
+
+  Future<void> _copyEmail(BuildContext context) async {
+    await Clipboard.setData(const ClipboardData(text: kAppFeedbackEmail));
+    if (!context.mounted) return;
+    showToast(context, tr('邮箱已复制'));
+  }
 
   Future<void> _openFeedback(BuildContext context) async {
     final url = _feedbackUrl;
