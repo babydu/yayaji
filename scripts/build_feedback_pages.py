@@ -71,8 +71,9 @@ BODIES = {
       <p>推荐在 GitHub Issues 提交，便于跟踪与回复：<a href="{ISSUES}" rel="noopener" target="_blank">{ISSUES}</a></p>
       <p>如果链接打不开，可以复制后在浏览器中打开：</p>
       <p class="feedback-copy"><code id="feedback-url">{ISSUES}</code><button class="btn btn-ghost" type="button" data-copy-target="#feedback-url" data-copy-done="已复制">复制链接</button></p>
-      <h2>邮件反馈（待补充）</h2>
-      <p>邮件渠道正在准备，暂未开放。开放后会在此处公布地址。</p>
+      <h2>邮件反馈</h2>
+      <p>也可以直接发邮件到 <a href="mailto:yayaji@foxzzz.site">yayaji@foxzzz.site</a>，同样请附上版本号与机型信息。</p>
+      <p class="feedback-copy"><code id="feedback-mail">yayaji@foxzzz.site</code><button class="btn btn-ghost" type="button" data-copy-target="#feedback-mail" data-copy-done="已复制">复制邮箱</button></p>
       <h2>请注意</h2>
       <ul>
         <li>Issues 是公开页面，请不要粘贴真实姓名、照片、出生日期、住址等个人信息。</li>
@@ -92,8 +93,9 @@ BODIES = {
       <p>建議在 GitHub Issues 提交，方便追蹤與回覆：<a href="{ISSUES}" rel="noopener" target="_blank">{ISSUES}</a></p>
       <p>如果連結打不開，可以複製後在瀏覽器開啟：</p>
       <p class="feedback-copy"><code id="feedback-url">{ISSUES}</code><button class="btn btn-ghost" type="button" data-copy-target="#feedback-url" data-copy-done="已複製">複製連結</button></p>
-      <h2>郵件回饋（待補充）</h2>
-      <p>郵件管道正在準備，尚未開放。開放後會在此公布地址。</p>
+      <h2>郵件回饋</h2>
+      <p>也可以直接寄送電子郵件至 <a href="mailto:yayaji@foxzzz.site">yayaji@foxzzz.site</a>，同樣請附上版本與機型資訊。</p>
+      <p class="feedback-copy"><code id="feedback-mail">yayaji@foxzzz.site</code><button class="btn btn-ghost" type="button" data-copy-target="#feedback-mail" data-copy-done="已複製">複製信箱</button></p>
       <h2>請注意</h2>
       <ul>
         <li>Issues 是公開頁面，請不要貼上真實姓名、照片、出生日期、住址等個人資訊。</li>
@@ -113,8 +115,9 @@ BODIES = {
       <p>Please file reports on GitHub Issues so they can be tracked and answered: <a href="{ISSUES}" rel="noopener" target="_blank">{ISSUES}</a></p>
       <p>If the link does not open, copy it and paste it into your browser:</p>
       <p class="feedback-copy"><code id="feedback-url">{ISSUES}</code><button class="btn btn-ghost" type="button" data-copy-target="#feedback-url" data-copy-done="Copied">Copy link</button></p>
-      <h2>Email feedback (coming soon)</h2>
-      <p>An email channel is being prepared and is not open yet. The address will be published here.</p>
+      <h2>Email feedback</h2>
+      <p>You can also email <a href="mailto:yayaji@foxzzz.site">yayaji@foxzzz.site</a> directly; please include the version and phone model as well.</p>
+      <p class="feedback-copy"><code id="feedback-mail">yayaji@foxzzz.site</code><button class="btn btn-ghost" type="button" data-copy-target="#feedback-mail" data-copy-done="Copied">Copy email</button></p>
       <h2>Please note</h2>
       <ul>
         <li>Issues are public. Do not post real names, photos, birth dates or addresses.</li>

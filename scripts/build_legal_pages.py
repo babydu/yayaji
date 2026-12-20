@@ -212,7 +212,6 @@ def footer(cfg: dict, kind: str) -> str:
       </div>
       <div class="footer-bottom">
         <span>{cfg["bottom"]}</span>
-        <span>{cfg["bottom_note"]}</span>
       </div>
     </div>
   </footer>
