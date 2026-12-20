@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feedback · Yayaji</title>
+  <meta name="description" content="Yayaji feedback: what to include in a report, and where to file it on GitHub Issues.">
+  <link rel="canonical" href="https://yayaji.foxzzz.site/feedback.en.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://yayaji.foxzzz.site/feedback.html">
+  <link rel="alternate" hreflang="zh-TW" href="https://yayaji.foxzzz.site/feedback.zh-tw.html">
+  <link rel="alternate" hreflang="en" href="https://yayaji.foxzzz.site/feedback.en.html">
+  <link rel="alternate" hreflang="x-default" href="https://yayaji.foxzzz.site/feedback.en.html">
+  <meta name="theme-color" content="#faf7f1">
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Yayaji">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Feedback · Yayaji">
+  <meta property="og:url" content="https://yayaji.foxzzz.site/feedback.en.html">
+  <meta name="twitter:card" content="summary">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="en.html" aria-label="Yayaji home">
+        <img src="assets/icon.png" width="30" height="30" alt="">
+        <span>Yayaji <small>芽芽记</small></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="en.html#features">Features</a>
+        <a href="en.html#screens">Screens</a>
+        <a href="en.html#roadmap">Roadmap</a>
+        <a href="en.html#download">Download</a>
+      </nav>
+      <div class="header-actions">
+        <nav class="lang-group" aria-label="Language">
+          <a href="feedback.html" hreflang="zh-CN" lang="zh-CN">简</a>
+          <a href="feedback.zh-tw.html" hreflang="zh-TW" lang="zh-TW">繁</a>
+          <a href="feedback.en.html" hreflang="en" lang="en" aria-current="page">EN</a>
+        </nav>
+        <a class="icon-link" href="https://github.com/babydu/yayaji" aria-label="GitHub" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span class="sr-only">GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="legal wrap">
+      <a class="legal-back" href="en.html">← Back to home</a>
+      <div class="legal-body">
+      <h1>Feedback</h1>
+      <p>Yayaji runs fully offline and never uploads logs or diagnostics. Feedback is manual: you paste the details into a public page yourself.</p>
+      <h2>Before you write</h2>
+      <ul>
+        <li>App version: currently 1.0.0 (see "Profile → About" in the app).</li>
+        <li>Phone model and Android version, for example "Pixel 7 / Android 14".</li>
+        <li>When it happened and what you did; a reliable reproduction helps most.</li>
+        <li>Screenshots or a screen recording (optional). Mask names, photos and birth dates first.</li>
+      </ul>
+      <h2>Main channel: GitHub Issues</h2>
+      <p>Please file reports on GitHub Issues so they can be tracked and answered: <a href="https://github.com/babydu/yayaji/issues" rel="noopener" target="_blank">https://github.com/babydu/yayaji/issues</a></p>
+      <p>If the link does not open, copy it and paste it into your browser:</p>
+      <p class="feedback-copy"><code id="feedback-url">https://github.com/babydu/yayaji/issues</code><button class="btn btn-ghost" type="button" data-copy-target="#feedback-url" data-copy-done="Copied">Copy link</button></p>
+      <h2>Email feedback (coming soon)</h2>
+      <p>An email channel is being prepared and is not open yet. The address will be published here.</p>
+      <h2>Please note</h2>
+      <ul>
+        <li>Issues are public. Do not post real names, photos, birth dates or addresses.</li>
+        <li>The app has no network upload logic; whatever you paste is the only thing made public.</li>
+      </ul>
+<script>
+(function () {
+  "use strict";
+  document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = document.querySelector(btn.getAttribute("data-copy-target"));
+      var text = target ? target.textContent.trim() : "";
+      var label = btn.textContent;
+      var done = btn.getAttribute("data-copy-done") || label;
+      function flash() {
+        btn.textContent = done;
+        setTimeout(function () {
+          btn.textContent = label;
+        }, 1600);
+      }
+      function fallback() {
+        var box = document.createElement("textarea");
+        box.value = text;
+        box.setAttribute("readonly", "");
+        box.style.position = "fixed";
+        box.style.opacity = "0";
+        document.body.appendChild(box);
+        box.select();
+        try {
+          document.execCommand("copy");
+        } catch (err) {
+          /* 复制失败时仍提示，用户可手动选中 */
+        }
+        document.body.removeChild(box);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(flash, function () {
+          fallback();
+          flash();
+        });
+      } else {
+        fallback();
+        flash();
+      }
+    });
+  });
+})();
+</script>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="assets/icon.png" width="24" height="24" alt="">
+          <div>
+            Yayaji Yayaji
+            <p>A fully offline baby journal app</p>
+          </div>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="privacy.en.html">Privacy policy</a>
+          <a href="terms.en.html">User agreement</a>
+          <a href="feedback.en.html" aria-current="page">Feedback</a>
+          <a href="https://github.com/babydu/yayaji#readme" rel="noopener">About</a>
+          <a href="https://github.com/babydu/yayaji" rel="noopener">GitHub</a>
+          <a href="https://github.com/babydu/yayaji/releases" rel="noopener">Releases</a>
+          <a href="https://github.com/babydu/yayaji/blob/main/LICENSE" rel="noopener">MIT</a>
+          <a href="feedback.html" hreflang="zh-CN" lang="zh-CN">简体中文</a>
+          <a href="feedback.zh-tw.html" hreflang="zh-TW" lang="zh-TW">繁體中文</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 babydu · Yayaji is not a medical device; health hints are not a diagnosis.</span>
+        <span>This site is static and runs no analytics.</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

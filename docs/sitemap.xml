@@ -91,4 +91,34 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://yayaji.foxzzz.site/terms.en.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://yayaji.foxzzz.site/terms.html"/>
   </url>
+  <url>
+    <loc>https://yayaji.foxzzz.site/feedback.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://yayaji.foxzzz.site/feedback.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://yayaji.foxzzz.site/feedback.zh-tw.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yayaji.foxzzz.site/feedback.en.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://yayaji.foxzzz.site/feedback.html"/>
+  </url>
+  <url>
+    <loc>https://yayaji.foxzzz.site/feedback.zh-tw.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://yayaji.foxzzz.site/feedback.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://yayaji.foxzzz.site/feedback.zh-tw.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yayaji.foxzzz.site/feedback.en.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://yayaji.foxzzz.site/feedback.html"/>
+  </url>
+  <url>
+    <loc>https://yayaji.foxzzz.site/feedback.en.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://yayaji.foxzzz.site/feedback.html"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://yayaji.foxzzz.site/feedback.zh-tw.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://yayaji.foxzzz.site/feedback.en.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://yayaji.foxzzz.site/feedback.html"/>
+  </url>
 </urlset>

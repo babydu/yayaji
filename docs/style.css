@@ -1468,6 +1468,36 @@ h2 {
   color: var(--ink);
 }
 
+.legal-body code {
+  padding: 2px 6px;
+  font-size: 0.85em;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  word-break: break-all;
+}
+
+.feedback-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.feedback-copy code {
+  padding: 9px 12px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.feedback-copy .btn {
+  margin: 0;
+  padding: 9px 15px;
+  font-size: 0.78rem;
+}
+
 @media (max-width: 760px) {
   .legal-body {
     font-size: 0.92rem;
