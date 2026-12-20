@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/app.dart';
-import 'package:yayangji/features/record/record_sheet.dart';
-import 'package:yayangji/features/shell/home_shell.dart';
+import 'package:yayaji/app.dart';
+import 'package:yayaji/features/record/record_sheet.dart';
+import 'package:yayaji/features/shell/home_shell.dart';
 
 import '../helpers/test_env.dart';
 

@@ -1,0 +1,30 @@
+name: Version consistency
+
+# 版本号的唯一来源是 pubspec.yaml 的 `version: X.Y.Z+N`。
+# 这里校验生成的 Dart 常量与 docs/version.json 是否与之同步：
+# - lib/core/version_gen.dart 由 `dart run tool/gen_version.dart` 生成；
+# - docs/version.json 由 scripts/sync_site_version.py 在 Release 后同步。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@v1
+
+      - name: 生成的版本常量与 pubspec 一致
+        run: dart run tool/gen_version.dart --check
+
+      - name: 版本常量与站点版本文件一致
+        run: python3 scripts/check_version_consistency.py

@@ -1,4 +1,4 @@
-package com.yayangji.app.flutter
+package site.foxzzz.yayaji
 
 import android.Manifest
 import android.content.Intent
@@ -26,7 +26,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         actionChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            "yayangji/timer_action",
+            "yayaji/timer_action",
         ).apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {

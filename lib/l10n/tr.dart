@@ -53,6 +53,14 @@ Map<String, String> get _twTable => _twCache ??= <String, String>{
   ...kTwData,
 };
 
+/// 合并后的英文 / 繁中词典，只给测试做「键覆盖率」校验用。
+///
+/// 词典键必须与 `tr` / `trn` 的源码键逐字一致：源码里是简体，繁体只出现在值里。
+/// 写成公开 getter 是为了让测试直接拿到这里合并好的完整词典，
+/// 以后新增词典模块也不会漏检。
+Map<String, String> get kEnDict => _enTable;
+Map<String, String> get kTwDict => _twTable;
+
 final RegExp _slot = RegExp(r'\{(\w+)\}');
 
 /// 翻译一段以简体中文原文为键的文案。

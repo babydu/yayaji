@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/stats/composition_stats.dart';
-import 'package:yayangji/core/stats/day_stats.dart';
-import 'package:yayangji/core/stats/stat_range.dart';
-import 'package:yayangji/data/models/entry.dart';
+import 'package:yayaji/core/stats/composition_stats.dart';
+import 'package:yayaji/core/stats/day_stats.dart';
+import 'package:yayaji/core/stats/stat_range.dart';
+import 'package:yayaji/data/models/entry.dart';
 
 var _seq = 0;
 

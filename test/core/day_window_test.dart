@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/time/day_window.dart';
+import 'package:yayaji/core/time/day_window.dart';
 
 void main() {
   group('育儿日 06:00 分界', () {

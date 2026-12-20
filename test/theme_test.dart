@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/theme/tokens.dart';
+import 'package:yayaji/core/theme/tokens.dart';
 
 void main() {
   test('四套主题 id 唯一且与 settings 取值一致', () {

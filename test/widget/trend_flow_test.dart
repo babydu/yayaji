@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/app.dart';
-import 'package:yayangji/core/time/day_window.dart';
-import 'package:yayangji/data/models/entry.dart';
+import 'package:yayaji/app.dart';
+import 'package:yayaji/core/time/day_window.dart';
+import 'package:yayaji/data/models/entry.dart';
 
 import '../helpers/test_env.dart';
 

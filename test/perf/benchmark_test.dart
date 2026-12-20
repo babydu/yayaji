@@ -3,9 +3,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/app.dart';
-import 'package:yayangji/data/attachment/attachment_store.dart';
-import 'package:yayangji/data/db/app_database.dart';
+import 'package:yayaji/app.dart';
+import 'package:yayaji/data/attachment/attachment_store.dart';
+import 'package:yayaji/data/db/app_database.dart';
 
 import '../helpers/test_env.dart';
 
@@ -117,7 +117,7 @@ void main() {
   });
 
   test('完整备份：20 张 2MB 照片导出 + 导入的内存与耗时', () async {
-    final tmp = await Directory.systemTemp.createTemp('yayangji-perf');
+    final tmp = await Directory.systemTemp.createTemp('yayaji-perf');
     addTearDown(() => tmp.delete(recursive: true));
 
     Future<TestEnv> open(String name) => createTestEnv(

@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:yayangji/data/attachment/attachment_store.dart';
-import 'package:yayangji/data/db/app_database.dart';
-import 'package:yayangji/data/seed/seed_data.dart';
-import 'package:yayangji/state/app_state.dart';
+import 'package:yayaji/data/attachment/attachment_store.dart';
+import 'package:yayaji/data/db/app_database.dart';
+import 'package:yayaji/data/seed/seed_data.dart';
+import 'package:yayaji/state/app_state.dart';
 
 /// 固定时钟：所有测试与 golden 用同一个「现在」，保证截图可复现。
 final DateTime kTestNow = DateTime(2026, 3, 18, 20, 30);

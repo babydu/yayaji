@@ -2,11 +2,14 @@
 /// 避免版本号散落在多个文件里各写一份。
 library;
 
+import 'version_gen.dart';
+
 const String kAppName = '芽芽记';
 
-/// 与 pubspec.yaml 的 version 保持一致；升级时两处一起改。
-const String kAppVersion = '1.0.0';
-const int kAppVersionCode = 10000;
+/// 版本号唯一来源是 pubspec.yaml：`dart run tool/gen_version.dart` 生成
+/// version_gen.dart，这里只做转发，不在源码里手写第二份。
+const String kAppVersion = kVersionName;
+const int kAppVersionCode = kVersionCode;
 
 const String kAppVersionLabel = 'v$kAppVersion';
 

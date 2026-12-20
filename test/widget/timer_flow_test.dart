@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/app.dart';
-import 'package:yayangji/services/notification_service.dart';
-import 'package:yayangji/state/reminder_controller.dart';
+import 'package:yayaji/app.dart';
+import 'package:yayaji/services/notification_service.dart';
+import 'package:yayaji/state/reminder_controller.dart';
 
 import '../helpers/test_env.dart';
 

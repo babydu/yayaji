@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/data/categories.dart';
-import 'package:yayangji/features/record/record_logic.dart';
+import 'package:yayaji/data/categories.dart';
+import 'package:yayaji/features/record/record_logic.dart';
 
 import '../helpers/test_env.dart';
 

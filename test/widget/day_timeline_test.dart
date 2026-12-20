@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/theme/tokens.dart';
-import 'package:yayangji/core/theme/yaya_theme.dart';
-import 'package:yayangji/data/models/entry.dart';
-import 'package:yayangji/widgets/day_timeline.dart';
+import 'package:yayaji/core/theme/tokens.dart';
+import 'package:yayaji/core/theme/yaya_theme.dart';
+import 'package:yayaji/data/models/entry.dart';
+import 'package:yayaji/widgets/day_timeline.dart';
 
 var _seq = 0;
 

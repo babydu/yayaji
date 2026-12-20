@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/format/entry_text.dart';
-import 'package:yayangji/core/time/day_window.dart';
-import 'package:yayangji/data/models/entry.dart';
-import 'package:yayangji/l10n/app_lang.dart';
-import 'package:yayangji/l10n/formats.dart';
-import 'package:yayangji/l10n/names.dart';
-import 'package:yayangji/l10n/tr.dart';
+import 'package:yayaji/core/format/entry_text.dart';
+import 'package:yayaji/core/time/day_window.dart';
+import 'package:yayaji/data/models/entry.dart';
+import 'package:yayaji/l10n/app_lang.dart';
+import 'package:yayaji/l10n/formats.dart';
+import 'package:yayaji/l10n/names.dart';
+import 'package:yayaji/l10n/tr.dart';
 
 import '../helpers/test_env.dart';
 

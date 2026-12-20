@@ -58,7 +58,7 @@ Future<bool> shareDayReport({
     try {
       final dir = await getTemporaryDirectory();
       temp = File(
-        '${dir.path}/yayangji-share-$dayKey-'
+        '${dir.path}/yayaji-share-$dayKey-'
         '${DateTime.now().millisecondsSinceEpoch}.png',
       );
       await temp.writeAsBytes(bytes, flush: true);

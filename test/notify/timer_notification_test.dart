@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/services/notification_service.dart';
-import 'package:yayangji/state/timer_notification_controller.dart';
+import 'package:yayaji/services/notification_service.dart';
+import 'package:yayaji/state/timer_notification_controller.dart';
 
 import '../helpers/test_env.dart';
 
@@ -115,7 +115,7 @@ void main() {
     // 喂了 5 分钟后从通知栏点「换侧」：左 5 分、转到右侧。
     now = now.add(const Duration(minutes: 5));
     await messenger.handlePlatformMessage(
-      'yayangji/timer_action',
+      'yayaji/timer_action',
       const StandardMethodCodec().encodeMethodCall(
         MethodCall('switchSide', {'action': 'switchSide', 'id': timer.id}),
       ),
@@ -140,7 +140,7 @@ void main() {
     final before = fake.shown.length;
 
     await messenger.handlePlatformMessage(
-      'yayangji/timer_action',
+      'yayaji/timer_action',
       const StandardMethodCodec().encodeMethodCall(
         MethodCall('switchSide', {'action': 'switchSide', 'id': timer!.id}),
       ),

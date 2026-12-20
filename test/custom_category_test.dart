@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/format/entry_text.dart';
-import 'package:yayangji/core/stats/day_summary.dart';
-import 'package:yayangji/data/models/custom_category.dart';
-import 'package:yayangji/data/models/entry.dart';
-import 'package:yayangji/state/app_state.dart';
+import 'package:yayaji/core/format/entry_text.dart';
+import 'package:yayaji/core/stats/day_summary.dart';
+import 'package:yayaji/data/models/custom_category.dart';
+import 'package:yayaji/data/models/entry.dart';
+import 'package:yayaji/state/app_state.dart';
 
 import 'helpers/test_env.dart';
 

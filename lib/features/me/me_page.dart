@@ -1171,7 +1171,7 @@ class MePage extends StatelessWidget {
       final now = state.now;
       final text = await state.backup.exportJson(now: now);
       await _shareText(
-        'yayangji-backup-${_fileStamp(now)}.json',
+        'yayaji-backup-${_fileStamp(now)}.json',
         text,
         tr('芽芽记 JSON 备份'),
       );
@@ -1190,7 +1190,7 @@ class MePage extends StatelessWidget {
       final now = state.now;
       final text = await state.backup.exportCsv();
       await _shareText(
-        'yayangji-records-${_fileStamp(now)}.csv',
+        'yayaji-records-${_fileStamp(now)}.csv',
         text,
         tr('芽芽记 CSV 表格'),
       );
@@ -1286,7 +1286,7 @@ class MePage extends StatelessWidget {
     try {
       final dir = await getTemporaryDirectory();
       final stamp = DateTime.now().microsecondsSinceEpoch;
-      final file = File('${dir.path}/yayangji-import-$stamp-${picked.name}');
+      final file = File('${dir.path}/yayaji-import-$stamp-${picked.name}');
       final sink = file.openWrite();
       await for (final chunk in picked.readAsByteStream()) {
         sink.add(chunk);

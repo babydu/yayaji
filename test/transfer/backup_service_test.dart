@@ -2,9 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/stats/day_summary.dart';
-import 'package:yayangji/data/dao/attachment_dao.dart';
-import 'package:yayangji/data/transfer/backup_service.dart';
+import 'package:yayaji/core/app_info.dart';
+import 'package:yayaji/core/stats/day_summary.dart';
+import 'package:yayaji/data/dao/attachment_dao.dart';
+import 'package:yayaji/data/transfer/backup_service.dart';
 
 import '../helpers/test_env.dart';
 
@@ -145,8 +146,8 @@ void main() {
     await source.db.db.insert('attachments', {
       'id': attachmentId,
       'entry_id': entryId,
-      'path': '/data/user/0/com.yayangji.app/files/photos/a.jpg',
-      'thumb_path': '/data/user/0/com.yayangji.app/files/photos/a.thumb.jpg',
+      'path': '/data/user/0/site.foxzzz.yayaji/files/photos/a.jpg',
+      'thumb_path': '/data/user/0/site.foxzzz.yayaji/files/photos/a.thumb.jpg',
       'mime': 'image/jpeg',
       'width': 1200,
       'height': 1600,
@@ -157,6 +158,9 @@ void main() {
     final text = await source.state.backup.exportJson(now: now);
     final decoded = jsonDecode(text) as Map<String, Object?>;
     expect(decoded['format'], kExportFormat);
+    // 备份格式标记属于对外契约，改名要带着测试一起改。
+    expect(kExportFormat, 'yayaji.export');
+    expect(decoded['appVersion'], kAppVersion);
     expect(decoded['schemaVersion'], 1);
     final exportedEntries = decoded['entries']! as List;
     expect(exportedEntries.length, source.state.totalEntries);
@@ -165,10 +169,10 @@ void main() {
         .firstWhere((e) => e['id'] == entryId);
     expect(
       (withAttachments['attachments']! as List).single['path'],
-      '/data/user/0/com.yayangji.app/files/photos/a.jpg',
+      '/data/user/0/site.foxzzz.yayaji/files/photos/a.jpg',
     );
 
-    final dir = await Directory.systemTemp.createTemp('yayangji-round-trip');
+    final dir = await Directory.systemTemp.createTemp('yayaji-round-trip');
     addTearDown(() => dir.delete(recursive: true));
     final target = await createTestEnv(
       now: now,

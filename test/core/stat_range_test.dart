@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/stats/stat_range.dart';
+import 'package:yayaji/core/stats/stat_range.dart';
 
 void main() {
   group('统计区间预设', () {

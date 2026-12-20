@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/share/day_share_options.dart';
-import 'package:yayangji/core/share/day_share_text.dart';
-import 'package:yayangji/data/models/entry.dart';
+import 'package:yayaji/core/share/day_share_options.dart';
+import 'package:yayaji/core/share/day_share_text.dart';
+import 'package:yayaji/data/models/entry.dart';
 
 const _day = '2026-03-18';
 

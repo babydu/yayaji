@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:yayangji/core/media/attachment_limits.dart';
-import 'package:yayangji/core/media/photo_compressor.dart';
+import 'package:yayaji/core/media/attachment_limits.dart';
+import 'package:yayaji/core/media/photo_compressor.dart';
 
 Uint8List _jpeg(int width, int height, {int r = 120, int g = 160, int b = 200}) {
   final image = img.Image(width: width, height: height);

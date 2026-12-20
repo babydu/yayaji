@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/app.dart';
-import 'package:yayangji/widgets/tooth_chart.dart';
+import 'package:yayaji/app.dart';
+import 'package:yayaji/widgets/tooth_chart.dart';
 
 import '../helpers/test_env.dart';
 

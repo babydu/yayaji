@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/growth/growth_reference.dart';
+import 'package:yayaji/core/growth/growth_reference.dart';
 
 void main() {
   test('0–60 月参考点齐全，P3 < P15 < P50 < P85 < P97', () {

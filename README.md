@@ -1,4 +1,4 @@
-# 芽芽记（Yayangji）
+# 芽芽记（Yayaji）
 
 [简体中文](README.md) | [English](README.en.md)
 
@@ -8,7 +8,9 @@
 
 > 官网：[https://yayaji.foxzzz.site/](https://yayaji.foxzzz.site/)（[繁體中文](https://yayaji.foxzzz.site/zh-tw.html) · [English](https://yayaji.foxzzz.site/en.html)）· 产品介绍、真实截图、升级路线与下载入口。
 
-发布包在 [GitHub Releases](https://github.com/babydu/yayaji/releases) 下载，资产名形如 `yayangji-1.0.0-arm64-v8a-release.apk`。
+发布包在 [GitHub Releases](https://github.com/babydu/yayaji/releases) 下载，资产名形如 `yayaji-1.0.0-arm64-v8a-release.apk`。
+
+> **升级说明（1.0.0）**：应用 ID 改为 `site.foxzzz.yayaji`，与之前安装的旧包不是同一个应用，系统不会覆盖升级，旧包私有目录里的数据也不会迁移。备份格式同时改名，**旧格式备份不再支持导入**；换包后需要重新导出 / 导入备份。
 
 ---
 
@@ -149,9 +151,9 @@ flutter build apk --release \
   --split-per-abi
 ```
 
-产物：`build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`。
+产物：`build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`。发布时复制到 `dist/` 并按 `yayaji-<version>-<abi>-release.apk` / `yayaji-<version>-release.aab` 命名，可直接用 `scripts/build_release.sh`（构建、改名、打印 SHA-256）。
 
-release 签名读取本机 `~/.yayangji/keystore.properties` 与对应 keystore；这两者都不在仓库中，也不应提交。
+release 签名读取本机 `~/.yayaji/keystore.properties` 与对应 keystore；这两者都不在仓库中，也不应提交。
 
 ---
 
@@ -163,7 +165,7 @@ flutter test
 flutter test --update-goldens test/golden   # 界面变化后更新基线
 ```
 
-当前 1.0.0：`dart analyze` 无问题，全量 321 项测试通过，包含统计口径红线、备份往返、提醒调度、成长参考、就诊记录与隐私同意测试。
+当前 1.0.0：`dart analyze` 无问题，全量 324 项测试通过，包含统计口径红线、备份往返、提醒调度、成长参考、就诊记录、隐私同意、词典键覆盖率与版本一致性测试。
 
 ---
 
@@ -175,6 +177,9 @@ flutter test --update-goldens test/golden   # 界面变化后更新基线
   - 隐私政策与用户协议内置中英繁三语全文，离线可读。
   - 移除示例数据入口与开发期文案，首启改为一次性欢迎说明。
   - release 开启 R8 代码压缩与资源裁剪，关闭备份与明文流量。
+  - 版本号改为单一来源：`pubspec.yaml` → `lib/core/version_gen.dart`，CI 校验它与 `docs/version.json` 一致。
+  - 应用 ID 与产物命名统一为 `yayaji`（`site.foxzzz.yayaji`），备份格式同步改名。
+  - 新增词典键覆盖率测试，修复繁中欢迎弹窗因词典键写成繁体而回落简体的问题。
 - **0.11.0**
   - 可配置提醒：间隔 / 每天固定时刻、重复星期、启停与去重。
   - 成长参考扩到 0–60 月，LMS 百分位、P15 / P85 内层参考与早产矫正月龄。

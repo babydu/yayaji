@@ -6,11 +6,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// release 签名材料放在仓库外（默认 ~/.yayangji/keystore.properties），
+// release 签名材料放在仓库外（默认 ~/.yayaji/keystore.properties），
 // 密码不进仓库、不进 APK；路径可用 -PkeystoreProperties=... 覆盖。
 val keystorePropertiesFile = file(
     (project.findProperty("keystoreProperties") as String?)
-        ?: "${System.getProperty("user.home")}/.yayangji/keystore.properties",
+        ?: "${System.getProperty("user.home")}/.yayaji/keystore.properties",
 )
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) {
@@ -19,7 +19,7 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.yayangji.app.flutter"
+    namespace = "site.foxzzz.yayaji"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -44,7 +44,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.yayangji.app.flutter"
+        applicationId = "site.foxzzz.yayaji"
         minSdk = flutter.minSdkVersion
         targetSdk = 36
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -77,4 +77,22 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// 版本号只在 pubspec.yaml 里写一次。打包前用 Flutter SDK 自带的 dart
+// 重新生成 lib/core/version_gen.dart，避免改了 pubspec 忘记同步常量，
+// 导致「关于」页、备份 manifest 与安装包版本对不上。
+val projectRootDir = rootProject.projectDir.parentFile
+val flutterSdkDir: String? = Properties().apply {
+    val properties = rootProject.file("local.properties")
+    if (properties.exists()) properties.inputStream().use { load(it) }
+}.getProperty("flutter.sdk")
+
+val generateVersionConst by tasks.registering(Exec::class) {
+    workingDir = projectRootDir
+    commandLine("$flutterSdkDir/bin/dart", "run", "tool/gen_version.dart")
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(generateVersionConst)
 }

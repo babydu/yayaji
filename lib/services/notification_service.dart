@@ -51,7 +51,7 @@ abstract class NotificationService {
 /// - 没有 AlarmManager / 精确闹钟 / 跳系统设置的任何调用；
 /// - 权限未授予时所有发送方法直接静默返回，不影响记录。
 class PlatformNotificationService implements NotificationService {
-  static const MethodChannel _methods = MethodChannel('yayangji/notify');
+  static const MethodChannel _methods = MethodChannel('yayaji/notify');
 
   bool _disposed = false;
 

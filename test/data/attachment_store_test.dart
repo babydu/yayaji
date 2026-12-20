@@ -2,15 +2,15 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/media/attachment_limits.dart';
-import 'package:yayangji/data/attachment/attachment_store.dart';
+import 'package:yayaji/core/media/attachment_limits.dart';
+import 'package:yayaji/data/attachment/attachment_store.dart';
 
 void main() {
   late Directory root;
   late AttachmentStore store;
 
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('yayangji_att_');
+    root = await Directory.systemTemp.createTemp('yayaji_att_');
     store = AttachmentStore(baseDirectory: () async => root);
   });
 

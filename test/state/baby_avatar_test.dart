@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
-import 'package:yayangji/core/media/avatar_image.dart';
-import 'package:yayangji/data/attachment/attachment_store.dart';
+import 'package:yayaji/core/media/avatar_image.dart';
+import 'package:yayaji/data/attachment/attachment_store.dart';
 
 import '../helpers/test_env.dart';
 
@@ -15,7 +15,7 @@ void main() {
   late TestEnv env;
 
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('yayangji_avatar_');
+    root = await Directory.systemTemp.createTemp('yayaji_avatar_');
     store = AttachmentStore(baseDirectory: () async => root);
     env = await createTestEnv(attachmentStore: store);
   });

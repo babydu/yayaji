@@ -2,10 +2,10 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/media/attachment_limits.dart';
-import 'package:yayangji/data/attachment/attachment_store.dart';
-import 'package:yayangji/data/models/attachment.dart';
-import 'package:yayangji/data/models/entry.dart';
+import 'package:yayaji/core/media/attachment_limits.dart';
+import 'package:yayaji/data/attachment/attachment_store.dart';
+import 'package:yayaji/data/models/attachment.dart';
+import 'package:yayaji/data/models/entry.dart';
 
 import 'helpers/test_env.dart';
 
@@ -15,7 +15,7 @@ void main() {
   late TestEnv env;
 
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('yayangji_att_flow_');
+    root = await Directory.systemTemp.createTemp('yayaji_att_flow_');
     store = AttachmentStore(baseDirectory: () async => root);
     env = await createTestEnv(attachmentStore: store);
   });

@@ -3,9 +3,9 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:yayangji/core/theme/tokens.dart';
-import 'package:yayangji/core/theme/yaya_theme.dart';
-import 'package:yayangji/features/me/avatar_editor_sheet.dart';
+import 'package:yayaji/core/theme/tokens.dart';
+import 'package:yayaji/core/theme/yaya_theme.dart';
+import 'package:yayaji/features/me/avatar_editor_sheet.dart';
 
 Uint8List _source() {
   final image = img.Image(width: 120, height: 80);

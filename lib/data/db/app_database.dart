@@ -228,7 +228,7 @@ class AppDatabase {
     bool enableSeed = false,
     DateTime? seedNow,
   }) async {
-    final dbPath = path ?? p.join(await getDatabasesPath(), 'yayangji.db');
+    final dbPath = path ?? p.join(await getDatabasesPath(), 'yayaji.db');
     final database = await openDatabase(
       dbPath,
       version: kSchemaVersion,

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/time/day_window.dart';
-import 'package:yayangji/data/seed/seed_data.dart';
+import 'package:yayaji/core/time/day_window.dart';
+import 'package:yayaji/data/seed/seed_data.dart';
 
 import '../helpers/test_env.dart';
 

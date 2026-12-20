@@ -5,6 +5,7 @@ import 'package:archive/archive_io.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../../core/app_info.dart';
 import '../../core/format/entry_text.dart';
 import '../../core/time/day_window.dart';
 import '../../l10n/tr.dart';
@@ -27,7 +28,7 @@ import '../models/milestone.dart';
 import 'legacy_backup.dart';
 
 /// 本应用完整备份的格式标记与版本。
-const String kExportFormat = 'yayangji.export';
+const String kExportFormat = 'yayaji.export';
 const int kExportSchema = 1;
 
 /// 完整备份（zip）里的固定文件名与照片目录。
@@ -164,10 +165,11 @@ class BackupService {
     }
 
     final data = <String, Object?>{
-      'app': 'yayangji',
+      'app': 'yayaji',
       'format': kExportFormat,
       'schemaVersion': kExportSchema,
-      'appVersion': '0.9.0',
+      // 与关于页、pubspec 共用同一个版本常量，不在备份里手写版本号。
+      'appVersion': kAppVersion,
       'exportedAt': stamp.millisecondsSinceEpoch,
       'exportedAtText': _stampText(stamp),
       'currentBabyId': settings['currentBabyId'] ??
@@ -242,12 +244,12 @@ class BackupService {
 
     final zipPath = p.join(
       Directory.systemTemp.path,
-      'yayangji-backup-${stamp.millisecondsSinceEpoch}.zip',
+      'yayaji-backup-${stamp.millisecondsSinceEpoch}.zip',
     );
     final manifest = File(
       p.join(
         Directory.systemTemp.path,
-        'yayangji-manifest-${stamp.millisecondsSinceEpoch}.json',
+        'yayaji-manifest-${stamp.millisecondsSinceEpoch}.json',
       ),
     );
     final encoder = ZipFileEncoder();
@@ -544,7 +546,7 @@ class BackupService {
   }
 
   Future<ImportReport> _importBundle(File zip, DateTime stamp) async {
-    final dir = await Directory.systemTemp.createTemp('yayangji-import-');
+    final dir = await Directory.systemTemp.createTemp('yayaji-import-');
     try {
       await _extract(zip, dir);
       final manifest = File(p.join(dir.path, kBundleManifest));

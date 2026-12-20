@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/growth/growth_reference.dart';
-import 'package:yayangji/core/health/health_rules.dart';
-import 'package:yayangji/core/stats/day_summary.dart';
-import 'package:yayangji/core/time/day_window.dart';
-import 'package:yayangji/data/models/entry.dart';
-import 'package:yayangji/state/app_state.dart';
+import 'package:yayaji/core/growth/growth_reference.dart';
+import 'package:yayaji/core/health/health_rules.dart';
+import 'package:yayaji/core/stats/day_summary.dart';
+import 'package:yayaji/core/time/day_window.dart';
+import 'package:yayaji/data/models/entry.dart';
+import 'package:yayaji/state/app_state.dart';
 
 import 'helpers/test_env.dart';
 

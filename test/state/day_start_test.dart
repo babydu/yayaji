@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/test_env.dart';
-import 'package:yayangji/core/time/day_window.dart';
-import 'package:yayangji/data/dao/entry_dao.dart';
-import 'package:yayangji/data/models/entry.dart';
+import 'package:yayaji/core/time/day_window.dart';
+import 'package:yayaji/data/dao/entry_dao.dart';
+import 'package:yayaji/data/models/entry.dart';
 
 Entry _entry(String id, DateTime at, String babyId) {
   final ts = at.millisecondsSinceEpoch;

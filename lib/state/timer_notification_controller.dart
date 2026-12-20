@@ -30,7 +30,7 @@ class TimerNotificationController {
   }) : _service = service ?? PlatformNotificationService(),
        _clock = clock ?? (() => _state.now),
        _actionChannel =
-           actionChannel ?? const MethodChannel('yayangji/timer_action');
+           actionChannel ?? const MethodChannel('yayaji/timer_action');
 
   static const Duration refreshInterval = Duration(seconds: 30);
 

@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/app.dart';
-import 'package:yayangji/core/consent_store.dart';
-import 'package:yayangji/core/theme/tokens.dart';
-import 'package:yayangji/core/theme/yaya_theme.dart';
-import 'package:yayangji/features/consent/consent_page.dart';
+import 'package:yayaji/app.dart';
+import 'package:yayaji/core/consent_store.dart';
+import 'package:yayaji/core/theme/tokens.dart';
+import 'package:yayaji/core/theme/yaya_theme.dart';
+import 'package:yayaji/features/consent/consent_page.dart';
 
 import '../helpers/test_env.dart';
 

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/app.dart';
-import 'package:yayangji/core/stats/day_summary.dart';
-import 'package:yayangji/core/time/day_window.dart';
-import 'package:yayangji/data/categories.dart';
-import 'package:yayangji/data/models/baby.dart';
-import 'package:yayangji/features/growth/growth_page.dart';
-import 'package:yayangji/features/health/health_page.dart';
-import 'package:yayangji/features/me/me_page.dart';
-import 'package:yayangji/features/record/record_sheet.dart';
-import 'package:yayangji/features/trend/trend_page.dart';
-import 'package:yayangji/widgets/baby_avatar.dart';
-import 'package:yayangji/widgets/m_card.dart';
+import 'package:yayaji/app.dart';
+import 'package:yayaji/core/stats/day_summary.dart';
+import 'package:yayaji/core/time/day_window.dart';
+import 'package:yayaji/data/categories.dart';
+import 'package:yayaji/data/models/baby.dart';
+import 'package:yayaji/features/growth/growth_page.dart';
+import 'package:yayaji/features/health/health_page.dart';
+import 'package:yayaji/features/me/me_page.dart';
+import 'package:yayaji/features/record/record_sheet.dart';
+import 'package:yayaji/features/trend/trend_page.dart';
+import 'package:yayaji/widgets/baby_avatar.dart';
+import 'package:yayaji/widgets/m_card.dart';
 
 import '../helpers/test_env.dart';
 

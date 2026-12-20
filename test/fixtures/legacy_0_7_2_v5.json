@@ -46,8 +46,8 @@
       "amount": 120,
       "attrs": {},
       "attachments": [
-        { "id": "att-1", "kind": "image", "path": "yayangji/attachments/e-milk-1/a.jpg", "mime": "image/jpeg", "size": 102400 },
-        { "id": "att-2", "kind": "video", "path": "yayangji/attachments/e-milk-1/b.mp4", "mime": "video/mp4", "size": 204800 }
+        { "id": "att-1", "kind": "image", "path": "yayaji/attachments/e-milk-1/a.jpg", "mime": "image/jpeg", "size": 102400 },
+        { "id": "att-2", "kind": "video", "path": "yayaji/attachments/e-milk-1/b.mp4", "mime": "video/mp4", "size": 204800 }
       ],
       "operator": "妈妈",
       "note": "喝得很快"

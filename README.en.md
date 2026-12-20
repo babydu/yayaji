@@ -1,4 +1,4 @@
-# Yayangji (芽芽记)
+# Yayaji (芽芽记)
 
 [简体中文](README.md) | [English](README.en.md)
 
@@ -8,7 +8,9 @@ Current version: **1.0.0** (`versionCode 10000`, Android arm64-v8a)
 
 > Website: [https://yayaji.foxzzz.site/](https://yayaji.foxzzz.site/) ([繁體中文](https://yayaji.foxzzz.site/zh-tw.html) · [English](https://yayaji.foxzzz.site/en.html)) — product overview, real screenshots, roadmap and download.
 
-Download the APK from [GitHub Releases](https://github.com/babydu/yayaji/releases). The asset is named like `yayangji-1.0.0-arm64-v8a-release.apk`.
+Download the APK from [GitHub Releases](https://github.com/babydu/yayaji/releases). The asset is named like `yayaji-1.0.0-arm64-v8a-release.apk`.
+
+> **Upgrading to 1.0.0**: the application ID is now `site.foxzzz.yayaji`, so this build is a different app from earlier installs. Android will not upgrade over the old package and the old app's private data is not migrated. The backup format was renamed as well and **old-format backups are no longer supported**; after switching packages, export and import a backup again.
 
 ---
 
@@ -149,9 +151,9 @@ flutter build apk --release \
   --split-per-abi
 ```
 
-Output: `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`.
+Output: `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`. Release copies live in `dist/` named `yayaji-<version>-<abi>-release.apk` / `yayaji-<version>-release.aab`; `scripts/build_release.sh` builds, renames and prints SHA-256.
 
-Release signing reads `~/.yayangji/keystore.properties` and the matching keystore on the build machine. Neither is part of this repository and neither should be committed.
+Release signing reads `~/.yayaji/keystore.properties` and the matching keystore on the build machine. Neither is part of this repository and neither should be committed.
 
 ---
 
@@ -163,7 +165,7 @@ flutter test
 flutter test --update-goldens test/golden   # refresh baselines after UI changes
 ```
 
-For 1.0.0: `dart analyze` is clean and all 321 tests pass, including the stats-parity guard, backup round-trips, reminder scheduling, growth references, visit records and privacy consent.
+For 1.0.0: `dart analyze` is clean and all 324 tests pass, including the stats-parity guard, backup round-trips, reminder scheduling, growth references, visit records, privacy consent, dictionary-key coverage and version consistency.
 
 ---
 
@@ -175,6 +177,9 @@ For 1.0.0: `dart analyze` is clean and all 321 tests pass, including the stats-p
   - Privacy policy and user agreement bundled in Simplified Chinese, Traditional Chinese and English, readable offline.
   - Removed sample-data entry points and development-only wording; first launch shows a one-time welcome note.
   - Release builds enable R8 shrinking and disable backups and cleartext traffic.
+  - Version now has a single source: `pubspec.yaml` → `lib/core/version_gen.dart`, with CI checking it against `docs/version.json`.
+  - Application ID and artifact naming unified under `yayaji` (`site.foxzzz.yayaji`); the backup format was renamed accordingly.
+  - Added a dictionary-key coverage test and fixed the Traditional Chinese welcome dialog falling back to Simplified.
 - **0.11.0**
   - Configurable reminders: intervals or fixed daily times, weekday filters, on/off and de-duplication.
   - Growth references extended to 0–60 months, LMS percentiles, P15 / P85 inner lines and corrected age for preterm babies.

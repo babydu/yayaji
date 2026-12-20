@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/health/health_rules.dart';
-import 'package:yayangji/core/notify/reminder_rules.dart';
-import 'package:yayangji/data/models/entry.dart';
+import 'package:yayaji/core/health/health_rules.dart';
+import 'package:yayaji/core/notify/reminder_rules.dart';
+import 'package:yayaji/data/models/entry.dart';
 
 Entry milkAt(DateTime at) => Entry(
       id: 'm1',

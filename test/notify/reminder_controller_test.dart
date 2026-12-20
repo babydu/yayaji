@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/notify/custom_reminder.dart';
-import 'package:yayangji/core/time/day_window.dart';
-import 'package:yayangji/data/categories.dart';
-import 'package:yayangji/services/notification_service.dart';
-import 'package:yayangji/state/reminder_controller.dart';
+import 'package:yayaji/core/notify/custom_reminder.dart';
+import 'package:yayaji/core/time/day_window.dart';
+import 'package:yayaji/data/categories.dart';
+import 'package:yayaji/services/notification_service.dart';
+import 'package:yayaji/state/reminder_controller.dart';
 
 import '../helpers/test_env.dart';
 

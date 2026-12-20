@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/time/day_window.dart';
-import 'package:yayangji/data/transfer/legacy_backup.dart';
+import 'package:yayaji/core/time/day_window.dart';
+import 'package:yayaji/data/transfer/legacy_backup.dart';
 
 /// 旧版导出文件原样（store.js v5，2026-03-18 20:30 导出）。
 Map<String, Object?> loadFixture() =>

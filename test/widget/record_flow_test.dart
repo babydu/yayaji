@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/app.dart';
-import 'package:yayangji/data/categories.dart';
-import 'package:yayangji/data/models/entry.dart';
-import 'package:yayangji/features/record/record_sheet.dart';
+import 'package:yayaji/app.dart';
+import 'package:yayaji/data/categories.dart';
+import 'package:yayaji/data/models/entry.dart';
+import 'package:yayaji/features/record/record_sheet.dart';
 
 import '../helpers/test_env.dart';
 

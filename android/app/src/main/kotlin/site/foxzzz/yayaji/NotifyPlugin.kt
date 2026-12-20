@@ -1,4 +1,4 @@
-package com.yayangji.app.flutter
+package site.foxzzz.yayaji
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -15,15 +15,15 @@ import androidx.core.app.NotificationManagerCompat
  * - 不包含任何打开系统设置的代码路径。
  */
 object NotifyPlugin {
-    const val CHANNEL = "yayangji/notify"
+    const val CHANNEL = "yayaji/notify"
 
     /// 计时通知上的「换侧」动作：只拉起 Activity 并把意图交给 Dart，
     /// 不使用广播接收器、后台服务或 AlarmManager。
-    const val ACTION_SWITCH_SIDE = "com.yayangji.app.flutter.action.SWITCH_SIDE"
-    const val EXTRA_TIMER_ID = "yayangji.timerId"
+    const val ACTION_SWITCH_SIDE = "site.foxzzz.yayaji.action.SWITCH_SIDE"
+    const val EXTRA_TIMER_ID = "yayaji.timerId"
 
-    private const val ALERT_CHANNEL_ID = "yayangji_alert"
-    private const val TIMER_CHANNEL_ID = "yayangji_timer"
+    private const val ALERT_CHANNEL_ID = "yayaji_alert"
+    private const val TIMER_CHANNEL_ID = "yayaji_timer"
 
     fun show(context: Context, payload: Map<*, *>) {
         val id = (payload["id"] as? Number)?.toInt() ?: 1

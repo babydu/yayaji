@@ -2,10 +2,10 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/data/attachment/attachment_store.dart';
-import 'package:yayangji/data/categories.dart';
-import 'package:yayangji/data/dao/attachment_dao.dart';
-import 'package:yayangji/data/transfer/backup_service.dart';
+import 'package:yayaji/data/attachment/attachment_store.dart';
+import 'package:yayaji/data/categories.dart';
+import 'package:yayaji/data/dao/attachment_dao.dart';
+import 'package:yayaji/data/transfer/backup_service.dart';
 
 import '../helpers/test_env.dart';
 
@@ -26,7 +26,7 @@ void main() {
   final now = DateTime(2026, 3, 18, 20, 30);
 
   test('完整备份把照片与缩略图一起打包，换机导入后文件与引用都在', () async {
-    final tmp = await Directory.systemTemp.createTemp('yayangji-bundle');
+    final tmp = await Directory.systemTemp.createTemp('yayaji-bundle');
     addTearDown(() => tmp.delete(recursive: true));
 
     final src = await envAt(tmp.path, 'src', now: now);
@@ -77,7 +77,7 @@ void main() {
   });
 
   test('导出时有照片已不在本机：数量如实告知，导入后对应引用被跳过', () async {
-    final tmp = await Directory.systemTemp.createTemp('yayangji-bundle-miss');
+    final tmp = await Directory.systemTemp.createTemp('yayaji-bundle-miss');
     addTearDown(() => tmp.delete(recursive: true));
 
     final src = await envAt(tmp.path, 'src', now: now);
@@ -109,7 +109,7 @@ void main() {
   });
 
   test('坏的 zip / 不是备份的 zip：整体拒绝，原数据一条不动', () async {
-    final tmp = await Directory.systemTemp.createTemp('yayangji-bundle-bad');
+    final tmp = await Directory.systemTemp.createTemp('yayaji-bundle-bad');
     addTearDown(() => tmp.delete(recursive: true));
 
     final env = await envAt(tmp.path, 'only', now: now);
@@ -136,7 +136,7 @@ void main() {
   });
 
   test('纯 JSON 文件也能按文件路径导入', () async {
-    final tmp = await Directory.systemTemp.createTemp('yayangji-json-file');
+    final tmp = await Directory.systemTemp.createTemp('yayaji-json-file');
     addTearDown(() => tmp.delete(recursive: true));
 
     final src = await envAt(tmp.path, 'src', now: now);

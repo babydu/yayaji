@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:yayangji/data/categories.dart';
-import 'package:yayangji/data/db/app_database.dart';
-import 'package:yayangji/data/seed/seed_data.dart';
+import 'package:yayaji/data/categories.dart';
+import 'package:yayaji/data/db/app_database.dart';
+import 'package:yayaji/data/seed/seed_data.dart';
 
 import '../helpers/test_env.dart';
 
@@ -233,7 +233,7 @@ void main() {
     late Directory dir;
 
     setUp(() {
-      dir = Directory.systemTemp.createTempSync('yayangji_migrate_');
+      dir = Directory.systemTemp.createTempSync('yayaji_migrate_');
     });
 
     tearDown(() {
@@ -241,7 +241,7 @@ void main() {
     });
 
     Future<String> prepareV2Database() async {
-      final path = '${dir.path}/yayangji.db';
+      final path = '${dir.path}/yayaji.db';
       final seeded = await createTestEnv(path: path);
       await seeded.db.db.execute('DROP TABLE attr_options');
       // 当前版本新建的库里已经有 v4 计时表，这里换成 v2 的旧结构再升级。

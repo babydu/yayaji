@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/data/categories.dart';
-import 'package:yayangji/data/dao/milestone_dao.dart';
+import 'package:yayaji/data/categories.dart';
+import 'package:yayaji/data/dao/milestone_dao.dart';
 
 import '../helpers/test_env.dart';
 

@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../helpers/test_env.dart';
-import 'package:yayangji/data/attachment/attachment_store.dart';
-import 'package:yayangji/data/db/app_database.dart';
-import 'package:yayangji/state/app_state.dart';
+import 'package:yayaji/data/attachment/attachment_store.dart';
+import 'package:yayaji/data/db/app_database.dart';
+import 'package:yayaji/state/app_state.dart';
 
 void main() {
   late Directory temp;

@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/core/time/day_window.dart';
-import 'package:yayangji/data/categories.dart';
-import 'package:yayangji/data/dao/entry_dao.dart';
-import 'package:yayangji/data/models/entry.dart';
-import 'package:yayangji/features/record/record_logic.dart';
+import 'package:yayaji/core/time/day_window.dart';
+import 'package:yayaji/data/categories.dart';
+import 'package:yayaji/data/dao/entry_dao.dart';
+import 'package:yayaji/data/models/entry.dart';
+import 'package:yayaji/features/record/record_logic.dart';
 
 import '../helpers/test_env.dart';
 

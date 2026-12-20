@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/data/categories.dart';
-import 'package:yayangji/data/dao/last_used_dao.dart';
-import 'package:yayangji/features/record/record_logic.dart';
+import 'package:yayaji/data/categories.dart';
+import 'package:yayaji/data/dao/last_used_dao.dart';
+import 'package:yayaji/features/record/record_logic.dart';
 
 void main() {
   final now = DateTime(2026, 3, 18, 20, 30);

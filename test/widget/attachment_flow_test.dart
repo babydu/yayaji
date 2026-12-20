@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yayangji/app.dart';
-import 'package:yayangji/data/attachment/attachment_store.dart';
-import 'package:yayangji/data/models/attachment.dart';
-import 'package:yayangji/data/models/entry.dart';
+import 'package:yayaji/app.dart';
+import 'package:yayaji/data/attachment/attachment_store.dart';
+import 'package:yayaji/data/models/attachment.dart';
+import 'package:yayaji/data/models/entry.dart';
 
 import '../helpers/test_env.dart';
 
@@ -16,7 +16,7 @@ void main() {
   late TestEnv env;
 
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('yayangji_att_widget_');
+    root = await Directory.systemTemp.createTemp('yayaji_att_widget_');
     store = AttachmentStore(baseDirectory: () async => root);
     env = await createTestEnv(attachmentStore: store);
   });
