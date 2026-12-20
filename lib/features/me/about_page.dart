@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/app_info.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/yaya_theme.dart';
+import '../../l10n/app_lang.dart';
 import '../../l10n/tr.dart';
 import '../../widgets/m_card.dart';
 import '../../widgets/m_toast.dart';
@@ -118,17 +119,10 @@ class AboutPage extends StatelessWidget {
                   t,
                   icon: Icons.feedback_outlined,
                   title: tr('意见反馈'),
-                  note: tr('会打开 GitHub Issues，反馈内容是公开的，请勿附上宝宝的真实信息。'),
-                  onTap: () => _openIssues(context),
+                  note: tr('会打开系统浏览器访问官网反馈页，请勿附上宝宝的真实信息。'),
+                  onTap: () => _openFeedback(context),
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: 18),
-          Center(
-            child: Text(
-              '$kAppPackageName · $kAppVersionLabel ($kAppVersionCode)',
-              style: YayaText.mono(t, 10, color: t.muted),
             ),
           ),
         ],
@@ -233,18 +227,28 @@ class AboutPage extends StatelessWidget {
     );
   }
 
-  Future<void> _openIssues(BuildContext context) async {
-    final uri = Uri.parse(kAppIssuesUrl);
+  /// 官网反馈页按界面语言区分；用系统浏览器打开，应用自身不联网。
+  String get _feedbackUrl => switch (kAppLang) {
+    AppLang.zhTw => kAppFeedbackUrlZhTw,
+    AppLang.en => kAppFeedbackUrlEn,
+    AppLang.zh => kAppFeedbackUrl,
+  };
+
+  Future<void> _openFeedback(BuildContext context) async {
+    final url = _feedbackUrl;
     var ok = false;
     try {
-      ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      ok = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
     } catch (_) {
       ok = false;
     }
     if (!context.mounted) return;
     if (ok) return;
     // 没有可用的浏览器时，至少让用户拿到链接。
-    await Clipboard.setData(const ClipboardData(text: kAppIssuesUrl));
+    await Clipboard.setData(ClipboardData(text: url));
     if (!context.mounted) return;
     showToast(context, tr('无法打开浏览器，反馈链接已复制'));
   }

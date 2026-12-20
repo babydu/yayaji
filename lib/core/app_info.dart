@@ -14,8 +14,9 @@ const String kAppVersionLabel = 'v$kAppVersion';
 /// 应用会在下次启动时重新征得同意。
 const String kLegalVersion = '1.0';
 
-const String kAppPackageName = 'com.yayangji.app.flutter';
+const String kAppSiteUrl = 'https://yayaji.foxzzz.site/';
 
-/// 意见反馈只走公开 issue 列表，不提供邮箱等可能失效的联系方式。
-const String kAppRepoUrl = 'https://github.com/babydu/yayaji';
-const String kAppIssuesUrl = '$kAppRepoUrl/issues';
+/// 官网反馈页按界面语言区分；由系统浏览器打开，应用本身不联网。
+const String kAppFeedbackUrl = '${kAppSiteUrl}feedback.html';
+const String kAppFeedbackUrlZhTw = '${kAppSiteUrl}feedback.zh-tw.html';
+const String kAppFeedbackUrlEn = '${kAppSiteUrl}feedback.en.html';

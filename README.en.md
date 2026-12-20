@@ -62,7 +62,7 @@ Taken on a real Android device (arm64-v8a). The data shown is the built-in sampl
 - Four themes, ml / fl oz units, date-swipe direction and the parenting-day rollover time.
 - Custom record categories (up to 12).
 - Backup: export / import JSON or zip with backward compatibility.
-- About page: app overview, version, privacy policy, user agreement, open-source licenses and GitHub Issues feedback. First launch requires accepting the terms.
+- About page: app overview, version, privacy policy, user agreement, open-source licenses and website feedback. First launch requires accepting the terms.
 
 ---
 
@@ -171,7 +171,7 @@ For 1.0.0: `dart analyze` is clean and all 321 tests pass, including the stats-p
 
 - **1.0.0**
   - First-launch privacy policy and user agreement gate; consent is persisted per terms version.
-  - New "Me → About": overview, version, privacy policy, user agreement, open-source licenses, data & privacy notes, medical disclaimer and GitHub Issues feedback.
+  - New "Me → About": overview, version, privacy policy, user agreement, open-source licenses, data & privacy notes, medical disclaimer and website feedback.
   - Privacy policy and user agreement bundled in Simplified Chinese, Traditional Chinese and English, readable offline.
   - Removed sample-data entry points and development-only wording; first launch shows a one-time welcome note.
   - Release builds enable R8 shrinking and disable backups and cleartext traffic.

@@ -19,6 +19,7 @@ Attachment photos can be deleted from the relevant entry at any time; deleting a
 - Camera and photo library: adding photos or an avatar goes through the system camera or system photo picker. The app itself does not request camera permission, does not request permission to read your photo library or storage, and never scans your photos in the background.
 - File selection: importing a backup reads only the file you pick in the system file picker; exporting hands the file to the system share sheet or the location you choose.
 - Sharing and opening: attachments open in the system share sheet, image viewer, or media player, and only after you confirm.
+- Feedback: tapping it opens the official feedback page in the system browser. The page is loaded by the browser, and the app does not take part in, collect, or upload anything.
 
 The app declares no network permission (INTERNET), so the release build cannot access the internet. It contains no ads, analytics, or crash-reporting SDKs.
 
@@ -51,6 +52,6 @@ This policy is updated together with app releases. Significant changes to permis
 
 ## 10. Contact
 
-Questions or suggestions: https://github.com/babydu/yayaji/issues
+Questions or suggestions: https://yayaji.foxzzz.site/feedback.html
 
-Please do not post real names, photos, or birth dates of children in public issues.
+Please do not post real names, photos, or birth dates of children in public feedback.
