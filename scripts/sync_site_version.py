@@ -21,7 +21,20 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "babydu/yayaji")
 API = "https://api.github.com"
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 VERSION_FILE = DOCS / "version.json"
+PUBSPEC = Path(__file__).resolve().parent.parent / "pubspec.yaml"
 PAGES = ["index.html", "zh-tw.html", "en.html"]
+
+
+def pubspec_version_code() -> int | None:
+    """从 pubspec.yaml 的 `version: X.Y.Z+N` 取 versionCode（N）。
+
+    页面展示的是应用版本码（AAB / 应用内「关于」的 10000），
+    与 split-per-abi 产物按 ABI 加偏移后的 12000 不是同一个值。
+    """
+    if not PUBSPEC.exists():
+        return None
+    match = re.search(r"^version:\s*[\w.\-]+\+(\d+)\s*$", PUBSPEC.read_text(encoding="utf-8"), re.M)
+    return int(match.group(1)) if match else None
 
 
 def token() -> str:
@@ -76,6 +89,7 @@ def build_payload(release: dict, previous: dict) -> dict:
 
     return {
         "version": version,
+        "version_code": pubspec_version_code() or previous.get("version_code"),
         "tag": tag,
         "released_at": published,
         "release_url": release.get("html_url") or f"https://github.com/{REPO}/releases/tag/{tag}",
@@ -90,6 +104,7 @@ def patch_html(html: str, data: dict) -> str:
     version = data["version"]
     pairs = [
         (r'(<span data-version>)([^<]*)(</span>)', f"v{version}"),
+        (r'(<span data-version-code>)([^<]*)(</span>)', str(data.get("version_code") or "")),
         (r'(<strong data-version>)([^<]*)(</strong>)', f"v{version}"),
         (r'(<span data-version-plain>)([^<]*)(</span>)', version),
         (r'(<strong data-apk-size>)([^<]*)(</strong>)', data.get("apk_size_label") or ""),
