@@ -2,7 +2,7 @@
 /**
  * 芽芽记官网反馈接口：校验后通过 SMTP 直接发送邮件，不落库。
  *
- * 配置优先级：同目录 feedback.config.php → 上级目录 yayaji-feedback.config.php → 环境变量 FEEDBACK_*。
+ * 配置优先级：上级目录 yayaji-feedback.config.php → 同目录 feedback.config.php → 环境变量 FEEDBACK_*。
  * 真实配置只放在服务器上，仓库内仅保留 feedback.config.example.php。
  */
 
@@ -140,9 +140,10 @@ function cors(array $config): void
 
 function load_config(): ?array
 {
+    // 芽芽记专用配置优先：接口可能与其他站点的 feedback.php 共用目录，避免误读同目录配置。
     $candidates = [
-        __DIR__ . '/feedback.config.php',
         dirname(__DIR__, 2) . '/yayaji-feedback.config.php',
+        __DIR__ . '/feedback.config.php',
     ];
     $config = [];
     foreach ($candidates as $file) {
