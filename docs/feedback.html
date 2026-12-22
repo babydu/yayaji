@@ -53,7 +53,7 @@
       <a class="legal-back" href="index.html">← 返回首页</a>
       <div class="legal-body">
       <h1>意见反馈</h1>
-      <p>芽芽记完全离线运行，不会自动上传日志或诊断信息。反馈时需要你手动把信息贴到公开页面。</p>
+      <p>芽芽记完全离线运行，不会自动上传日志或诊断信息。反馈时需要你手动补充信息。</p>
       <h2>反馈前请准备好</h2>
       <ul>
         <li>应用版本号：当前为 1.0.0（应用内「我的 → 关于」可查看）。</li>
@@ -66,12 +66,47 @@
       <p>如果链接打不开，可以复制后在浏览器中打开：</p>
       <p class="feedback-copy"><code id="feedback-url">https://github.com/babydu/yayaji/issues</code><button class="btn btn-ghost" type="button" data-copy-target="#feedback-url" data-copy-done="已复制">复制链接</button></p>
       <h2>邮件反馈</h2>
-      <p>也可以直接发邮件到 <a href="mailto:yayaji@foxzzz.site">yayaji@foxzzz.site</a>，同样请附上版本号与机型信息。</p>
+      <p>不想公开时，可以直接在下面提交。内容只会发送到我们的邮箱，不会出现在网页上；如果希望收到回复，请留下邮箱。</p>
+      <form class="feedback-form" id="feedback-form" novalidate>
+        <input class="feedback-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="form-row">
+          <label for="fb-name">称呼（选填）</label>
+          <input id="fb-name" name="name" type="text" maxlength="40" autocomplete="name" placeholder="怎么称呼你">
+        </div>
+        <div class="form-row">
+          <label for="fb-email">邮箱（选填，便于回复）</label>
+          <input id="fb-email" name="email" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        </div>
+        <div class="form-row">
+          <label for="fb-type">反馈类型</label>
+          <select id="fb-type" name="type">
+            <option value="issue">问题反馈</option>
+            <option value="idea">功能建议</option>
+            <option value="privacy">隐私与数据</option>
+            <option value="other">其他</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="fb-contact">其他联系方式（选填）</label>
+          <input id="fb-contact" name="contact" type="text" maxlength="120" placeholder="微信 / QQ / Telegram 等">
+        </div>
+        <div class="form-row">
+          <label for="fb-message">反馈内容 <span class="form-hint">5–2000 字，请附版本号与机型</span></label>
+          <textarea id="fb-message" name="message" rows="7" maxlength="2000" required></textarea>
+          <p class="form-count" id="fb-count" aria-live="polite">0 / 2000</p>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="fb-submit">发送反馈</button>
+          <p class="form-status" id="fb-status" role="status" aria-live="polite"></p>
+        </div>
+        <p class="form-note">提交即表示同意我们仅为处理本次反馈而使用上述信息。此渠道不用于紧急或医疗问题。</p>
+      </form>
+      <p>也可以直接发邮件到 yayaji@foxzzz.site，同样请附上版本号与机型信息。</p>
       <p class="feedback-copy"><code id="feedback-mail">yayaji@foxzzz.site</code><button class="btn btn-ghost" type="button" data-copy-target="#feedback-mail" data-copy-done="已复制">复制邮箱</button></p>
       <h2>请注意</h2>
       <ul>
         <li>Issues 是公开页面，请不要粘贴真实姓名、照片、出生日期、住址等个人信息。</li>
-        <li>应用不包含任何联网上报逻辑；你粘贴的内容是唯一会被公开的信息。</li>
+        <li>应用不包含任何联网上报逻辑；表单内容仅发送到芽芽记的反馈邮箱，不会公开。</li>
       </ul>
 <script>
 (function () {
@@ -112,6 +147,90 @@
         fallback();
         flash();
       }
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var form = document.getElementById("feedback-form");
+  if (!form) return;
+  var api = "https://piaoju.foxzzz.site/api/yayaji-feedback.php";
+  var statusEl = document.getElementById("fb-status");
+  var submitEl = document.getElementById("fb-submit");
+  var messageEl = document.getElementById("fb-message");
+  var countEl = document.getElementById("fb-count");
+  var openedAt = Date.now();
+
+  function setStatus(text, kind) {
+    statusEl.textContent = text;
+    statusEl.className = "form-status" + (kind ? " is-" + kind : "");
+  }
+
+  function updateCount() {
+    if (countEl && messageEl) {
+      countEl.textContent = messageEl.value.length + " / 2000";
+    }
+  }
+  if (messageEl) {
+    messageEl.addEventListener("input", updateCount);
+    updateCount();
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var data = {
+      name: form.elements.name.value.trim(),
+      email: form.elements.email.value.trim(),
+      type: form.elements.type.value,
+      contact: form.elements.contact.value.trim(),
+      message: messageEl.value.trim(),
+      lang: "zh-CN",
+      page: location.href,
+      website: form.elements.website.value,
+      elapsed_ms: Date.now() - openedAt
+    };
+    if (data.message.length < 5) {
+      setStatus("\u53cd\u9988\u5185\u5bb9\u81f3\u5c11 5 \u4e2a\u5b57\u3002", "error");
+      messageEl.focus();
+      return;
+    }
+    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+      setStatus("\u90ae\u7bb1\u683c\u5f0f\u4e0d\u6b63\u786e\u3002", "error");
+      return;
+    }
+    submitEl.disabled = true;
+    setStatus("\u6b63\u5728\u53d1\u9001\u2026", "");
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 20000);
+    fetch(api, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+      signal: controller.signal
+    }).then(function (response) {
+      clearTimeout(timer);
+      return response.json().catch(function () {
+        return { ok: false, message: "\u53d1\u9001\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5\u6216\u6539\u7528 GitHub Issues\u3002" };
+      }).then(function (body) {
+        return { status: response.status, body: body };
+      });
+    }).then(function (result) {
+      submitEl.disabled = false;
+      if (result.body && result.body.ok) {
+        form.reset();
+        updateCount();
+        setStatus("\u5df2\u6536\u5230\uff0c\u611f\u8c22\u4f60\u7684\u53cd\u9988\u3002", "ok");
+      } else if (result.status === 429) {
+        setStatus("\u63d0\u4ea4\u8fc7\u4e8e\u9891\u7e41\uff0c\u8bf7\u5341\u5206\u949f\u540e\u518d\u8bd5\u3002", "error");
+      } else {
+        setStatus((result.body && result.body.message) || "\u53d1\u9001\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5\u6216\u6539\u7528 GitHub Issues\u3002", "error");
+      }
+    }).catch(function (error) {
+      clearTimeout(timer);
+      submitEl.disabled = false;
+      setStatus(error && error.name === "AbortError" ? "\u8bf7\u6c42\u8d85\u65f6\uff0c\u8bf7\u68c0\u67e5\u7f51\u7edc\u540e\u91cd\u8bd5\uff0c\u6216\u6539\u7528 GitHub Issues\u3002" : "\u7f51\u7edc\u5f02\u5e38\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5\u6216\u6539\u7528 GitHub Issues\u3002", "error");
     });
   });
 })();

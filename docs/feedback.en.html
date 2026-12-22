@@ -53,25 +53,60 @@
       <a class="legal-back" href="en.html">← Back to home</a>
       <div class="legal-body">
       <h1>Feedback</h1>
-      <p>Yayaji runs fully offline and never uploads logs or diagnostics. Feedback is manual: you paste the details into a public page yourself.</p>
+      <p>Yayaji runs fully offline and never uploads logs or diagnostics. Feedback is manual: you add the details yourself.</p>
       <h2>Before you write</h2>
       <ul>
-        <li>App version: currently 1.0.0 (see "Profile → About" in the app).</li>
-        <li>Phone model and Android version, for example "Pixel 7 / Android 14".</li>
+        <li>App version: currently 1.0.0 (see “Profile → About” in the app).</li>
+        <li>Phone model and Android version, for example “Pixel 7 / Android 14”.</li>
         <li>When it happened and what you did; a reliable reproduction helps most.</li>
         <li>Screenshots or a screen recording (optional). Mask names, photos and birth dates first.</li>
       </ul>
       <h2>Main channel: GitHub Issues</h2>
-      <p>Please file reports on GitHub Issues so they can be tracked and answered: <a href="https://github.com/babydu/yayaji/issues" rel="noopener" target="_blank">https://github.com/babydu/yayaji/issues</a></p>
+      <p>Please file reports on GitHub Issues so they can be tracked and answered:<a href="https://github.com/babydu/yayaji/issues" rel="noopener" target="_blank">https://github.com/babydu/yayaji/issues</a></p>
       <p>If the link does not open, copy it and paste it into your browser:</p>
       <p class="feedback-copy"><code id="feedback-url">https://github.com/babydu/yayaji/issues</code><button class="btn btn-ghost" type="button" data-copy-target="#feedback-url" data-copy-done="Copied">Copy link</button></p>
       <h2>Email feedback</h2>
-      <p>You can also email <a href="mailto:yayaji@foxzzz.site">yayaji@foxzzz.site</a> directly; please include the version and phone model as well.</p>
+      <p>If you prefer not to post publicly, use the form below. It is sent only to our inbox and never shown on this site. Leave an email address if you would like a reply.</p>
+      <form class="feedback-form" id="feedback-form" novalidate>
+        <input class="feedback-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="form-row">
+          <label for="fb-name">Name (optional)</label>
+          <input id="fb-name" name="name" type="text" maxlength="40" autocomplete="name" placeholder="What should we call you?">
+        </div>
+        <div class="form-row">
+          <label for="fb-email">Email (optional, for replies)</label>
+          <input id="fb-email" name="email" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        </div>
+        <div class="form-row">
+          <label for="fb-type">Feedback type</label>
+          <select id="fb-type" name="type">
+            <option value="issue">Bug report</option>
+            <option value="idea">Feature request</option>
+            <option value="privacy">Privacy & data</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="fb-contact">Other contact (optional)</label>
+          <input id="fb-contact" name="contact" type="text" maxlength="120" placeholder="WeChat / QQ / Telegram, etc.">
+        </div>
+        <div class="form-row">
+          <label for="fb-message">Your feedback <span class="form-hint">5–2000 characters; include the app version and phone model</span></label>
+          <textarea id="fb-message" name="message" rows="7" maxlength="2000" required></textarea>
+          <p class="form-count" id="fb-count" aria-live="polite">0 / 2000</p>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="fb-submit">Send feedback</button>
+          <p class="form-status" id="fb-status" role="status" aria-live="polite"></p>
+        </div>
+        <p class="form-note">By submitting you agree that we may use this information only to handle your feedback. This channel is not for urgent or medical issues.</p>
+      </form>
+      <p>You can also email yayaji@foxzzz.site directly; please include the app version and phone model.</p>
       <p class="feedback-copy"><code id="feedback-mail">yayaji@foxzzz.site</code><button class="btn btn-ghost" type="button" data-copy-target="#feedback-mail" data-copy-done="Copied">Copy email</button></p>
       <h2>Please note</h2>
       <ul>
         <li>Issues are public. Do not post real names, photos, birth dates or addresses.</li>
-        <li>The app has no network upload logic; whatever you paste is the only thing made public.</li>
+        <li>The app has no network upload logic; form content goes only to the Yayaji feedback inbox and is never published.</li>
       </ul>
 <script>
 (function () {
@@ -112,6 +147,90 @@
         fallback();
         flash();
       }
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var form = document.getElementById("feedback-form");
+  if (!form) return;
+  var api = "https://piaoju.foxzzz.site/api/yayaji-feedback.php";
+  var statusEl = document.getElementById("fb-status");
+  var submitEl = document.getElementById("fb-submit");
+  var messageEl = document.getElementById("fb-message");
+  var countEl = document.getElementById("fb-count");
+  var openedAt = Date.now();
+
+  function setStatus(text, kind) {
+    statusEl.textContent = text;
+    statusEl.className = "form-status" + (kind ? " is-" + kind : "");
+  }
+
+  function updateCount() {
+    if (countEl && messageEl) {
+      countEl.textContent = messageEl.value.length + " / 2000";
+    }
+  }
+  if (messageEl) {
+    messageEl.addEventListener("input", updateCount);
+    updateCount();
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var data = {
+      name: form.elements.name.value.trim(),
+      email: form.elements.email.value.trim(),
+      type: form.elements.type.value,
+      contact: form.elements.contact.value.trim(),
+      message: messageEl.value.trim(),
+      lang: "en",
+      page: location.href,
+      website: form.elements.website.value,
+      elapsed_ms: Date.now() - openedAt
+    };
+    if (data.message.length < 5) {
+      setStatus("Please enter at least 5 characters.", "error");
+      messageEl.focus();
+      return;
+    }
+    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+      setStatus("That email address looks invalid.", "error");
+      return;
+    }
+    submitEl.disabled = true;
+    setStatus("Sending\u2026", "");
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 20000);
+    fetch(api, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+      signal: controller.signal
+    }).then(function (response) {
+      clearTimeout(timer);
+      return response.json().catch(function () {
+        return { ok: false, message: "Could not send. Please try again later or use GitHub Issues." };
+      }).then(function (body) {
+        return { status: response.status, body: body };
+      });
+    }).then(function (result) {
+      submitEl.disabled = false;
+      if (result.body && result.body.ok) {
+        form.reset();
+        updateCount();
+        setStatus("Received. Thank you for your feedback.", "ok");
+      } else if (result.status === 429) {
+        setStatus("Too many submissions. Please try again in ten minutes.", "error");
+      } else {
+        setStatus((result.body && result.body.message) || "Could not send. Please try again later or use GitHub Issues.", "error");
+      }
+    }).catch(function (error) {
+      clearTimeout(timer);
+      submitEl.disabled = false;
+      setStatus(error && error.name === "AbortError" ? "The request timed out. Check your connection or use GitHub Issues." : "Network error. Please try again later or use GitHub Issues.", "error");
     });
   });
 })();
