@@ -1,0 +1,88 @@
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: rsync docs/ → 站点根
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 准备 SSH（写私钥 + 校验主机指纹）
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_HOST_FINGERPRINT: ${{ secrets.DEPLOY_HOST_FINGERPRINT }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null
+          echo "私钥格式 OK"
+
+          ssh-keyscan -T 15 -t ed25519 "$DEPLOY_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          got="$(ssh-keygen -lf ~/.ssh/known_hosts | awk '{print $2}')"
+          echo "服务器 ed25519 指纹: $got"
+          if [ "$got" != "$DEPLOY_HOST_FINGERPRINT" ]; then
+            echo "::error::主机指纹不匹配，拒绝连接（期望 $DEPLOY_HOST_FINGERPRINT）"
+            exit 1
+          fi
+
+      - name: 同步 docs/ 到站点根（rsync --delete）
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          SSH_CMD="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+          rsync -az --delete --itemize-changes --no-owner --no-group --chmod=D755,F644 \
+            -e "$SSH_CMD" docs/ "$DEPLOY_USER@$DEPLOY_HOST:/"
+          echo "同步完成"
+
+      - name: 逐文件校验和比对（再次 dry-run，输出必须为空）
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          SSH_CMD="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+          diff_out="$(rsync -rlzc --delete --dry-run --itemize-changes --no-owner --no-group \
+            -e "$SSH_CMD" docs/ "$DEPLOY_USER@$DEPLOY_HOST:/")"
+          if [ -n "$diff_out" ]; then
+            echo "$diff_out"
+            echo "::error::远端内容与仓库 docs/ 不一致（见上方 itemize 输出）"
+            exit 1
+          fi
+          echo "校验通过：远端与仓库 docs/ 逐文件校验和一致（$(find docs -type f | wc -l) 个文件）"
+
+      - name: 冒烟测试（curl --resolve 直连服务器）
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          SITE_DOMAIN: ${{ secrets.SITE_DOMAIN }}
+        run: |
+          set -euo pipefail
+          fail=0
+          for p in / /zh-tw.html /en.html /version.json /llms.txt /robots.txt; do
+            code="$(curl -sS -o /dev/null -m 20 -w '%{http_code}' \
+              --resolve "$SITE_DOMAIN:443:$DEPLOY_HOST" "https://$SITE_DOMAIN$p")"
+            echo "$p -> $code"
+            [ "$code" = "200" ] || fail=1
+          done
+          [ "$fail" = "0" ] || { echo "::error::冒烟测试存在非 200 响应"; exit 1; }
