@@ -19,6 +19,9 @@ return [
     'from_name' => '芽芽记官网',
     'to' => 'REPLACE_WITH_RECEIVER',
     'subject_prefix' => '[芽芽记反馈]',
+    // 仅当直连来源是可信反代时才采信 X-Forwarded-For；留空则只用 REMOTE_ADDR。
+    'trusted_proxies' => [],
+    'trusted_proxy_hops' => 1,
     'allowed_origins' => [
         'https://yayaji.foxzzz.site',
         'https://www.yayaji.foxzzz.site',

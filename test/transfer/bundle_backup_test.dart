@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive_io.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yayaji/data/attachment/attachment_store.dart';
 import 'package:yayaji/data/categories.dart';
@@ -150,5 +151,40 @@ void main() {
     expect(report.legacy, isFalse);
     expect(report.entries, src.state.totalEntries);
     expect(dst.state.totalEntries, src.state.totalEntries);
+  });
+
+  test('zip 路径穿越条目被拒绝，原数据不动', () async {
+    final tmp = await Directory.systemTemp.createTemp('yayaji-bundle-traversal');
+    addTearDown(() => tmp.delete(recursive: true));
+
+    final env = await envAt(tmp.path, 'only', now: now);
+    addTearDown(env.dispose);
+    final before = env.state.totalEntries;
+
+    final zip = File('${tmp.path}/traversal.zip');
+    final encoder = ZipFileEncoder();
+    encoder.create(zip.path);
+    encoder.addFile(
+      File('${tmp.path}/payload.json')
+        ..writeAsStringSync('{"format":"yayaji.export","schemaVersion":1}'),
+      'files/../../escaped.json',
+    );
+    await encoder.close();
+
+    await expectLater(
+      env.state.importBackupFile(zip.path),
+      throwsA(isA<BackupException>()),
+    );
+    expect(env.state.totalEntries, before);
+    expect(File('${tmp.path}/escaped.json').existsSync(), isFalse);
+  });
+
+  test('manifest 里的附件/头像路径带 .. 或绝对路径时不会被还原', () {
+    expect(BackupService.isBundleFileRef('files/attachments/a.jpg'), isTrue);
+    expect(BackupService.isBundleFileRef('files/../secret.txt'), isFalse);
+    expect(BackupService.isBundleFileRef('files/../../secret.txt'), isFalse);
+    expect(BackupService.isBundleFileRef('/secret.txt'), isFalse);
+    expect(BackupService.isBundleFileRef('secret.txt'), isFalse);
+    expect(BackupService.isBundleFileRef('files\\..\\secret.txt'), isFalse);
   });
 }

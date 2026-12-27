@@ -77,7 +77,7 @@ if (!isset($langLabels[$lang])) {
     $lang = 'zh-CN';
 }
 
-$ip = client_ip();
+$ip = client_ip($config);
 if (!allow_request($ip)) {
     respond(429, false, '提交过于频繁，请十分钟后再试');
 }
@@ -210,10 +210,30 @@ function text_slice(string $value, int $length): string
     return function_exists('mb_substr') ? mb_substr($value, 0, $length, 'UTF-8') : substr($value, 0, $length);
 }
 
-function client_ip(): string
+/** 仅当直连来源是配置里的可信反代时才采信 X-Forwarded-For，否则用 REMOTE_ADDR。 */
+function client_ip(array $config = []): string
 {
-    $forwarded = (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
-    $candidate = $forwarded !== '' ? trim(explode(',', $forwarded)[0]) : (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $remote = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $trusted = $config['trusted_proxies'] ?? [];
+    if (!is_array($trusted) || !in_array($remote, $trusted, true)) {
+        return filter_var($remote, FILTER_VALIDATE_IP) ? $remote : 'unknown';
+    }
+
+    // 从右往左剥离 hops 个可信代理（含直连 REMOTE_ADDR），
+    // 任一层不可信或跳数不足则退回 REMOTE_ADDR，不采信伪造链首。
+    $chain = array_values(array_filter(
+        array_map('trim', explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))),
+        static fn (string $item): bool => $item !== ''
+    ));
+    $hops = max(1, (int)($config['trusted_proxy_hops'] ?? 1));
+    $hop = $remote;
+    for ($i = 0; $i < $hops; $i++) {
+        if ($hop === null || !in_array($hop, $trusted, true)) {
+            return filter_var($remote, FILTER_VALIDATE_IP) ? $remote : 'unknown';
+        }
+        $hop = $chain === [] ? null : array_pop($chain);
+    }
+    $candidate = $hop === null ? $remote : $hop;
     return filter_var($candidate, FILTER_VALIDATE_IP) ? $candidate : 'unknown';
 }
 

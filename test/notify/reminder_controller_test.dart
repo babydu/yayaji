@@ -235,4 +235,26 @@ void main() {
     await controller.tick();
     expect(fake.alerts.length, 2, reason: '改成每天后，周四应提醒');
   });
+
+  test('自定义提醒通知 id 与规则 id 绑定，不受启停和排序影响', () {
+    const a = 'r-daily';
+    const b = 'r-interval';
+    expect(customReminderNotificationId(a), customReminderNotificationId(a));
+    expect(
+      customReminderNotificationId(a),
+      isNot(customReminderNotificationId(b)),
+    );
+    expect(
+      customReminderNotificationId(a),
+      greaterThanOrEqualTo(kCustomReminderIdBase),
+    );
+    expect(
+      customReminderNotificationId(a),
+      lessThan(kCustomReminderIdBase + kCustomReminderIdSpan),
+    );
+    expect(
+      customReminderNotificationId('x'),
+      isNot(customReminderNotificationId('y')),
+    );
+  });
 }

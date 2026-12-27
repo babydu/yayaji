@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yayaji/data/categories.dart';
 import 'package:yayaji/data/dao/milestone_dao.dart';
+import 'package:yayaji/data/models/baby.dart';
 
 import '../helpers/test_env.dart';
 
@@ -43,5 +44,45 @@ void main() {
     final again = await env.state.clearSampleData();
     expect(again, 0);
     expect(env.state.totalEntries, 0);
+  });
+
+  test('清除示例与移除头像都保留预产期与自定义配色', () async {
+    final env = await createTestEnv();
+    addTearDown(env.dispose);
+    final state = env.state;
+    final baby = state.baby!;
+    await state.updateBaby(
+      Baby(
+        id: baby.id,
+        name: baby.name,
+        gender: baby.gender,
+        birth: baby.birth,
+        dueDate: '2026-01-10',
+        avatarPath: baby.avatarPath,
+        color: '#123456',
+        sortOrder: baby.sortOrder,
+      ),
+    );
+
+    await state.clearSampleData();
+    expect(state.baby!.dueDate, '2026-01-10');
+    expect(state.baby!.color, '#123456');
+    expect(state.baby!.avatarPath, isEmpty);
+
+    await state.updateBaby(
+      Baby(
+        id: state.baby!.id,
+        name: state.baby!.name,
+        gender: state.baby!.gender,
+        birth: state.baby!.birth,
+        dueDate: state.baby!.dueDate,
+        avatarPath: 'avatars/fake.jpg',
+        color: state.baby!.color,
+        sortOrder: state.baby!.sortOrder,
+      ),
+    );
+    await state.removeBabyAvatar(state.baby!);
+    expect(state.baby!.dueDate, '2026-01-10');
+    expect(state.baby!.color, '#123456');
   });
 }

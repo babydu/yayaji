@@ -1,4 +1,4 @@
-# CNB → GitHub 自动同步
+# CNB 质量门禁 + CNB → GitHub 自动同步
 # 凭据由密钥仓库文件注入（GIT_USERNAME / GIT_PASSWORD）
 # 自定义事件必须以 api_trigger_ / web_trigger_ 开头
 main:
@@ -37,3 +37,34 @@ main:
           options:
             event: api_trigger_sync_github
             sync: true
+
+  pull_request:
+    - name: quality gate
+      docker:
+        image: debian:bookworm-slim
+      env:
+        FLUTTER_VERSION: 3.13.9
+        FLUTTER_HASH: b6bc6f93423488c67110e0fe56523cd2260f3a4c379ed015cd1c7fab66362739
+        FLUTTER_SDK: /opt/flutter
+        FLUTTER_HOME: /opt/flutter
+        PUB_CACHE: /opt/pub-cache
+        PATH: /opt/flutter/bin:/usr/local/bin:/usr/bin:/bin
+      stages:
+        - name: install flutter sdk
+          script: |
+            set -eu
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends ca-certificates curl xz-utils git python3 libglu1-mesa
+            mkdir -p "$FLUTTER_SDK" "$PUB_CACHE" "$FLUTTER_SDK/bin/cache"
+            curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" -o /tmp/flutter.tar.xz
+            echo "$FLUTTER_HASH  /tmp/flutter.tar.xz" | sha256sum -c -
+            tar -xf /tmp/flutter.tar.xz -C /opt
+            git config --global --add safe.directory "$FLUTTER_SDK"
+            flutter --version
+            flutter pub get
+        - name: flutter analyze
+          script: flutter analyze
+        - name: flutter test
+          script: flutter test --reporter compact
+        - name: version consistency
+          script: python3 scripts/check_version_consistency.py
