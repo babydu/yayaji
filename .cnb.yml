@@ -4,10 +4,10 @@
 main:
   api_trigger_sync_github:
     - name: sync to github
-      imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/github.yml
       stages:
         - name: sync to github
           image: tencentcom/git-sync
+          imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/github.yml
           settings:
             target_url: https://github.com/babydu/yayaji.git
             auth_type: https
@@ -18,10 +18,10 @@ main:
 
   web_trigger_sync_github:
     - name: sync to github
-      imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/github.yml
       stages:
         - name: sync to github
           image: tencentcom/git-sync
+          imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/github.yml
           settings:
             target_url: https://github.com/babydu/yayaji.git
             auth_type: https
