@@ -37,3 +37,23 @@ main:
           options:
             event: api_trigger_sync_github
             sync: true
+
+# NPC 事件：使用自定义模型 kimi-k3.2-flash
+$:
+  issue.comment@npc:
+    - docker:
+        image: cnbcool/default-npc:latest
+      stages:
+        - name: npc go
+          type: npc:go
+          options:
+            model: kimi-k3.2-flash
+
+  pull_request.comment@npc:
+    - docker:
+        image: cnbcool/default-npc:latest
+      stages:
+        - name: npc go
+          type: npc:go
+          options:
+            model: kimi-k3.2-flash
