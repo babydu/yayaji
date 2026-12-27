@@ -2,7 +2,8 @@
 # 凭据由密钥仓库文件注入（GIT_USERNAME / GIT_PASSWORD）
 # 自定义事件必须以 api_trigger_ / web_trigger_ 开头
 .quality_gate_stages: &quality_gate_stages
-  - name: install flutter sdk
+  - &stage_flutter_sdk
+    name: install flutter sdk
     script: |
       set -eu
       apt-get update -qq
@@ -16,7 +17,8 @@
       git config --global --add safe.directory "$FLUTTER_SDK"
       flutter --version
       flutter pub get
-  - name: install golden fonts
+  - &stage_golden_fonts
+    name: install golden fonts
     script: |
       set -eu
       mkdir -p "$HOME/.local/share/fonts" "$HOME/flutter-sdk/flutter/bin/cache/artifacts/material_fonts"
@@ -25,11 +27,14 @@
         echo "$FONT_HASH  $HOME/.local/share/fonts/微软正黑体.ttf" | sha256sum -c -
       fi
       cp "$FLUTTER_SDK/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf" "$HOME/flutter-sdk/flutter/bin/cache/artifacts/material_fonts/"
-  - name: flutter analyze
+  - &stage_flutter_analyze
+    name: flutter analyze
     script: flutter analyze
-  - name: flutter test
+  - &stage_flutter_test
+    name: flutter test
     script: flutter test --reporter compact
-  - name: version consistency
+  - &stage_version_consistency
+    name: version consistency
     script: python3 scripts/check_version_consistency.py
 
 .quality_gate_settings: &quality_gate_settings
@@ -83,7 +88,11 @@ main:
     - name: quality gate
       <<: *quality_gate_settings
       stages:
-        - <<: *quality_gate_stages
+        - *stage_flutter_sdk
+        - *stage_golden_fonts
+        - *stage_flutter_analyze
+        - *stage_flutter_test
+        - *stage_version_consistency
         - name: sync to github
           type: cnb:apply
           options:
@@ -94,3 +103,31 @@ main:
     - name: quality gate
       <<: *quality_gate_settings
       stages: *quality_gate_stages
+
+# NPC 事件：自定义角色「专家」使用 kimi-k3.2-flash
+$:
+  issue.comment@npc:
+    - docker:
+        image: cnbcool/default-npc:latest
+      stages:
+        - name: npc go
+          type: npc:go
+          options:
+            model: kimi-k3.2-flash
+            contextWindow: 1m
+            maxTokens: 64k
+            thinkingLevel: medium
+            supportImage: true
+
+  pull_request.comment@npc:
+    - docker:
+        image: cnbcool/default-npc:latest
+      stages:
+        - name: npc go
+          type: npc:go
+          options:
+            model: kimi-k3.2-flash
+            contextWindow: 1m
+            maxTokens: 64k
+            thinkingLevel: medium
+            supportImage: true
