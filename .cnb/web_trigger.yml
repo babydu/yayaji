@@ -2,7 +2,7 @@ branch:
   - buttons:
       - name: 同步到 GitHub
         description: 手动触发一次 CNB → GitHub 同步
-        event: web_trigger_sync-github
+        event: web_trigger_sync_github
         permissions:
           roles:
             - owner

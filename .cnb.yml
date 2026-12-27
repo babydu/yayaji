@@ -1,7 +1,7 @@
 # CNB → GitHub 自动同步
 # 凭据放在密钥仓库文件中（GIT_USERNAME / GIT_PASSWORD），由 imports 注入。
 # 自定义事件必须以 api_trigger 开头；web_trigger 用于页面一键触发按钮。
-api_trigger_sync-github:
+api_trigger_sync_github:
   imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/github.yml
   stages:
     - name: sync to github
@@ -14,7 +14,7 @@ api_trigger_sync-github:
         sync_mode: push
         push_tags: true
 
-web_trigger_sync-github:
+web_trigger_sync_github:
   imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/github.yml
   stages:
     - name: sync to github
