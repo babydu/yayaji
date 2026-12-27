@@ -43,11 +43,14 @@ main:
       docker:
         image: debian:bookworm-slim
       env:
-        FLUTTER_VERSION: 3.13.9
-        FLUTTER_HASH: b6bc6f93423488c67110e0fe56523cd2260f3a4c379ed015cd1c7fab66362739
+        FLUTTER_VERSION: 3.47.9
+        FLUTTER_HASH: 25ed8c3c29d51a7353f2a944310b478af8214920639524b19c50a19e6c044c5a
         FLUTTER_SDK: /opt/flutter
         FLUTTER_HOME: /opt/flutter
         PUB_CACHE: /opt/pub-cache
+        HOME: /root
+        FONT_URL: https://raw.githubusercontent.com/lenyi/Microsoft/master/libs/MicrosoftJhengHei.ttf
+        FONT_HASH: 03a01753d6916c13bb2d2d159ba6f858949d191059b588f143fd589bf394d101
         PATH: /opt/flutter/bin:/usr/local/bin:/usr/bin:/bin
       stages:
         - name: install flutter sdk
@@ -62,6 +65,13 @@ main:
             git config --global --add safe.directory "$FLUTTER_SDK"
             flutter --version
             flutter pub get
+        - name: install golden fonts
+          script: |
+            set -eu
+            mkdir -p "$HOME/.local/share/fonts" "$HOME/flutter-sdk/flutter/bin/cache/artifacts/material_fonts"
+            curl -fsSL "$FONT_URL" -o "$HOME/.local/share/fonts/微软正黑体.ttf"
+            echo "$FONT_HASH  $HOME/.local/share/fonts/微软正黑体.ttf" | sha256sum -c -
+            cp "$FLUTTER_SDK/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf" "$HOME/flutter-sdk/flutter/bin/cache/artifacts/material_fonts/"
         - name: flutter analyze
           script: flutter analyze
         - name: flutter test

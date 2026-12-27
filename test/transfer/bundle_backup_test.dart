@@ -180,11 +180,14 @@ void main() {
   });
 
   test('manifest 里的附件/头像路径带 .. 或绝对路径时不会被还原', () {
-    expect(BackupService.isBundleFileRef('files/attachments/a.jpg'), isTrue);
-    expect(BackupService.isBundleFileRef('files/../secret.txt'), isFalse);
-    expect(BackupService.isBundleFileRef('files/../../secret.txt'), isFalse);
+    expect(BackupService.isBundleFileRef('attachments/import-1/a.jpg'), isTrue);
+    expect(BackupService.isBundleFileRef('avatars/import-1.png'), isTrue);
+    expect(BackupService.isBundleFileRef('attachments/../secret.txt'), isFalse);
+    expect(BackupService.isBundleFileRef('attachments/../../secret.txt'), isFalse);
     expect(BackupService.isBundleFileRef('/secret.txt'), isFalse);
     expect(BackupService.isBundleFileRef('secret.txt'), isFalse);
-    expect(BackupService.isBundleFileRef('files\\..\\secret.txt'), isFalse);
+    expect(BackupService.isBundleFileRef('files/attachments/a.jpg'), isFalse);
+    expect(BackupService.isBundleFileRef('backup.json'), isFalse);
+    expect(BackupService.isBundleFileRef('attachments\\..\\secret.txt'), isFalse);
   });
 }

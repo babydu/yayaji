@@ -1125,15 +1125,18 @@ class BackupService {
     return _RestoredAvatars(items, restored, missingNames);
   }
 
-  /// 只接受 `files/` 下的相对路径，拒绝绝对路径与 `..`，
-  /// 防止 manifest 里的路径拼出临时解压目录之外。
+  /// manifest 中的路径是 `files/` 内的相对路径，只接受 `attachments/` 或 `avatars/`
+  /// 下的普通文件，拒绝绝对路径与 `..`，防止拼出临时解压目录之外。
   @visibleForTesting
   static bool isBundleFileRef(String path) {
     if (path.isEmpty || path.startsWith('/') || path.contains('\\')) return false;
     final normalized = p.posix.normalize(path);
-    if (normalized == '..' || normalized.startsWith('../')) return false;
-    return normalized.startsWith('$kBundleFilesDir/') &&
-        !normalized.split('/').contains('..');
+    if (normalized == '.' || normalized == '..' || normalized.startsWith('../')) {
+      return false;
+    }
+    final parts = normalized.split('/');
+    if (parts.contains('..')) return false;
+    return (parts[0] == 'attachments' || parts[0] == 'avatars') && parts.length > 1;
   }
 
   static String _safeExt(String path) {
