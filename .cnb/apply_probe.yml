@@ -1,7 +1,0 @@
-main:
-  api_trigger_sync-github:
-  - imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/github.yml
-    stages:
-    - image: alpine:3.20
-      name: check
-      script: echo OK
