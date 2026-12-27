@@ -1,0 +1,25 @@
+# CNB → GitHub 自动同步
+# 凭据放在密钥仓库文件中（GIT_USERNAME / GIT_PASSWORD），由 imports 注入。
+sync-github:
+  imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/github.yml
+  stages:
+    - name: sync to github
+      image: tencentcom/git-sync
+      settings:
+        target_url: https://github.com/babydu/yayaji.git
+        auth_type: https
+        username: ${GIT_USERNAME}
+        password: ${GIT_PASSWORD}
+        sync_mode: push
+        push_tags: true
+
+$:
+  push:
+    - ifModify:
+        - .cnb.yml
+      allowFailure: true
+      stages:
+        - name: check sync pipeline config
+          image: alpine:3.20
+          script: |
+            echo "同步配置已生效；请确保密钥仓库 foxzzz.site/yayaji-secrets 的 github.yml 已配置 GIT_USERNAME / GIT_PASSWORD"
