@@ -38,7 +38,7 @@ main:
             event: api_trigger_sync_github
             sync: true
 
-# NPC 事件：使用自定义模型 kimi-k3.2-flash
+# NPC 事件：自定义角色「专家」使用 kimi-k3.2-flash
 $:
   issue.comment@npc:
     - docker:
@@ -48,6 +48,9 @@ $:
           type: npc:go
           options:
             model: kimi-k3.2-flash
+            contextWindow: 1m
+            maxTokens: 64k
+            thinkingLevel: medium
             supportImage: true
 
   pull_request.comment@npc:
@@ -58,4 +61,7 @@ $:
           type: npc:go
           options:
             model: kimi-k3.2-flash
+            contextWindow: 1m
+            maxTokens: 64k
+            thinkingLevel: medium
             supportImage: true
