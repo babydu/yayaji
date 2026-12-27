@@ -262,11 +262,14 @@ function allow_request(string $ip): bool
         return false;
     }
     $dir = sys_get_temp_dir() . '/yayaji-feedback';
+    if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
+        return false;
+    }
     $file = $dir . '/' . sha1($ip) . '.json';
     $now = time();
     $handle = @fopen($file, 'c+');
     if ($handle === false) {
-        return true;
+        return false;
     }
     $allowed = true;
     if (flock($handle, LOCK_EX)) {
