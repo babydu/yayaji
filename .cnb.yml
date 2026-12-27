@@ -48,6 +48,7 @@ $:
           type: npc:go
           options:
             model: kimi-k3.2-flash
+            supportImage: true
 
   pull_request.comment@npc:
     - docker:
@@ -57,3 +58,4 @@ $:
           type: npc:go
           options:
             model: kimi-k3.2-flash
+            supportImage: true
