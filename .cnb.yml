@@ -30,14 +30,10 @@ main:
             sync_mode: push
             push_tags: true
 
-$:
   push:
-    - ifModify:
-        - .cnb.yml
-        - .cnb/web_trigger.yml
-      allowFailure: true
-      stages:
-        - name: check sync pipeline config
-          image: alpine:3.20
-          script: |
-            echo "同步配置已生效；请确保密钥仓库 foxzzz.site/yayaji-secrets 的 github.yml 已配置 GIT_USERNAME / GIT_PASSWORD"
+    - stages:
+        - name: sync to github
+          type: cnb:apply
+          options:
+            event: api_trigger_sync_github
+            sync: true
