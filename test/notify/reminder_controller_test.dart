@@ -257,4 +257,13 @@ void main() {
       isNot(customReminderNotificationId('y')),
     );
   });
+
+  test('12 条真实格式的规则 id 通知 id 两两不碰撞', () {
+    final ids = [
+      for (var i = 0; i < 12; i++)
+        'r${1760000000000 + i * 7919}${String.fromCharCodes([97 + i % 26, 97 + (i * 7) % 26])}',
+    ];
+    final notificationIds = ids.map(customReminderNotificationId).toSet();
+    expect(notificationIds.length, ids.length);
+  });
 }

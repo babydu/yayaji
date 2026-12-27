@@ -12,7 +12,7 @@ const int kTimerNotificationId = 20301;
 
 /// 自定义提醒按规则 id 的稳定哈希映射，避免启停/重排规则后通知 ID 串位。
 const int kCustomReminderIdBase = 20500;
-const int kCustomReminderIdSpan = 1000;
+const int kCustomReminderIdSpan = 10000;
 
 int customReminderNotificationId(String ruleId) {
   var hash = 0;

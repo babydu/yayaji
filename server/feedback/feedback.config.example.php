@@ -6,7 +6,8 @@
  *   - 与本文件同目录的 feedback.config.php，或
  *   - 站点根目录（网站 index 的上一级）的 yayaji-feedback.config.php
  * 也可以改用环境变量 FEEDBACK_SMTP_HOST / FEEDBACK_SMTP_PORT / FEEDBACK_SMTP_SECURE /
- * FEEDBACK_SMTP_USER / FEEDBACK_SMTP_PASS / FEEDBACK_FROM / FEEDBACK_FROM_NAME / FEEDBACK_TO。
+ * FEEDBACK_SMTP_USER / FEEDBACK_SMTP_PASS / FEEDBACK_FROM / FEEDBACK_FROM_NAME / FEEDBACK_TO，
+ * 以及 FEEDBACK_TRUSTED_PROXIES（逗号分隔 IP）/ FEEDBACK_TRUSTED_PROXY_HOPS。
  */
 
 return [
@@ -20,6 +21,7 @@ return [
     'to' => 'REPLACE_WITH_RECEIVER',
     'subject_prefix' => '[芽芽记反馈]',
     // 仅当直连来源是可信反代时才采信 X-Forwarded-For；留空则只用 REMOTE_ADDR。
+    // 有 CDN/反代时填其出口 IP（不支持 CIDR/域名），hops 为从右往左剥离的可信层数（含直连代理）。
     'trusted_proxies' => [],
     'trusted_proxy_hops' => 1,
     'allowed_origins' => [
