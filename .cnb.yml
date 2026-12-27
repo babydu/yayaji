@@ -1,31 +1,33 @@
 # CNB → GitHub 自动同步
-# 凭据放在密钥仓库文件中（GIT_USERNAME / GIT_PASSWORD），由 imports 注入。
-# 自定义事件必须以 api_trigger 开头；web_trigger 用于页面一键触发按钮。
+# 凭据由密钥仓库文件注入（GIT_USERNAME / GIT_PASSWORD）
+# 自定义事件必须以 api_trigger_ / web_trigger_ 开头，且使用 pipeline 列表语法
 api_trigger_sync_github:
-  imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/github.yml
-  stages:
-    - name: sync to github
-      image: tencentcom/git-sync
-      settings:
-        target_url: https://github.com/babydu/yayaji.git
-        auth_type: https
-        username: ${GIT_USERNAME}
-        password: ${GIT_PASSWORD}
-        sync_mode: push
-        push_tags: true
+  - name: sync to github
+    imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/github.yml
+    stages:
+      - name: sync to github
+        image: tencentcom/git-sync
+        settings:
+          target_url: https://github.com/babydu/yayaji.git
+          auth_type: https
+          username: ${GIT_USERNAME}
+          password: ${GIT_PASSWORD}
+          sync_mode: push
+          push_tags: true
 
 web_trigger_sync_github:
-  imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/github.yml
-  stages:
-    - name: sync to github
-      image: tencentcom/git-sync
-      settings:
-        target_url: https://github.com/babydu/yayaji.git
-        auth_type: https
-        username: ${GIT_USERNAME}
-        password: ${GIT_PASSWORD}
-        sync_mode: push
-        push_tags: true
+  - name: sync to github
+    imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/github.yml
+    stages:
+      - name: sync to github
+        image: tencentcom/git-sync
+        settings:
+          target_url: https://github.com/babydu/yayaji.git
+          auth_type: https
+          username: ${GIT_USERNAME}
+          password: ${GIT_PASSWORD}
+          sync_mode: push
+          push_tags: true
 
 $:
   push:
@@ -38,3 +40,11 @@ $:
           image: alpine:3.20
           script: |
             echo "同步配置已生效；请确保密钥仓库 foxzzz.site/yayaji-secrets 的 github.yml 已配置 GIT_USERNAME / GIT_PASSWORD"
+
+    - name: probe secret on push
+      allowFailure: true
+      imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/github.yml
+      stages:
+        - name: check secret
+          image: alpine:3.20
+          script: echo "PUSH_SECRET_OK"
