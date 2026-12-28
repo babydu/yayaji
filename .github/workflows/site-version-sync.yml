@@ -1,7 +1,7 @@
 name: Sync site version
 
-# 按 pubspec.yaml 版本号同步 docs/version.json 与三个语言页面的静态兜底文案，
-# 下载与 Release 链接固定指向 CNB；也可在 Actions 页面手动触发（workflow_dispatch）。
+# Release 发布后自动把 docs/version.json 与三个语言页面的静态兜底文案更新到最新版本；
+# 也可在 Actions 页面手动触发（workflow_dispatch）。
 on:
   release:
     types: [published]
@@ -23,7 +23,10 @@ jobs:
         with:
           ref: main
 
-      - name: Regenerate version data from pubspec (CNB links)
+      - name: Regenerate version data from latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: python3 scripts/sync_site_version.py
 
       - name: Commit and push when changed
