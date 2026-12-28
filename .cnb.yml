@@ -106,6 +106,38 @@ main:
       <<: *quality_gate_settings
       stages: *quality_gate_stages
 
+# 推送 v* Tag 时创建或更新 Release 元信息。
+# release 签名材料在仓库外，APK 由本地 scripts/build_release.sh 构建后经
+# scripts/publish_cnb_release.py（CNB OpenAPI）上传；这里用 overlying: true
+# 只更新 Release，不会先删后建，避免把已上传的 APK 附件删掉。
+v*:
+  tag_push:
+    - name: release metadata
+      runner:
+        cpus: 2
+      docker:
+        image: debian:bookworm-slim
+      stages:
+        - name: generate release notes
+          script: |
+            set -eu
+            TAG="$CNB_BRANCH"
+            VERSION="${TAG#v}"
+            APK="yayaji-${VERSION}-arm64-v8a-release.apk"
+            cat > RELEASE_NOTES.md <<EOF
+            芽芽记 Yayaji ${TAG}
+
+            - Android arm64-v8a 安装包：\`${APK}\`
+            - 下载：https://cnb.cool/foxzzz.site/yayaji/-/releases/download/${TAG}/${APK}
+            - 版本页：https://cnb.cool/foxzzz.site/yayaji/-/releases/tag/${TAG}
+            EOF
+        - name: create or update release
+          type: git:release
+          options:
+            overlying: true
+            title: "芽芽记 $CNB_BRANCH"
+            descriptionFromFile: RELEASE_NOTES.md
+
 # NPC 事件：自定义角色「专家」使用 kimi-k3.2-flash
 $:
   issue.comment@npc:

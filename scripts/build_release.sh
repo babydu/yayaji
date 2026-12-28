@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 构建正式签名产物，按统一命名复制到 dist/ 并打印校验值。
+# 构建正式签名产物，按统一命名复制到 dist/，打印校验值并自动上传到 CNB Release。
 #
 # 用法：
 #   FLUTTER=/path/to/flutter scripts/build_release.sh
@@ -7,6 +7,10 @@
 # 产物：
 #   dist/yayaji-<version>-arm64-v8a-release.apk
 #   dist/yayaji-<version>-release.aab
+#
+# 构建完成后会调用 scripts/publish_cnb_release.py，用本机 CNB 令牌
+#（CNB_TOKEN 或 ~/.cnb/token）创建/更新 v<version> Release 并上传 APK 附件。
+# 只构建不上传时设置 SKIP_CNB_UPLOAD=1。
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -42,3 +46,11 @@ for file in "$APK" "$AAB"; do
   echo "  bytes:  $bytes"
   echo "  sha256: $sha"
 done
+
+if [ "${SKIP_CNB_UPLOAD:-0}" = "1" ]; then
+  echo
+  echo "已跳过 CNB Release 上传（SKIP_CNB_UPLOAD=1）"
+else
+  echo
+  python3 scripts/publish_cnb_release.py --version "$VERSION" --apk "$APK"
+fi

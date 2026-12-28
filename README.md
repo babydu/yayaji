@@ -8,7 +8,7 @@
 
 > 官网：[https://yayaji.foxzzz.site/](https://yayaji.foxzzz.site/)（[繁體中文](https://yayaji.foxzzz.site/zh-tw.html) · [English](https://yayaji.foxzzz.site/en.html)）· 产品介绍、真实截图、升级路线与下载入口。
 
-发布包在 [GitHub Releases](https://github.com/babydu/yayaji/releases) 下载，资产名形如 `yayaji-1.0.0-arm64-v8a-release.apk`。
+发布包在 [CNB Releases](https://cnb.cool/foxzzz.site/yayaji/-/releases) 下载，资产名形如 `yayaji-1.0.0-arm64-v8a-release.apk`。
 
 > **升级说明（1.0.0）**：应用 ID 改为 `site.foxzzz.yayaji`，与之前安装的旧包不是同一个应用，系统不会覆盖升级，旧包私有目录里的数据也不会迁移。备份格式同时改名，**旧格式备份不再支持导入**；换包后需要重新导出 / 导入备份。
 

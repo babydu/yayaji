@@ -1,103 +1,79 @@
 #!/usr/bin/env python3
-"""从 GitHub 最新 Release 生成 docs/version.json，并同步三个语言页面的静态兜底文案。
+"""按 pubspec.yaml 版本号生成 docs/version.json，并同步站点静态兜底文案。
+
+下载地址固定拼成 CNB Release 的稳定链接：
+    https://cnb.cool/<repo>/-/releases/download/<tag>/<apk_name>
+不再调用 GitHub API，也不会写入 GitHub 下载地址或临时签名地址（asset.cnb.cool）。
 
 用法：
-    GH_TOKEN=xxx python3 scripts/sync_site_version.py
+    python3 scripts/sync_site_version.py
 
 环境变量：
-    GH_TOKEN / GITHUB_TOKEN  访问 GitHub API 的令牌（workflow 里用内置 token）
-    GITHUB_REPOSITORY        owner/repo，默认 babydu/yayaji
+    CNB_REPO    CNB 仓库 slug，默认 foxzzz.site/yayaji
 """
 
 import json
 import os
 import re
 import sys
-import urllib.error
-import urllib.request
+from datetime import date
 from pathlib import Path
 
-REPO = os.environ.get("GITHUB_REPOSITORY", "babydu/yayaji")
-API = "https://api.github.com"
-DOCS = Path(__file__).resolve().parent.parent / "docs"
+REPO = os.environ.get("CNB_REPO", "foxzzz.site/yayaji")
+WEB_BASE = "https://cnb.cool"
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
 VERSION_FILE = DOCS / "version.json"
-PUBSPEC = Path(__file__).resolve().parent.parent / "pubspec.yaml"
+PUBSPEC = ROOT / "pubspec.yaml"
 PAGES = ["index.html", "zh-tw.html", "en.html"]
 LLMS_TXT = DOCS / "llms.txt"
 
 
-def pubspec_version_code() -> int | None:
-    """从 pubspec.yaml 的 `version: X.Y.Z+N` 取 versionCode（N）。
-
-    页面展示的是应用版本码（AAB / 应用内「关于」的 10000），
-    与 split-per-abi 产物按 ABI 加偏移后的 12000 不是同一个值。
-    """
+def pubspec_version() -> tuple[str, int]:
     if not PUBSPEC.exists():
-        return None
-    match = re.search(r"^version:\s*[\w.\-]+\+(\d+)\s*$", PUBSPEC.read_text(encoding="utf-8"), re.M)
-    return int(match.group(1)) if match else None
-
-
-def token() -> str:
-    value = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-    if not value:
-        sys.exit("缺少 GH_TOKEN / GITHUB_TOKEN 环境变量")
-    return value
-
-
-def latest_release() -> dict:
-    req = urllib.request.Request(
-        f"{API}/repos/{REPO}/releases/latest",
-        headers={
-            "Authorization": f"Bearer {token()}",
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "yayaji-site-version-sync",
-        },
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return json.load(resp)
-    except urllib.error.HTTPError as exc:
-        sys.exit(f"获取最新 Release 失败：HTTP {exc.code} {exc.read().decode('utf-8', 'ignore')}")
+        sys.exit("缺少 pubspec.yaml，无法确定版本号")
+    match = re.search(r"^version:\s*([\w.\-]+)\+(\d+)\s*$", PUBSPEC.read_text(encoding="utf-8"), re.M)
+    if not match:
+        sys.exit("pubspec.yaml 里没有形如 `version: 1.0.0+10000` 的版本号")
+    return match.group(1), int(match.group(2))
 
 
 def size_label(num_bytes: int) -> str:
     return f"{num_bytes / 1_000_000:.1f} MB"
 
 
-def build_payload(release: dict, previous: dict) -> dict:
-    tag = (release.get("tag_name") or "").strip()
-    if not tag:
-        sys.exit("Release 缺少 tag_name，无法确定版本号")
-    version = tag[1:] if tag[:1] in ("v", "V") else tag
-    published = (release.get("published_at") or "")[:10]
-
-    assets = [a for a in release.get("assets") or [] if (a.get("name") or "").lower().endswith(".apk")]
-    assets.sort(key=lambda a: a["name"])
-
-    if assets:
-        apk = assets[0]
-        apk_name = apk["name"]
-        apk_size = apk.get("size")
-        download_url = apk.get("browser_download_url")
+def build_payload(previous: dict) -> dict:
+    version, version_code = pubspec_version()
+    tag = f"v{version}"
+    default_apk = f"yayaji-{version}-arm64-v8a-release.apk"
+    if previous.get("version") == version and previous.get("apk_name"):
+        apk_name = previous["apk_name"]
     else:
-        # 没有 APK 资产时保留上一份记录，避免写入空链接把下载入口打坏。
-        print("注意：该 Release 没有 .apk 资产，沿用上一份 APK 信息")
-        apk_name = previous.get("apk_name")
-        apk_size = previous.get("apk_size_bytes")
-        download_url = previous.get("download_url")
+        apk_name = default_apk
+
+    apk_path = ROOT / "dist" / apk_name
+    if apk_path.exists():
+        apk_size = apk_path.stat().st_size
+    elif previous.get("apk_name") == apk_name and isinstance(previous.get("apk_size_bytes"), int):
+        apk_size = previous["apk_size_bytes"]
+    else:
+        apk_size = None
+
+    if previous.get("version") == version and previous.get("released_at"):
+        released_at = previous["released_at"]
+    else:
+        released_at = date.today().isoformat()
 
     return {
         "version": version,
-        "version_code": pubspec_version_code() or previous.get("version_code"),
+        "version_code": version_code,
         "tag": tag,
-        "released_at": published,
-        "release_url": release.get("html_url") or f"https://github.com/{REPO}/releases/tag/{tag}",
+        "released_at": released_at,
+        "release_url": f"{WEB_BASE}/{REPO}/-/releases/tag/{tag}",
         "apk_name": apk_name,
         "apk_size_bytes": apk_size,
         "apk_size_label": size_label(apk_size) if isinstance(apk_size, int) else previous.get("apk_size_label"),
-        "download_url": download_url,
+        "download_url": f"{WEB_BASE}/{REPO}/-/releases/download/{tag}/{apk_name}",
     }
 
 
@@ -124,7 +100,7 @@ def patch_html(html: str, data: dict) -> str:
             html,
         )
 
-    # JSON-LD 里的版本与下载地址同样跟着 Release 走。
+    # JSON-LD 里的版本与下载地址同样跟着版本走，始终指向 CNB。
     html = re.sub(r'("softwareVersion":\s*")[^"]*(")', lambda m: f"{m.group(1)}{version}{m.group(2)}", html)
     if data.get("download_url"):
         html = re.sub(
@@ -158,7 +134,7 @@ def patch_llms_txt(text: str, data: dict) -> str:
         )
     if data.get("release_url"):
         text = re.sub(
-            r"(下载：)https://github\.com/[^/]+/[^/]+/releases/tag/[^\s]+",
+            r"(下载：)https://[^\s]+",
             lambda m: f"{m.group(1)}{data['release_url']}",
             text,
         )
@@ -173,9 +149,9 @@ def main() -> None:
         except json.JSONDecodeError:
             print("警告：现有 version.json 不是合法 JSON，将重新生成")
 
-    data = build_payload(latest_release(), previous)
+    data = build_payload(previous)
     VERSION_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"已写入 docs/version.json：v{data['version']}（{data['released_at']}）")
+    print(f"已写入 docs/version.json：{data['tag']}（{data['released_at']}）")
 
     for name in PAGES:
         path = DOCS / name

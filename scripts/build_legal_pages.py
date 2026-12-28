@@ -205,7 +205,7 @@ def footer(cfg: dict, kind: str) -> str:
         <nav class="footer-links" aria-label="{cfg["footer_aria"]}">
 {legal_links}
           <a href="https://github.com/babydu/yayaji" rel="noopener">GitHub</a>
-          <a href="https://github.com/babydu/yayaji/releases" rel="noopener">Releases</a>
+          <a href="https://cnb.cool/foxzzz.site/yayaji/-/releases" rel="noopener">Releases</a>
           <a href="https://github.com/babydu/yayaji/blob/main/LICENSE" rel="noopener">MIT</a>
 {lang_links}
         </nav>

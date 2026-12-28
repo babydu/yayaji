@@ -8,7 +8,7 @@ Current version: **1.0.0** (`versionCode 10000`, Android arm64-v8a)
 
 > Website: [https://yayaji.foxzzz.site/](https://yayaji.foxzzz.site/) ([繁體中文](https://yayaji.foxzzz.site/zh-tw.html) · [English](https://yayaji.foxzzz.site/en.html)) — product overview, real screenshots, roadmap and download.
 
-Download the APK from [GitHub Releases](https://github.com/babydu/yayaji/releases). The asset is named like `yayaji-1.0.0-arm64-v8a-release.apk`.
+Download the APK from [CNB Releases](https://cnb.cool/foxzzz.site/yayaji/-/releases). The asset is named like `yayaji-1.0.0-arm64-v8a-release.apk`.
 
 > **Upgrading to 1.0.0**: the application ID is now `site.foxzzz.yayaji`, so this build is a different app from earlier installs. Android will not upgrade over the old package and the old app's private data is not migrated. The backup format was renamed as well and **old-format backups are no longer supported**; after switching packages, export and import a backup again.
 
