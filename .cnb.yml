@@ -38,6 +38,8 @@
     script: python3 scripts/check_version_consistency.py
 
 .quality_gate_settings: &quality_gate_settings
+  runner:
+    cpus: 2
   docker:
     image: debian:bookworm-slim
     volumes:
@@ -107,7 +109,9 @@ main:
 # NPC 事件：自定义角色「专家」使用 kimi-k3.2-flash
 $:
   issue.comment@npc:
-    - docker:
+    - runner:
+        cpus: 2
+      docker:
         image: cnbcool/default-npc:latest
       stages:
         - name: npc go
@@ -120,7 +124,9 @@ $:
             supportImage: true
 
   pull_request.comment@npc:
-    - docker:
+    - runner:
+        cpus: 2
+      docker:
         image: cnbcool/default-npc:latest
       stages:
         - name: npc go
