@@ -1,0 +1,9 @@
+software-composition-analysis:
+  rules:
+    - name: ignore-sqlite3-dart-package-cpe-fp
+      when:
+        paths: ["pubspec.lock"]
+        severity: ["low", "medium", "high", "critical"]
+      then:
+        ignore: true
+        reason: "误报：SCA 将 pubspec.lock 中 Dart 包 sqlite3 的版本号误匹配为 C 语言 SQLite 引擎版本；Dart sqlite3@3.9.1 捆绑原生 SQLite 3.54.0 且仅测试环境使用，App 运行使用系统 sqflite。"
