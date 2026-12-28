@@ -153,6 +153,32 @@ void main() {
     expect(dst.state.totalEntries, src.state.totalEntries);
   });
 
+  test('zip 使用盘符绕过的条目也被拒绝，原数据不动', () async {
+    final tmp = await Directory.systemTemp.createTemp('yayaji-bundle-drive');
+    addTearDown(() => tmp.delete(recursive: true));
+
+    final env = await envAt(tmp.path, 'only', now: now);
+    addTearDown(env.dispose);
+    final before = env.state.totalEntries;
+
+    final zip = File('${tmp.path}/drive.zip');
+    final encoder = ZipFileEncoder();
+    encoder.create(zip.path);
+    encoder.addFile(
+      File('${tmp.path}/payload.json')
+        ..writeAsStringSync('{"format":"yayaji.export","schemaVersion":1}'),
+      'C:/escaped.json',
+    );
+    await encoder.close();
+
+    await expectLater(
+      env.state.importBackupFile(zip.path),
+      throwsA(isA<BackupException>()),
+    );
+    expect(env.state.totalEntries, before);
+    expect(File('${tmp.path}/escaped.json').existsSync(), isFalse);
+  });
+
   test('zip 路径穿越条目被拒绝，原数据不动', () async {
     final tmp = await Directory.systemTemp.createTemp('yayaji-bundle-traversal');
     addTearDown(() => tmp.delete(recursive: true));

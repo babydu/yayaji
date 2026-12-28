@@ -600,7 +600,12 @@ class BackupService {
       }
       for (final entry in files) {
         final name = entry.name.replaceAll('\\', '/');
-        if (name.startsWith('/') || name.split('/').contains('..')) {
+        final normalized = p.posix.normalize(name);
+        if (name.startsWith('/') ||
+            name.contains(':') ||
+            normalized == '..' ||
+            normalized.startsWith('../') ||
+            name.split('/').contains('..')) {
           throw BackupException(tr('备份包路径异常，已取消导入'));
         }
       }
