@@ -23,6 +23,7 @@ DOCS = Path(__file__).resolve().parent.parent / "docs"
 VERSION_FILE = DOCS / "version.json"
 PUBSPEC = Path(__file__).resolve().parent.parent / "pubspec.yaml"
 PAGES = ["index.html", "zh-tw.html", "en.html"]
+LLMS_TXT = DOCS / "llms.txt"
 
 
 def pubspec_version_code() -> int | None:
@@ -140,6 +141,30 @@ def patch_html(html: str, data: dict) -> str:
     return html
 
 
+def patch_llms_txt(text: str, data: dict) -> str:
+    version = data["version"]
+    code = data.get("version_code")
+    size = data.get("apk_size_label")
+    text = re.sub(
+        r"(当前版本 )\d+(?:\.\d+)*(（versionCode )\d+(），)",
+        lambda m: f"{m.group(1)}{version}{m.group(2)}{code}{m.group(3)}",
+        text,
+    )
+    if size:
+        text = re.sub(
+            r"(当前版本：)\d+(?:\.\d+)*(（versionCode )\d+(），APK 约 )[^\s]+?(?= MB)",
+            lambda m: f"{m.group(1)}{version}{m.group(2)}{code}{m.group(3)}{size.replace(' MB', '')}",
+            text,
+        )
+    if data.get("release_url"):
+        text = re.sub(
+            r"(下载：)https://github\.com/[^/]+/[^/]+/releases/tag/[^\s]+",
+            lambda m: f"{m.group(1)}{data['release_url']}",
+            text,
+        )
+    return text
+
+
 def main() -> None:
     previous = {}
     if VERSION_FILE.exists():
@@ -161,6 +186,13 @@ def main() -> None:
         if after != before:
             path.write_text(after, encoding="utf-8")
             print(f"已同步静态兜底文案：docs/{name}")
+
+    if LLMS_TXT.exists():
+        before = LLMS_TXT.read_text(encoding="utf-8")
+        after = patch_llms_txt(before, data)
+        if after != before:
+            LLMS_TXT.write_text(after, encoding="utf-8")
+            print("已同步静态兜底文案：docs/llms.txt")
 
 
 if __name__ == "__main__":

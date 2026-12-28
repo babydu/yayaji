@@ -10,6 +10,18 @@ const int kMedNotificationId = 20203;
 /// 计时常驻通知固定用同一个 id：重启后覆盖同一条，不会叠出重复通知。
 const int kTimerNotificationId = 20301;
 
+/// 自定义提醒按规则 id 的稳定哈希映射，避免启停/重排规则后通知 ID 串位。
+const int kCustomReminderIdBase = 20500;
+const int kCustomReminderIdSpan = 10000;
+
+int customReminderNotificationId(String ruleId) {
+  var hash = 0;
+  for (final codeUnit in ruleId.codeUnits) {
+    hash = ((hash * 31 + codeUnit) & 0x7fffffff);
+  }
+  return kCustomReminderIdBase + (hash % kCustomReminderIdSpan);
+}
+
 /// 通知能力的抽象，方便在没有系统通知的测试环境里替换。
 abstract class NotificationService {
   Future<String> checkPermission();

@@ -180,9 +180,8 @@ class ReminderController extends ChangeNotifier {
   /// 自定义提醒：逐条规则取最近记录，命中后写去重标记，避免每 30 秒重复弹。
   Future<void> _checkCustom(DateTime now) async {
     final rules = _state.customReminders.where((r) => r.enabled).toList();
-    for (var i = 0; i < rules.length; i++) {
+    for (final rule in rules) {
       if (_disposed) return;
-      final rule = rules[i];
       if (!rule.activeOn(now)) continue;
       final recent = await _state.searchEntries(
         EntrySearchFilter(
@@ -206,7 +205,7 @@ class ReminderController extends ChangeNotifier {
         await _state.setSetting(sentKey, 'd:$dayKey');
         if (_disposed) return;
         await _service.showAlert(
-          id: 20500 + i,
+          id: customReminderNotificationId(rule.id),
           title: '芽芽记 · ${tr('{name}提醒', {'name': name})}',
           body: tr('今天的{name}还没记录，方便时补一条吧。', {'name': name}),
         );
@@ -225,7 +224,7 @@ class ReminderController extends ChangeNotifier {
       if (_disposed) return;
       final gap = ((now.millisecondsSinceEpoch - last.ts) / 60000).round();
       await _service.showAlert(
-        id: 20500 + i,
+        id: customReminderNotificationId(rule.id),
         title: '芽芽记 · ${tr('{name}提醒', {'name': name})}',
         body: tr('距离上次{name}已 {n} 分钟。', {'name': name, 'n': gap}),
       );

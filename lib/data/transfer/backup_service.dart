@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive_io.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
@@ -580,7 +581,8 @@ class BackupService {
     }
   }
 
-  /// 流式解压：只做逐条解压写盘，并限制条目数与总体积，防止炸内存 / 解压炸弹。
+  /// 流式解压：逐条解压写盘，按实际写出字节计数限制体积并同步完成写入，
+  /// 防止解压炸弹与写入未完成时进入落库流程。
   Future<void> _extract(File zip, Directory dir) async {
     const maxEntries = 3000;
     const maxTotal = 1536 * 1024 * 1024;
@@ -592,30 +594,29 @@ class BackupService {
       } catch (_) {
         throw BackupException(tr('备份包已损坏，无法解压'));
       }
-      var count = 0;
-      var total = 0;
-      for (final entry in archive) {
-        if (!entry.isFile) continue;
-        count++;
-        total += entry.size;
-        if (count > maxEntries || total > maxTotal) {
-          throw BackupException(tr('备份包内容异常，已取消导入'));
-        }
+      final files = archive.files.where((e) => e.isFile).toList();
+      if (files.length > maxEntries) {
+        throw BackupException(tr('备份包内容异常，已取消导入'));
+      }
+      for (final entry in files) {
         final name = entry.name.replaceAll('\\', '/');
         if (name.startsWith('/') || name.split('/').contains('..')) {
           throw BackupException(tr('备份包路径异常，已取消导入'));
         }
-        final out = File(p.join(dir.path, name));
-        await out.parent.create(recursive: true);
-        final stream = OutputFileStream(out.path);
-        try {
-          entry.writeContent(stream);
-          stream.flush();
-        } catch (_) {
-          throw BackupException(tr('备份包解压失败，可能已损坏'));
-        } finally {
-          await stream.close();
+      }
+      try {
+        await extractArchiveToDisk(
+          archive,
+          dir.path,
+          maxSize: maxTotal,
+          throwOnError: true,
+          allowAbsoluteSymlinks: false,
+        );
+      } catch (error) {
+        if (error is ArchiveLimitException) {
+          throw BackupException(tr('备份包内容异常，已取消导入'));
         }
+        throw BackupException(tr('备份包解压失败，可能已损坏'));
       }
     } finally {
       await input.close();
@@ -985,6 +986,10 @@ class BackupService {
     var restored = 0;
     var missing = 0;
     for (final item in attachments) {
+      if (!isBundleFileRef(item.path)) {
+        missing++;
+        continue;
+      }
       final source = File(p.join(bundle.path, kBundleFilesDir, item.path));
       if (!await source.exists()) {
         missing++;
@@ -1002,6 +1007,10 @@ class BackupService {
       }
       var thumbRelative = '';
       if (item.thumbPath.isNotEmpty) {
+        if (!isBundleFileRef(item.thumbPath)) {
+          missing++;
+          continue;
+        }
         final thumbSource = File(
           p.join(bundle.path, kBundleFilesDir, item.thumbPath),
         );
@@ -1044,6 +1053,21 @@ class BackupService {
     for (final baby in babies) {
       if (baby.avatarPath.isEmpty) {
         items.add(baby);
+        continue;
+      }
+      if (!isBundleFileRef(baby.avatarPath)) {
+        missingNames.add(baby.name);
+        items.add(
+          Baby(
+            id: baby.id,
+            name: baby.name,
+            gender: baby.gender,
+            birth: baby.birth,
+            dueDate: baby.dueDate,
+            color: baby.color,
+            sortOrder: baby.sortOrder,
+          ),
+        );
         continue;
       }
       final source = File(p.join(bundle.path, kBundleFilesDir, baby.avatarPath));
@@ -1099,6 +1123,20 @@ class BackupService {
       }
     }
     return _RestoredAvatars(items, restored, missingNames);
+  }
+
+  /// manifest 中的路径是 `files/` 内的相对路径，只接受 `attachments/` 或 `avatars/`
+  /// 下的普通文件，拒绝绝对路径与 `..`，防止拼出临时解压目录之外。
+  @visibleForTesting
+  static bool isBundleFileRef(String path) {
+    if (path.isEmpty || path.startsWith('/') || path.contains('\\')) return false;
+    final normalized = p.posix.normalize(path);
+    if (normalized == '.' || normalized == '..' || normalized.startsWith('../')) {
+      return false;
+    }
+    final parts = normalized.split('/');
+    if (parts.contains('..')) return false;
+    return (parts[0] == 'attachments' || parts[0] == 'avatars') && parts.length > 1;
   }
 
   static String _safeExt(String path) {

@@ -77,8 +77,8 @@ if (!isset($langLabels[$lang])) {
     $lang = 'zh-CN';
 }
 
-$ip = client_ip();
-if (!allow_request($ip)) {
+$ip = client_ip($config);
+if ($ip === '' || !allow_request($ip)) {
     respond(429, false, '提交过于频繁，请十分钟后再试');
 }
 
@@ -164,6 +164,8 @@ function load_config(): ?array
         'from' => 'FEEDBACK_FROM',
         'from_name' => 'FEEDBACK_FROM_NAME',
         'to' => 'FEEDBACK_TO',
+        'trusted_proxies' => 'FEEDBACK_TRUSTED_PROXIES',
+        'trusted_proxy_hops' => 'FEEDBACK_TRUSTED_PROXY_HOPS',
     ];
     foreach ($envMap as $key => $env) {
         $value = getenv($env);
@@ -180,6 +182,16 @@ function load_config(): ?array
     $config['smtp_secure'] = strtolower((string)($config['smtp_secure'] ?? 'ssl'));
     $config['from_name'] = (string)($config['from_name'] ?? '芽芽记官网');
     $config['subject_prefix'] = (string)($config['subject_prefix'] ?? '[芽芽记反馈]');
+    $proxies = $config['trusted_proxies'] ?? [];
+    if (is_string($proxies)) {
+        $proxies = array_map('trim', explode(',', $proxies));
+    }
+    $config['trusted_proxies'] = array_values(array_filter(
+        is_array($proxies) ? $proxies : [],
+        static fn ($ip): bool => is_string($ip) && filter_var($ip, FILTER_VALIDATE_IP) !== false,
+    ));
+    $hops = (int)($config['trusted_proxy_hops'] ?? 1);
+    $config['trusted_proxy_hops'] = $hops > 0 ? $hops : 1;
     return $config;
 }
 
@@ -210,21 +222,54 @@ function text_slice(string $value, int $length): string
     return function_exists('mb_substr') ? mb_substr($value, 0, $length, 'UTF-8') : substr($value, 0, $length);
 }
 
-function client_ip(): string
+/** 仅当直连来源是配置里的可信反代时才采信 X-Forwarded-For，否则用 REMOTE_ADDR。 */
+function client_ip(array $config = []): string
 {
-    $forwarded = (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
-    $candidate = $forwarded !== '' ? trim(explode(',', $forwarded)[0]) : (string)($_SERVER['REMOTE_ADDR'] ?? '');
-    return filter_var($candidate, FILTER_VALIDATE_IP) ? $candidate : 'unknown';
+    $remote = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    if (!filter_var($remote, FILTER_VALIDATE_IP)) {
+        return '';
+    }
+    $trusted = $config['trusted_proxies'] ?? [];
+    if (!is_array($trusted) || !in_array($remote, $trusted, true)) {
+        return $remote;
+    }
+
+    // 从右往左剥离 hops 个可信代理（含直连 REMOTE_ADDR），
+    // 任一层不可信、跳数不足或结果不是合法 IP 时返回空串并拒绝请求。
+    $chain = array_values(array_filter(
+        array_map('trim', explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))),
+        static fn (string $item): bool => $item !== ''
+    ));
+    $hops = max(1, (int)($config['trusted_proxy_hops'] ?? 1));
+    $hop = $remote;
+    for ($i = 0; $i < $hops; $i++) {
+        if ($hop === null || !in_array($hop, $trusted, true)) {
+            return '';
+        }
+        $hop = $chain === [] ? null : array_pop($chain);
+    }
+    // 转发链多出的层级必须来自可信代理，否则说明链首可被伪造。
+    if ($chain !== [] && !in_array($chain[0], $trusted, true)) {
+        return '';
+    }
+    return $hop !== null && filter_var($hop, FILTER_VALIDATE_IP) ? $hop : '';
 }
 
 /** 同一 IP 十分钟内最多 3 次，避免表单被滥用。 */
 function allow_request(string $ip): bool
 {
-    $file = sys_get_temp_dir() . '/yayaji-feedback-' . sha1($ip) . '.json';
+    if ($ip === '') {
+        return false;
+    }
+    $dir = sys_get_temp_dir() . '/yayaji-feedback';
+    if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
+        return false;
+    }
+    $file = $dir . '/' . sha1($ip) . '.json';
     $now = time();
     $handle = @fopen($file, 'c+');
     if ($handle === false) {
-        return true;
+        return false;
     }
     $allowed = true;
     if (flock($handle, LOCK_EX)) {
