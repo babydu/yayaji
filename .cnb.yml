@@ -149,7 +149,7 @@ v*:
             sync: true
 
 # 推送 v* Tag 时把 CNB Release 的 APK 附件同步到 GitHub 同 Tag Release。
-# 凭据由密钥仓库注入（GH_TOKEN），缺少令牌或 GitHub Release 不存在时跳过，不阻断 CNB 发布。
+# 复用密钥仓库注入的 GIT_PASSWORD（GitHub PAT），缺少令牌或 GitHub Release 不存在时跳过，不阻断 CNB 发布。
   api_trigger_sync_github_release:
     - name: sync github release asset
       runner:
@@ -186,9 +186,9 @@ v*:
             if not asset:
                 sys.exit(f"CNB Release {tag} 中找不到附件 {apk_name}")
 
-            gh_token = os.environ.get("GH_TOKEN", "").strip()
+            gh_token = (os.environ.get("GIT_PASSWORD") or os.environ.get("GH_TOKEN") or "").strip()
             if not gh_token:
-                print("未配置 GH_TOKEN，跳过 GitHub Release 附件同步")
+                print("未配置 GitHub PAT（GIT_PASSWORD），跳过 GitHub Release 附件同步")
                 sys.exit(0)
 
             gh_headers = {

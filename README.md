@@ -155,7 +155,7 @@ flutter build apk --release \
 
 release 签名读取本机 `~/.yayaji/keystore.properties` 与对应 keystore；这两者都不在仓库中，也不应提交。
 
-发布流程：本地上传 CNB Release 附件 → 推送 `v<version>` Tag → CNB 流水线自动同步代码与 Tag 到 GitHub，并把 APK 附件同步到 GitHub 同 Tag Release。同步附件需要密钥仓库 `foxzzz.site/yayaji-secrets` 的 `main/github.yml` 注入 `GH_TOKEN`（需 releases 写权限）；缺少令牌时跳过同步，不影响 CNB 发布。本地发布若已配置 `GH_TOKEN`，`scripts/publish_cnb_release.py` 也会直接同步，可用 `SKIP_GITHUB_SYNC=1` 关闭。
+发布流程：本地上传 CNB Release 附件 → 推送 `v<version>` Tag → CNB 流水线自动同步代码与 Tag 到 GitHub，并把 APK 附件同步到 GitHub 同 Tag Release。同步附件复用密钥仓库 `foxzzz.site/yayaji-secrets` 的 `main/github.yml` 中的 `GIT_PASSWORD`（同一枚 GitHub PAT，除代码推送外还需 Release 附件读写权限，即 Classic PAT 的 `repo`/`public_repo` 或 Fine-grained PAT 的 Contents 读写）；缺少令牌时跳过同步，不影响 CNB 发布。本地发布若已配置 `GH_TOKEN`/`GITHUB_TOKEN`，`scripts/publish_cnb_release.py` 也会直接同步，可用 `SKIP_GITHUB_SYNC=1` 关闭。
 
 ---
 

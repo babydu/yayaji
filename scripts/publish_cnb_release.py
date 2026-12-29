@@ -17,7 +17,7 @@ CNB 流水线拿不到签名密钥，因此由本地构建脚本（scripts/build
     CNB_TOKEN 环境变量，或 ~/.cnb/token（cnb CLI 登录态）。
 GitHub 同步：
     默认用 CNB 流水线推送 Tag 时的 api_trigger_sync_github_release 同步附件到 GitHub Release；
-    本地发布若已配置 GH_TOKEN（或 ~/.config/gh/hosts.yml），也会直接同步，
+    本地发布若已配置 GITHUB_TOKEN/GH_TOKEN（或 ~/.config/gh/hosts.yml），也会直接同步，
     设置 SKIP_GITHUB_SYNC=1 可跳过。
 """
 
@@ -184,7 +184,7 @@ def upload_asset(repo: str, release: dict, apk: Path, token: str) -> None:
 
 
 def load_github_token() -> str | None:
-    token = (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
+    token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or os.environ.get("GIT_PASSWORD") or "").strip()
     if token:
         return token
     hosts_file = Path(os.environ.get("GH_CONFIG_DIR", "~/.config/gh")).expanduser() / "hosts.yml"
@@ -311,7 +311,7 @@ def main() -> None:
         if gh_token:
             sync_github_release_asset(apk, version, gh_token, sha)
         else:
-            print("未找到 GitHub 令牌（GH_TOKEN / ~/.config/gh/hosts.yml），跳过 GitHub Release 附件同步")
+            print("未找到 GitHub 令牌（GITHUB_TOKEN / GH_TOKEN / GIT_PASSWORD / ~/.config/gh/hosts.yml），跳过 GitHub Release 附件同步")
 
 
 if __name__ == "__main__":
