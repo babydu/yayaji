@@ -7,3 +7,10 @@ branch:
           roles:
             - owner
             - master
+      - name: 部署站点
+        description: 手动触发一次 CNB 站点部署（rsync docs/ → 服务器）
+        event: web_trigger_deploy_site
+        permissions:
+          roles:
+            - owner
+            - master

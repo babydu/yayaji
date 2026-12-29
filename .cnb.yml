@@ -1,4 +1,4 @@
-# CNB 质量门禁 + CNB → GitHub 自动同步
+# CNB 质量门禁 + CNB → GitHub 自动同步 + 站点部署
 # 凭据由密钥仓库文件注入（GIT_USERNAME / GIT_PASSWORD）
 # 自定义事件必须以 api_trigger_ / web_trigger_ 开头
 .quality_gate_stages: &quality_gate_stages
@@ -57,6 +57,69 @@
     PATH: $FLUTTER_SDK/bin:/usr/local/bin:/usr/bin:/bin
   stages: *quality_gate_stages
 
+# 站点部署：rsync docs/ 到自有服务器（yayadeploy + rrsync 强制命令）
+# 凭据来自 CNB 密钥仓库 foxzzz.site/yayaji-secrets 的 deploy.yml
+.deploy_site_settings: &deploy_site_settings
+  imports: https://cnb.cool/foxzzz.site/yayaji-secrets/-/blob/main/deploy.yml
+  runner:
+    cpus: 2
+  docker:
+    image: debian:bookworm-slim
+  env:
+    DEBIAN_FRONTEND: noninteractive
+    HOME: /root
+  stages: &deploy_site_stages
+    - name: install deploy tools
+      script: |
+        set -eu
+        apt-get update -qq
+        apt-get install -y -qq --no-install-recommends ca-certificates curl openssh-client rsync
+    - name: prepare ssh and verify host fingerprint
+      script: |
+        set -eu
+        mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+        printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/deploy_key"
+        chmod 600 "$HOME/.ssh/deploy_key"
+        ssh-keygen -y -f "$HOME/.ssh/deploy_key" > /dev/null
+        echo "私钥格式 OK"
+        ssh-keyscan -T 15 -t ed25519 "$DEPLOY_HOST" > "$HOME/.ssh/known_hosts" 2>/dev/null
+        got="$(ssh-keygen -lf "$HOME/.ssh/known_hosts" | awk '{print $2}')"
+        echo "服务器 ed25519 指纹: $got"
+        if [ "$got" != "$DEPLOY_HOST_FINGERPRINT" ]; then
+          echo "主机指纹不匹配，拒绝连接（期望 $DEPLOY_HOST_FINGERPRINT）"
+          exit 1
+        fi
+    - name: sync docs to site root
+      script: |
+        set -eu
+        SSH_CMD="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+        rsync -az --delete --itemize-changes --no-owner --no-group --chmod=D755,F644 \
+          -e "$SSH_CMD" docs/ "$DEPLOY_USER@$DEPLOY_HOST:/"
+        echo "同步完成"
+    - name: verify remote checksums
+      script: |
+        set -eu
+        SSH_CMD="ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+        diff_out="$(rsync -rlzc --delete --dry-run --itemize-changes --no-owner --no-group \
+          -e "$SSH_CMD" docs/ "$DEPLOY_USER@$DEPLOY_HOST:/")"
+        if [ -n "$diff_out" ]; then
+          echo "$diff_out"
+          echo "远端内容与仓库 docs/ 不一致（见上方 itemize 输出）"
+          exit 1
+        fi
+        echo "校验通过：远端与仓库 docs/ 逐文件校验和一致（$(find docs -type f | wc -l) 个文件）"
+    - name: smoke test
+      script: |
+        set -eu
+        fail=0
+        for p in / /zh-tw.html /en.html /version.json /llms.txt /robots.txt; do
+          code="$(curl -sS -o /dev/null -m 20 -w '%{http_code}' \
+            --resolve "$SITE_DOMAIN:443:$DEPLOY_HOST" "https://$SITE_DOMAIN$p")"
+          echo "$p -> $code"
+          [ "$code" = "200" ] || fail=1
+        done
+        [ "$fail" = "0" ] || { echo "冒烟测试存在非 200 响应"; exit 1; }
+
 main:
   api_trigger_sync_github:
     - name: sync to github
@@ -102,6 +165,21 @@ main:
           options:
             event: api_trigger_sync_github
             sync: true
+
+    - name: deploy site
+      ifModify:
+        - "docs/**"
+      lock:
+        key: deploy-site
+        cancel-in-progress: true
+      <<: *deploy_site_settings
+
+  web_trigger_deploy_site:
+    - name: deploy site
+      lock:
+        key: deploy-site
+        cancel-in-progress: true
+      <<: *deploy_site_settings
 
   pull_request:
     - name: quality gate
