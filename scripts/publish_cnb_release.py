@@ -15,6 +15,10 @@ CNB 流水线拿不到签名密钥，因此由本地构建脚本（scripts/build
 
 令牌：
     CNB_TOKEN 环境变量，或 ~/.cnb/token（cnb CLI 登录态）。
+GitHub 同步：
+    默认用 CNB 流水线推送 Tag 时的 api_trigger_sync_github_release 同步附件到 GitHub Release；
+    本地发布若已配置 GITHUB_TOKEN/GH_TOKEN（或 ~/.config/gh/hosts.yml），也会直接同步，
+    设置 SKIP_GITHUB_SYNC=1 可跳过。
 """
 
 import argparse
@@ -24,6 +28,7 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -178,6 +183,80 @@ def upload_asset(repo: str, release: dict, apk: Path, token: str) -> None:
     print("附件上传确认完成")
 
 
+def load_github_token() -> str | None:
+    token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or os.environ.get("GIT_PASSWORD") or "").strip()
+    if token:
+        return token
+    hosts_file = Path(os.environ.get("GH_CONFIG_DIR", "~/.config/gh")).expanduser() / "hosts.yml"
+    if hosts_file.exists():
+        for line in hosts_file.read_text(encoding="utf-8").splitlines():
+            match = re.match(r"^\s*oauth_token:\s*(\S+)\s*$", line)
+            if match:
+                return match.group(1)
+    return None
+
+
+def github_api(method: str, path: str, token: str, body: dict | None = None) -> dict | None:
+    url = "https://api.github.com" + path
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"Bearer {token}",
+        "User-Agent": "yayaji-release-publisher",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            raw = resp.read()
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "ignore")
+        raise RuntimeError(f"GitHub API {method} {path} 失败：HTTP {exc.code} {detail}") from exc
+    return json.loads(raw) if raw else None
+
+
+def sync_github_release_asset(apk: Path, version: str, token: str, apk_sha: str) -> None:
+    """把同名 APK 附件同步到 GitHub 上同 Tag 的 Release（不存在则跳过）。"""
+    tag = f"v{version}"
+    repo = os.environ.get("GITHUB_REPO", "babydu/yayaji")
+    try:
+        release = github_api("GET", f"/repos/{repo}/releases/tags/{tag}", token)
+    except RuntimeError as exc:
+        if "HTTP 404" in str(exc):
+            print(f"GitHub 上不存在 Release {tag}，跳过附件同步（请先推送 Tag 并在 GitHub 创建 Release）")
+            return
+        raise
+    release_id = release["id"]
+    assets = release.get("assets") or []
+    existing = next((a for a in assets if a.get("name") == apk.name), None)
+    if existing and existing.get("size") == apk.stat().st_size:
+        print(f"GitHub Release {tag} 已有附件 {apk.name}，跳过同步")
+        return
+    if existing:
+        github_api("DELETE", f"/repos/{repo}/releases/assets/{existing['id']}", token)
+
+    upload_url = release["upload_url"].split("{", 1)[0] + f"?name={urllib.parse.quote(apk.name)}"
+    req = urllib.request.Request(
+        upload_url,
+        data=apk.read_bytes(),
+        headers={
+            "Content-Type": "application/octet-stream",
+            "Content-Length": str(apk.stat().st_size),
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=600) as resp:
+            uploaded = json.loads(resp.read())
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"GitHub 附件上传失败：HTTP {exc.code} {exc.read().decode('utf-8', 'ignore')}") from exc
+    if uploaded.get("sha256") and uploaded["sha256"] != apk_sha:
+        sys.exit(f"GitHub 附件校验失败：SHA-256 {uploaded['sha256']} != {apk_sha}")
+    print(f"已同步附件到 GitHub Release {tag}：{apk.name}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="发布已签名 APK 到 CNB Releases")
     parser.add_argument("--version", help="版本号（不带 v），默认从 pubspec.yaml 读取")
@@ -226,6 +305,13 @@ def main() -> None:
     print(f"下载地址：{download_url}")
     print(f"大小：{apk.stat().st_size} 字节")
     print(f"SHA-256：{sha}（与 CNB 附件记录一致）")
+
+    if os.environ.get("SKIP_GITHUB_SYNC", "0") != "1":
+        gh_token = load_github_token()
+        if gh_token:
+            sync_github_release_asset(apk, version, gh_token, sha)
+        else:
+            print("未找到 GitHub 令牌（GITHUB_TOKEN / GH_TOKEN / GIT_PASSWORD / ~/.config/gh/hosts.yml），跳过 GitHub Release 附件同步")
 
 
 if __name__ == "__main__":
