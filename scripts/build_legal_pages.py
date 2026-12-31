@@ -241,6 +241,12 @@ def page(cfg: dict, kind: str, body: str) -> str:
   <meta property="og:title" content="{title}">
   <meta property="og:url" content="{BASE}{slug}">
   <meta name="twitter:card" content="summary">
+  <script
+    defer
+    src="https://vibefriends.com/telemetry/v1.js"
+    data-vc-product-id="cmyayyue8006p01o1zsh7wkvk"
+    data-vc-auth-key="vc_web_jOMhGW2Er73i5rXeJ3r9kyVJxa4uH9sRpnKvT-XIdpU"
+  ></script>
 </head>
 <body>
 {header(cfg, kind)}
