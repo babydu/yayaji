@@ -2,7 +2,8 @@ software-composition-analysis:
   rules:
     - name: ignore-pubspec-cpe-version-fp
       when:
-        paths: ["pubspec.lock"]
+        # 同时兼容带/不带前导斜杠的依赖清单路径，避免内置扫描路径格式差异导致漏匹配
+        paths: ["pubspec.lock", "**/pubspec.lock"]
         severity: ["low", "medium", "high", "critical"]
       then:
         ignore: true
