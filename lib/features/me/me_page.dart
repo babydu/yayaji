@@ -34,6 +34,7 @@ import '../growth/growth_peek.dart';
 import '../history/history_search_page.dart';
 import 'about_page.dart';
 import 'custom_reminder_sheet.dart';
+import 'widget_settings_card.dart';
 import 'avatar_editor_sheet.dart';
 
 class MePage extends StatelessWidget {
@@ -480,6 +481,9 @@ class MePage extends StatelessWidget {
             }),
             child: _vaxSettings(context, state),
           ),
+          Gap.v9,
+          _SectionTitle(tr('桌面小部件')),
+          const WidgetSettingsCard(),
           Gap.v9,
           _SectionTitle(tr('显示与单位')),
           MCard(

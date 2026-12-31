@@ -10,6 +10,9 @@ import '../../data/attachment/attachment_store.dart';
 import '../../data/models/baby_photo.dart';
 import '../../l10n/formats.dart';
 import '../../l10n/names.dart';
+import '../../services/widget_bridge.dart';
+import '../../state/app_scope.dart';
+import '../../widgets/m_toast.dart';
 import '../../l10n/tr.dart';
 
 /// 长按 logo 的「成长一瞥」：先长一棵小芽，有照片时随机翻到一张。
@@ -382,6 +385,25 @@ Future<void> _openPhoto(
                   ),
                 ),
                 const Spacer(),
+                TextButton.icon(
+                  onPressed: () async {
+                    final appState = AppScope.maybeOf(context);
+                    if (appState == null) return;
+                    await appState.setSetting(
+                      WidgetBridge.coverSettingKey,
+                      photo.attachment.id,
+                    );
+                    if (context.mounted) {
+                      Navigator.of(context).pop();
+                      showToast(context, tr('已设为桌面小部件封面'));
+                    }
+                  },
+                  icon: const Icon(Icons.widgets_outlined, color: Colors.white, size: 18),
+                  label: Text(
+                    tr('设为桌面小部件封面'),
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                   child: Text(
