@@ -12,7 +12,6 @@ import '../../l10n/formats.dart';
 import '../../l10n/names.dart';
 import '../../services/widget_bridge.dart';
 import '../../state/app_scope.dart';
-import '../../widgets/m_toast.dart';
 import '../../l10n/tr.dart';
 
 /// 长按 logo 的「成长一瞥」：先长一棵小芽，有照片时随机翻到一张。
@@ -389,14 +388,22 @@ Future<void> _openPhoto(
                   onPressed: () async {
                     final appState = AppScope.maybeOf(context);
                     if (appState == null) return;
+                    final messenger = ScaffoldMessenger.of(context);
                     await appState.setSetting(
                       WidgetBridge.coverSettingKey,
                       photo.attachment.id,
                     );
                     if (context.mounted) {
                       Navigator.of(context).pop();
-                      showToast(context, tr('已设为桌面小部件封面'));
                     }
+                    messenger
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text(tr('已设为桌面小部件封面')),
+                          duration: const Duration(seconds: 2),
+                        ),
+                      );
                   },
                   icon: const Icon(Icons.widgets_outlined, color: Colors.white, size: 18),
                   label: Text(
