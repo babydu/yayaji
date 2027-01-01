@@ -27,8 +27,10 @@ class MainActivity : FlutterActivity() {
 
     /** 桌面小部件桥（P0 底座）：快照写入与冷启动动作暂存。 */
     private var widgetChannel: MethodChannel? = null
-    private var pendingWidgetAction: Map<String, String>? = null
+    private val pendingWidgetActions = ArrayDeque<Map<String, String>>()
     private var dartWidgetReady = false
+
+    private val maxPendingWidgetActions = 8
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -89,11 +91,6 @@ class MainActivity : FlutterActivity() {
         handleWidgetAction(intent)
     }
 
-    override fun onResume() {
-        super.onResume()
-        deliverPendingWidgetAction()
-    }
-
     private fun setupWidgetChannel(flutterEngine: FlutterEngine) {
         widgetChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -102,13 +99,13 @@ class MainActivity : FlutterActivity() {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "widgetReady" -> {
+                        // 冷启动暂存动作由 Dart 随后 takePendingWidgetAction 循环拉走，
+                        // 这里不主动 push，避免与拉取路径重复投递同一动作。
                         dartWidgetReady = true
-                        deliverPendingWidgetAction()
                         result.success(true)
                     }
                     "takePendingWidgetAction" -> {
-                        val pending = pendingWidgetAction
-                        pendingWidgetAction = null
+                        val pending = pendingWidgetActions.removeFirstOrNull()
                         result.success(pending)
                     }
                     "syncSnapshot" -> {
@@ -136,24 +133,26 @@ class MainActivity : FlutterActivity() {
 
     private fun handleWidgetAction(intent: Intent?) {
         val payload = WidgetDeepLink.fromIntent(intent) ?: return
-        pendingWidgetAction = payload
+        if (pendingWidgetActions.size >= maxPendingWidgetActions) {
+            pendingWidgetActions.removeFirst()
+        }
+        pendingWidgetActions.addLast(payload)
         deliverPendingWidgetAction()
     }
 
     private fun deliverPendingWidgetAction() {
         val channel = widgetChannel
-        val pending = pendingWidgetAction ?: return
         if (channel == null || !dartWidgetReady) return
-        pendingWidgetAction = null
-        channel.invokeMethod("widgetAction", pending, object : MethodChannel.Result {
-            override fun success(result: Any?) = Unit
-            override fun error(code: String, message: String?, details: Any?) {
-                if (pendingWidgetAction == null) pendingWidgetAction = pending
-            }
-            override fun notImplemented() {
-                if (pendingWidgetAction == null) pendingWidgetAction = pending
-            }
-        })
+        // 先出队再投递：与 Dart takePendingWidgetAction 互斥消费同一队列，绝不重复投递；
+        // 失败/未实现也不重新入队（Dart 侧已捕获异常并串行执行），避免坏动作回流重放。
+        while (pendingWidgetActions.isNotEmpty()) {
+            val pending = pendingWidgetActions.removeFirst()
+            channel.invokeMethod("widgetAction", pending, object : MethodChannel.Result {
+                override fun success(result: Any?) = Unit
+                override fun error(code: String, message: String?, details: Any?) = Unit
+                override fun notImplemented() = Unit
+            })
+        }
     }
 
     /**

@@ -88,4 +88,43 @@ void main() {
       await env.dispose();
     }
   });
+
+  test('连续多个小部件动作串行执行且不丢失，单个动作异常不影响后续动作', () async {
+    final env = await createTestEnv();
+    final opened = <String>[];
+    var inFlight = 0;
+    var maxConcurrent = 0;
+    try {
+      final bridge =
+          WidgetBridge(
+              env.state,
+              channel: channel,
+              consentReader: () async => kLegalVersion,
+              clock: () => env.state.now,
+            )
+            ..onOpenRecordCategory = (category) async {
+              inFlight++;
+              if (inFlight > maxConcurrent) maxConcurrent = inFlight;
+              await Future<void>.delayed(const Duration(milliseconds: 10));
+              opened.add(category);
+              inFlight--;
+              if (category == 'milk') {
+                throw StateError('模拟表单异常');
+              }
+            };
+
+      // 第二个 milk 会抛异常，后续 sleep / diaper 仍应依次执行。
+      await Future.wait([
+        bridge.handleAction({'action': 'quick_record', 'category': 'sleep'}),
+        bridge.handleAction({'action': 'quick_record', 'category': 'milk'}),
+        bridge.handleAction({'action': 'quick_record', 'category': 'diaper'}),
+      ]);
+
+      expect(maxConcurrent, 1);
+      expect(opened, ['sleep', 'milk', 'diaper']);
+      bridge.dispose();
+    } finally {
+      await env.dispose();
+    }
+  });
 }

@@ -1,11 +1,11 @@
 {
-  "version": "1.0.0",
-  "version_code": 10000,
-  "tag": "v1.0.0",
-  "released_at": "2026-12-20",
-  "release_url": "https://cnb.cool/foxzzz.site/yayaji/-/releases/tag/v1.0.0",
-  "apk_name": "yayaji-1.0.0-arm64-v8a-release.apk",
+  "version": "1.1.0",
+  "version_code": 10001,
+  "tag": "v1.1.0",
+  "released_at": "2027-01-01",
+  "release_url": "https://cnb.cool/foxzzz.site/yayaji/-/releases/tag/v1.1.0",
+  "apk_name": "yayaji-1.1.0-arm64-v8a-release.apk",
   "apk_size_bytes": 24188091,
   "apk_size_label": "24.2 MB",
-  "download_url": "https://cnb.cool/foxzzz.site/yayaji/-/releases/download/v1.0.0/yayaji-1.0.0-arm64-v8a-release.apk"
+  "download_url": "https://cnb.cool/foxzzz.site/yayaji/-/releases/download/v1.1.0/yayaji-1.1.0-arm64-v8a-release.apk"
 }

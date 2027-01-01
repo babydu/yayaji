@@ -66,12 +66,14 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.intent.action.DATE_CHANGED" />
-                <action android:name="site.foxzzz.yayaji.action.REFRESH_AGE_WIDGET" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_age_info" />
         </receiver>
+        <receiver
+            android:name=".widget.DailyRefreshReceiver"
+            android:exported="false" />
         <receiver
             android:name=".widget.AlbumCoverWidgetProvider"
             android:exported="false"

@@ -2,6 +2,7 @@ package site.foxzzz.yayaji.widget
 
 import android.content.Context
 import android.content.SharedPreferences
+import java.util.Calendar
 
 /**
  * 小部件统一快照存储（P0 底座）。
@@ -49,4 +50,24 @@ object WidgetSnapshotStore {
 
     fun int(context: Context, key: String, fallback: Int = 0): Int =
         prefs(context).getInt(key, fallback)
+
+    /** 当前「育儿日」key（yyyy-MM-dd），按快照里的换日分钟偏移计算，默认 06:00。 */
+    fun parentingDayKey(context: Context, now: Calendar = Calendar.getInstance()): String {
+        val offsetMin = int(context, "dayStartMin", 6 * 60)
+        val cal = now.clone() as Calendar
+        cal.add(Calendar.MINUTE, -offsetMin)
+        return String.format(
+            java.util.Locale.US,
+            "%04d-%02d-%02d",
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH) + 1,
+            cal.get(Calendar.DAY_OF_MONTH),
+        )
+    }
+
+    /** 快照中的今日统计是否属于当前育儿日。 */
+    fun isTodayStatsFresh(context: Context): Boolean {
+        val snapshotDay = string(context, "dayKey")
+        return snapshotDay.isNotEmpty() && snapshotDay == parentingDayKey(context)
+    }
 }
