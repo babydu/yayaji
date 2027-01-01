@@ -60,9 +60,11 @@
         -dname "CN=CI Dummy" >/dev/null 2>&1
       printf 'storeFile=/tmp/ci-dummy.jks\nstorePassword=dummy123\nkeyAlias=dummy\nkeyPassword=dummy123\n' > /tmp/ci-keystore.properties
       sed -i 's/-Xmx3G/-Xmx1536M/' android/gradle.properties
-      WRAPPER_JAR="$FLUTTER_SDK/bin/cache/artifacts/gradle_wrapper/gradle/wrapper/gradle-wrapper.jar"
-      (cd android && java -cp "$WRAPPER_JAR" org.gradle.wrapper.GradleWrapperMain --version >/dev/null)
-      GRADLE_BIN="$(find "$HOME/.gradle/wrapper/dists" -path '*/bin/gradle' -type f | head -n 1)"
+      GRADLE_URL="$(sed -n 's/^distributionUrl=//p' android/gradle/wrapper/gradle-wrapper.properties | sed 's/\\:/:/g')"
+      curl -fsSL "$GRADLE_URL" -o /tmp/gradle-dist.zip
+      unzip -q -o /tmp/gradle-dist.zip -d /opt/gradle
+      GRADLE_BIN="$(find /opt/gradle -path '*/bin/gradle' -type f | head -n 1)"
+      chmod +x "$GRADLE_BIN"
       (cd android && "$GRADLE_BIN" :app:compileDebugKotlin -PkeystoreProperties=/tmp/ci-keystore.properties --no-daemon -Dorg.gradle.jvmargs=-Xmx1536M)
 
 .quality_gate_settings: &quality_gate_settings
