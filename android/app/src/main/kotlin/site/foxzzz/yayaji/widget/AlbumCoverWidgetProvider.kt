@@ -34,7 +34,7 @@ class AlbumCoverWidgetProvider : AppWidgetProvider() {
             }
             val pi = PendingIntent.getActivity(
                 context,
-                310,
+                31000 + widgetId,
                 WidgetDeepLink.createIntent(context, action, babyId = babyId),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )

@@ -4,7 +4,7 @@
 
 一款**完全离线**的宝宝日常记录 App，用 Flutter 编写。喂奶、睡眠、尿裤、成长、健康与就诊都记在本机，不上传、不联网，需要时由你导出备份或分享。
 
-当前版本：**1.0.0**（`versionCode 10000`，Android arm64-v8a）
+当前版本：**1.1.0**（`versionCode 10001`，Android arm64-v8a）
 
 > 官网：[https://yayaji.foxzzz.site/](https://yayaji.foxzzz.site/)（[繁體中文](https://yayaji.foxzzz.site/zh-tw.html) · [English](https://yayaji.foxzzz.site/en.html)）· 产品介绍、真实截图、升级路线与下载入口。
 

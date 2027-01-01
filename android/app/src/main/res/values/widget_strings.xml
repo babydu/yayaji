@@ -1,9 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name_short">芽芽记</string>
     <string name="widget_quick_title">快捷记录与统计</string>
     <string name="widget_age_title">年龄与纪念日</string>
     <string name="widget_album_title">成长相册</string>
     <string name="widget_album">成长相册</string>
     <string name="widget_init_hint">打开芽芽记完成初始化</string>
     <string name="widget_no_birthday">填写生日后显示月龄</string>
+    <string name="widget_stats_stale_hint">点按打开芽芽记更新今日统计</string>
 </resources>

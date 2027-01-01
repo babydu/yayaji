@@ -36,6 +36,34 @@
   - &stage_version_consistency
     name: version consistency
     script: python3 scripts/check_version_consistency.py
+  - &stage_android_kotlin_compile
+    name: compile debug kotlin
+    script: |
+      set -eu
+      apt-get update -qq
+      apt-get install -y -qq --no-install-recommends openjdk-17-jdk-headless unzip
+      export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+      export ANDROID_HOME="${ANDROID_HOME:-/opt/android-sdk}"
+      export ANDROID_SDK_ROOT="$ANDROID_HOME"
+      mkdir -p "$ANDROID_HOME/cmdline-tools"
+      if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+        curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
+        unzip -q -o /tmp/cmdtools.zip -d "$ANDROID_HOME/cmdline-tools"
+        mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+      fi
+      yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+      "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "platform-tools" >/dev/null
+      printf 'sdk.dir=%s\nflutter.sdk=%s\n' "$ANDROID_HOME" "$FLUTTER_SDK" > android/local.properties
+      # 仅为配置阶段准备临时自签名 keystore（不用于签名发布包）。
+      keytool -genkeypair -keystore /tmp/ci-dummy.jks -keyalg RSA -keysize 2048 \
+        -validity 1 -storepass dummy123 -alias dummy -keypass dummy123 \
+        -dname "CN=CI Dummy" >/dev/null 2>&1
+      printf 'storeFile=/tmp/ci-dummy.jks\nstorePassword=dummy123\nkeyAlias=dummy\nkeyPassword=dummy123\n' > /tmp/ci-keystore.properties
+      sed -i 's/-Xmx3G/-Xmx1536M/' android/gradle.properties
+      WRAPPER_JAR="$FLUTTER_SDK/bin/cache/artifacts/gradle_wrapper/gradle/wrapper/gradle-wrapper.jar"
+      (cd android && java -cp "$WRAPPER_JAR" org.gradle.wrapper.GradleWrapperMain --version >/dev/null)
+      GRADLE_BIN="$(find "$HOME/.gradle/wrapper/dists" -path '*/bin/gradle' -type f | head -n 1)"
+      (cd android && "$GRADLE_BIN" :app:compileDebugKotlin -PkeystoreProperties=/tmp/ci-keystore.properties --no-daemon -Dorg.gradle.jvmargs=-Xmx1536M)
 
 .quality_gate_settings: &quality_gate_settings
   runner:
@@ -55,7 +83,13 @@
     FONT_URL: https://raw.githubusercontent.com/lenyi/Microsoft/master/libs/MicrosoftJhengHei.ttf
     FONT_HASH: 03a01753d6916c13bb2d2d159ba6f858949d191059b588f143fd589bf394d101
     PATH: $FLUTTER_SDK/bin:/usr/local/bin:/usr/bin:/bin
-  stages: *quality_gate_stages
+  stages:
+    - *stage_flutter_sdk
+    - *stage_golden_fonts
+    - *stage_flutter_analyze
+    - *stage_flutter_test
+    - *stage_version_consistency
+    - *stage_android_kotlin_compile
 
 # 站点部署：rsync docs/ 到自有服务器（yayadeploy + rrsync 强制命令）
 # 凭据来自 CNB 密钥仓库 foxzzz.site/yayaji-secrets 的 deploy.yml
@@ -160,6 +194,7 @@ main:
         - *stage_flutter_analyze
         - *stage_flutter_test
         - *stage_version_consistency
+        - *stage_android_kotlin_compile
         - name: sync to github
           type: cnb:apply
           options:
@@ -184,7 +219,13 @@ main:
   pull_request:
     - name: quality gate
       <<: *quality_gate_settings
-      stages: *quality_gate_stages
+      stages:
+        - *stage_flutter_sdk
+        - *stage_golden_fonts
+        - *stage_flutter_analyze
+        - *stage_flutter_test
+        - *stage_version_consistency
+        - *stage_android_kotlin_compile
 
 # 推送 v* Tag 时创建或更新 Release 元信息。
 # release 签名材料在仓库外，APK 由本地 scripts/build_release.sh 构建后经

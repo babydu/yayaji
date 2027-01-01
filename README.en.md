@@ -4,7 +4,7 @@
 
 A **fully offline** baby-care tracker built with Flutter. Feeding, sleep, diapers, growth, health and doctor visits stay on your device — no account, no upload, no network. You decide when to export a backup or share a card.
 
-Current version: **1.0.0** (`versionCode 10000`, Android arm64-v8a)
+Current version: **1.1.0** (`versionCode 10001`, Android arm64-v8a)
 
 > Website: [https://yayaji.foxzzz.site/](https://yayaji.foxzzz.site/) ([繁體中文](https://yayaji.foxzzz.site/zh-tw.html) · [English](https://yayaji.foxzzz.site/en.html)) — product overview, real screenshots, roadmap and download.
 

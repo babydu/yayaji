@@ -84,7 +84,7 @@ class WidgetBridge {
 
   Future<dynamic> _onMethodCall(MethodCall call) async {
     if (call.method == 'widgetAction') {
-      await handleAction(call.arguments);
+      unawaited(handleAction(call.arguments));
     }
     return null;
   }
@@ -248,10 +248,13 @@ class WidgetBridge {
   Future<void> pullPendingAction() async {
     if (_disposed) return;
     try {
-      final pending = await _channel.invokeMethod<dynamic>(
-        'takePendingWidgetAction',
-      );
-      if (pending != null) await handleAction(pending);
+      while (!_disposed) {
+        final pending = await _channel.invokeMethod<dynamic>(
+          'takePendingWidgetAction',
+        );
+        if (pending == null) break;
+        unawaited(handleAction(pending));
+      }
     } on MissingPluginException {
       // 非 Android。
     } on PlatformException {
@@ -259,8 +262,25 @@ class WidgetBridge {
     }
   }
 
-  /// 执行小部件动作：新增类别走现有 RecordSheet，不在原生重复实现表单。
-  Future<void> handleAction(Object? args) async {
+  Future<void> _actionChain = Future<void>.value();
+
+  /// 执行小部件动作：串行排队避免冷启动连点同时弹多个表单；内部兜底异常，
+  /// 避免 MethodChannel 回调 error 导致原生反复重放坏动作。
+  Future<void> handleAction(Object? args) {
+    final next = _actionChain.then((_) => _handleActionSafely(args));
+    _actionChain = next.catchError((_) {});
+    return next;
+  }
+
+  Future<void> _handleActionSafely(Object? args) async {
+    try {
+      await _handleAction(args);
+    } on Object catch (e, st) {
+      debugPrint('Widget action failed: $e\n$st');
+    }
+  }
+
+  Future<void> _handleAction(Object? args) async {
     if (_disposed || args is! Map) return;
     final action = '${args['action'] ?? ''}';
     if (action.isEmpty) return;
