@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:yayaji/app.dart';
@@ -21,10 +22,7 @@ void main() {
 
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('yaya_prompt_');
-    db = await AppDatabase.open(
-      path: inMemoryDatabasePath,
-      enableSeed: false,
-    );
+    db = await AppDatabase.open(path: inMemoryDatabasePath, enableSeed: false);
     state = AppState(
       db,
       clock: () => kTestNow,
@@ -39,15 +37,17 @@ void main() {
     if (temp.existsSync()) await temp.delete(recursive: true);
   });
 
-  testWidgets('空库首次启动只说明一次，不再询问示例数据', (tester) async {
+  testWidgets('空库首次启动提供加载示例数据与从空白开始两个选择', (tester) async {
     await tester.pumpWidget(YayaApp(state: state));
     await tester.pumpAndSettle();
 
     expect(find.text('欢迎使用芽芽记'), findsOneWidget);
-    expect(find.text('开始使用'), findsOneWidget);
-    // 正式版不再提供示例数据入口。
-    expect(find.text('加载示例数据'), findsNothing);
-    expect(find.text('从空白开始'), findsNothing);
+    expect(find.text('加载示例数据'), findsOneWidget);
+    expect(find.text('从空白开始'), findsOneWidget);
+
+    // 关掉弹窗路由，避免后续用例残留弹窗。
+    await tester.tap(find.text('从空白开始'));
+    await tester.pump(const Duration(milliseconds: 300));
   });
 
   testWidgets('已有宝宝就不再弹首启说明', (tester) async {
@@ -57,5 +57,24 @@ void main() {
 
     expect(find.text('欢迎使用芽芽记'), findsNothing);
     expect(find.text('今日概览'), findsOneWidget);
+  });
+
+  testWidgets('我的页面展示示例数据卡片与导入清除按钮', (tester) async {
+    await tester.runAsync(state.startBlankData);
+    await tester.pumpWidget(YayaApp(state: state));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('我的宝宝').first);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('示例数据'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('示例数据'), findsOneWidget);
+    expect(find.text('导入示例数据'), findsOneWidget);
+    expect(find.text('清除示例数据'), findsOneWidget);
   });
 }

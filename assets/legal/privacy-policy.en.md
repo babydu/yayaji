@@ -36,7 +36,7 @@ We do not sell, rent, or share your data with anyone, because it never leaves yo
 - View, edit, and delete individual entries and baby profiles at any time; deleting an entry also deletes its attachment photos.
 - Export JSON, CSV, or a full backup including photos.
 - Delete all local data at once by uninstalling the app.
-- Remove sample entries if you chose to load them on first launch.
+- Import or remove sample entries anytime under “Me → Data → Sample data” (removal leaves your own records untouched).
 
 ## 7. Children's information
 

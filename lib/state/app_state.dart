@@ -1109,7 +1109,8 @@ class AppState extends ChangeNotifier {
   /// 打包完整备份（含照片）时，把临时 zip 直接交给系统分享。
   Future<BundleExport> exportBundle() => backup.exportBundle(now: now);
 
-  /// 示例记录的统一标识：新示例用 `sample-` 前缀，旧版种子沿用 seed/hist。
+  /// 新示例用 `sample-` 前缀，旧版开发种子沿用 seed/hist；
+  /// 用户真实记录 id 为 `e<微秒时间戳>`，不会被误判为示例。
   static const String _sampleEntryWhere =
       "id LIKE 'sample-%' OR id LIKE 'seed%' OR id LIKE 'hist%'";
 
@@ -1120,8 +1121,9 @@ class AppState extends ChangeNotifier {
     return (rows.first['c'] as int?) ?? 0;
   }
 
-  /// 加载一份完整示例数据：没有宝宝时先建一个，再把各类记录铺满近 45 天。
-  /// 已存在示例数据时先清掉再重建，保证不会叠加出重复记录。
+  /// 加载一份完整示例数据：没有宝宝时先建一个，再把各类记录铺到当前宝宝上。
+  /// 已存在示例数据时先清掉再重建，保证不会叠加；用户自己的记录、档案、
+  /// 里程碑、家人与设置都不受影响。
   Future<int> loadSampleData() async {
     if (_babyList.isEmpty) {
       final id = 'baby-${now.microsecondsSinceEpoch}';
@@ -1139,17 +1141,25 @@ class AppState extends ChangeNotifier {
       _babyList = await _babies.all();
     }
     final target = _baby ?? _babyList.first;
-    // 用户自己设的头像不能被示例头像覆盖（对话框承诺「宝宝档案不受影响」）。
+    // 用户自己设的头像不能被示例头像覆盖；清除时也只删示例头像。
     final previousSampleAvatar = setting('sampleAvatar');
     final keepOwnAvatar = target.avatarPath.isNotEmpty &&
         target.avatarPath != previousSampleAvatar;
+
+    // 先清旧示例，再按剩余自定义类别额度决定是否写入示例「拍嗝」类别。
+    // 满额（12 个）时不写类别定义，只保留示例条目自带的拍嗝快照名称，绝不挤占或覆盖用户类别。
     await _clearSampleRows();
+    final existingCustom = await CustomCategoryDao(_database.db).all();
+    final canInsertCustomCategory = existingCustom.length < 12 &&
+        !existingCustom.any((c) => c.id == SampleData.customCategoryId);
+
     final count = await SampleData.apply(
       _database.db,
       now: now,
       babyId: target.id,
       store: attachmentStore,
       operator: defaultOperator.isEmpty ? '妈妈' : defaultOperator,
+      insertCustomCategory: canInsertCustomCategory,
     );
     await _ensureFamilyMembers();
     if (!keepOwnAvatar) await _saveSampleAvatar(target);
@@ -1212,6 +1222,7 @@ class AppState extends ChangeNotifier {
         ),
       );
       await _settings.put('sampleAvatar', relative);
+      _settingMap = {..._settingMap, 'sampleAvatar': relative};
     } catch (_) {
       // 没有可写目录时保留首字头像，不影响示例数据本身。
     }
@@ -1221,7 +1232,6 @@ class AppState extends ChangeNotifier {
   /// 真实记录、宝宝、家人、设置都保留。
   Future<int> clearSampleData() async {
     final removed = await _clearSampleRows();
-    await _settings.put('seeded', 'cleared');
     await _settings.put('sampleOn', '0');
     await load();
     return removed;
@@ -1264,17 +1274,18 @@ class AppState extends ChangeNotifier {
   Future<void> _removeSampleAvatar() async {
     final relative = setting('sampleAvatar');
     if (relative.isEmpty) return;
-    final current = _baby;
-    if (current != null && current.avatarPath == relative) {
+    // 只有当前头像仍是示例头像时才清空，避免误删用户后来换上的头像。
+    for (final baby in _babyList) {
+      if (baby.avatarPath != relative) continue;
       await _babies.update(
         Baby(
-          id: current.id,
-          name: current.name,
-          gender: current.gender,
-          birth: current.birth,
-          dueDate: current.dueDate,
-          color: current.color,
-          sortOrder: current.sortOrder,
+          id: baby.id,
+          name: baby.name,
+          gender: baby.gender,
+          birth: baby.birth,
+          dueDate: baby.dueDate,
+          color: baby.color,
+          sortOrder: baby.sortOrder,
         ),
       );
     }
@@ -1284,6 +1295,7 @@ class AppState extends ChangeNotifier {
       // 忽略文件删除失败。
     }
     await _settings.put('sampleAvatar', '');
+    _settingMap = {..._settingMap, 'sampleAvatar': ''};
   }
 
   /// 重新读今日 / 近 7 天 / 最新测量 / 总条数。所有写操作之后都走这里，

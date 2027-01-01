@@ -617,6 +617,47 @@ class MePage extends StatelessWidget {
           ),
           Gap.v9,
           MCard(
+            title: tr('示例数据'),
+            meta: state.hasSampleData
+                ? tr('已加载 {n} 条', {'n': state.sampleEntryCount})
+                : tr('未加载'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tr(
+                    '示例记录覆盖近 45 天的全部类别，并带两张示例照片和头像，'
+                    '方便体验统计图表。\n'
+                    '示例记录都带独立标记，导入不会覆盖已有记录，清除时也只删这一批，'
+                    '自己记的内容、宝宝档案、里程碑和设置都会保留。',
+                  ),
+                  style: YayaText.body(t, 11, color: t.muted, height: 1.55),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () => _importSample(context, state),
+                  icon: const Icon(Icons.auto_awesome_outlined, size: 16),
+                  label: Text(
+                    tr(state.hasSampleData ? '重新加载示例数据' : '导入示例数据'),
+                  ),
+                  style: _dataButtonStyle(t),
+                ),
+                const SizedBox(height: 7),
+                OutlinedButton.icon(
+                  onPressed: state.hasSampleData
+                      ? () => _clearSample(context, state)
+                      : null,
+                  icon: const Icon(Icons.cleaning_services_outlined, size: 16),
+                  label: Text(tr('清除示例数据')),
+                  style: _dataButtonStyle(t).copyWith(
+                    foregroundColor: WidgetStatePropertyAll(t.alert),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Gap.v9,
+          MCard(
             title: tr('记录检索'),
             meta: tr('跨年搜索 · 按类别筛选'),
             child: Column(
@@ -1362,6 +1403,93 @@ class MePage extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         showToast(context, tr('修改失败：{error}', {'error': e}));
+      }
+    }
+  }
+
+  Future<void> _importSample(BuildContext context, AppState state) async {
+    final reload = state.hasSampleData;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr(reload ? '重新加载示例数据？' : '导入示例数据？')),
+        content: Text(
+          tr(
+            reload
+                ? '会先清掉当前这批示例记录，再按今天重新生成一份完整示例。'
+                      '自己记的内容、宝宝档案、里程碑与设置不受影响。'
+                : '会在当前宝宝档案下生成近 45 天的示例记录（没有档案时自动新建），'
+                      '不会删除或修改你已有的记录。之后可随时在这里清除。',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(tr('取消')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(tr(reload ? '重新加载' : '导入示例数据')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      final count = await _withProgress(
+        context,
+        tr('正在生成示例数据…'),
+        () => state.loadSampleData(),
+      );
+      if (!context.mounted) return;
+      showToast(context, tr('已加载 {n} 条示例记录', {'n': count}));
+    } catch (e) {
+      if (context.mounted) {
+        showToast(context, tr('加载失败：{error}', {'error': e}));
+      }
+    }
+  }
+
+  Future<void> _clearSample(BuildContext context, AppState state) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('清除示例数据？')),
+        content: Text(
+          tr(
+            '只会删掉示例记录、示例里程碑、示例照片与示例头像，'
+            '你自己记的内容、宝宝档案、家人与设置都会保留。此操作不能撤销。',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(tr('取消')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(tr('清除')),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      final removed = await _withProgress(
+        context,
+        tr('正在清除示例数据…'),
+        () => state.clearSampleData(),
+      );
+      if (!context.mounted) return;
+      showToast(
+        context,
+        removed > 0
+            ? tr('已清除 {n} 条示例记录', {'n': removed})
+            : tr('没有需要清除的示例记录'),
+      );
+    } catch (e) {
+      if (context.mounted) {
+        showToast(context, tr('清除失败：{error}', {'error': e}));
       }
     }
   }

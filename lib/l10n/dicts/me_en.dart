@@ -88,16 +88,37 @@ const Map<String, String> kEnMe = <String, String>{
   '示例数据': 'Sample data',
   '已加载 {n} 条': '{n} loaded',
   '未加载': 'Not loaded',
-  '示例记录覆盖近 45 天的全部类别、睡眠分段与夜醒、喂养、尿裤、体温、用药、洗护、疫苗、出牙、测量与自定义类别，还会带两张示例照片和头像，方便一进来就看到有内容的统计图表。\n示例记录都带独立标记，清除时只删这一批，自己记的内容、宝宝档案和设置都会保留。':
-      'Sample records cover every category over the past 45 days, including '
-          'sleep segments and night wakings, feeding, diapers, temperature, '
-          'medicine, care, vaccines, teething, measurements, and custom '
-          'categories, along with two sample photos and an avatar, so the charts '
-          'have content right away.\nSample records are marked separately; '
-          'clearing removes only that batch and keeps your own content, baby '
-          'profiles, and settings.',
+  '示例记录覆盖近 45 天的全部类别，并带两张示例照片和头像，方便体验统计图表。\n示例记录都带独立标记，导入不会覆盖已有记录，清除时也只删这一批，自己记的内容、宝宝档案、里程碑和设置都会保留。':
+      'Sample records cover every category over the past 45 days, with two sample '
+          'photos and an avatar for trying out charts.\nSample records are tagged: '
+          'importing never overwrites your entries, and clearing removes only this '
+          'batch while keeping your own content, baby profiles, milestones, and settings.',
+  '导入示例数据': 'Import sample data',
+  '导入示例数据？': 'Import sample data?',
   '重新加载示例数据': 'Reload sample data',
+  '重新加载示例数据？': 'Reload sample data?',
+  '会先清掉当前这批示例记录，再按今天重新生成一份完整示例。自己记的内容、宝宝档案、里程碑与设置不受影响。':
+      'The current sample batch will be cleared and regenerated for today. '
+          'Your own entries, baby profiles, milestones, and settings are not affected.',
+  '会在当前宝宝档案下生成近 45 天的示例记录（没有档案时自动新建），不会删除或修改你已有的记录。之后可随时在这里清除。':
+      'Generates 45 days of sample records under the current baby profile '
+          '(or creates one if none exists) without deleting or modifying your '
+          'existing records. You can clear them here anytime.',
+  '重新加载': 'Reload',
+  '已加载 {n} 条示例记录': 'Loaded {n} sample records',
+  '加载失败：{error}': 'Load failed: {error}',
+  '正在生成示例数据…': 'Generating sample data…',
+  '正在清除示例数据…': 'Clearing sample data…',
   '清除示例数据': 'Clear sample data',
+  '清除示例数据？': 'Clear sample data?',
+  '只会删掉示例记录、示例里程碑、示例照片与示例头像，你自己记的内容、宝宝档案、家人与设置都会保留。此操作不能撤销。':
+      'Only sample records, milestones, photos, and the sample avatar are '
+          'deleted. Your own entries, baby profiles, family members, and settings '
+          'are kept. This cannot be undone.',
+  '清除': 'Clear',
+  '已清除 {n} 条示例记录': 'Cleared {n} sample records',
+  '没有需要清除的示例记录': 'No sample records to clear',
+  '清除失败：{error}': 'Clear failed: {error}',
 
   // 备份与导出
   '备份与导出': 'Backup & export',
@@ -273,25 +294,6 @@ const Map<String, String> kEnMe = <String, String>{
       'Day start changed to {time}; {n} records re-dated',
   '已改为 {time} 换日': 'Day start changed to {time}',
   '修改失败：{error}': 'Change failed: {error}',
-
-  // 示例数据
-  '重新加载示例数据？': 'Reload sample data?',
-  '会先清掉当前这批示例记录，再按今天重新生成一份完整示例。自己记的内容、宝宝档案与设置不受影响。':
-      'The current batch of sample records is cleared first, then a complete '
-          'sample is regenerated for today. Your own content, baby profiles, and '
-          'settings are not affected.',
-  '重新加载': 'Reload',
-  '已加载 {n} 条示例记录': 'Loaded {n} sample records',
-  '加载失败：{error}': 'Load failed: {error}',
-  '清除示例数据？': 'Clear sample data?',
-  '只会删掉首次启动写入的示例记录与示例里程碑，之后自己记的内容、宝宝档案、家人与设置都会保留。此操作不能撤销。':
-      'This only deletes the sample records and sample milestones written on '
-          'first launch; your own content, baby profiles, family members, and '
-          'settings are kept. This cannot be undone.',
-  '清除': 'Clear',
-  '已清除 {n} 条示例记录': 'Cleared {n} sample records',
-  '没有需要清除的示例记录': 'No sample records to clear',
-  '清除失败：{error}': 'Clear failed: {error}',
 
   // 导入报告
   '导入完成': 'Import complete',
