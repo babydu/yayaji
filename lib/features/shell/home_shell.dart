@@ -13,6 +13,7 @@ import '../health/health_page.dart';
 import '../me/me_page.dart';
 import '../record/category_picker.dart';
 import '../today/today_page.dart';
+import '../../services/widget_bridge.dart';
 import '../trend/trend_page.dart';
 import 'running_timers_bar.dart';
 
@@ -46,15 +47,33 @@ class _HomeShellState extends State<HomeShell>
       Tween<Offset>(begin: const Offset(0, 0.012), end: Offset.zero)
           .animate(_pageCurve);
 
+  VoidCallback? _widgetHomeListener;
+  WidgetBridge? _widgetBridge;
+
   @override
   void initState() {
     super.initState();
     // 首启说明放在首帧之后：此时 AppScope 已可用，弹窗也能正常拿主题。
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeWelcome());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _maybeWelcome();
+      final widgets = AppScope.widgetsOf(context);
+      if (widgets != null) {
+        void listener() {
+          if (mounted) _goHome();
+        }
+        _widgetBridge = widgets;
+        _widgetHomeListener = listener;
+        widgets.homeTabSignal.addListener(listener);
+      }
+    });
   }
 
   @override
   void dispose() {
+    final listener = _widgetHomeListener;
+    if (listener != null && _widgetBridge != null) {
+      _widgetBridge?.homeTabSignal.removeListener(listener);
+    }
     _pageAnim.dispose();
     super.dispose();
   }

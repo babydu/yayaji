@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:background="@drawable/widget_bg">
+
+    <TextView
+        android:id="@+id/widget_placeholder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textColor="#5C4636"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/widget_baby_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#3B2A20"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:maxLines="1" />
+
+    <LinearLayout
+        android:id="@+id/widget_stats_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widget_feed_value"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:textColor="#5C4636"
+            android:textSize="11sp"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/widget_sleep_value"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:textColor="#5C4636"
+            android:textSize="11sp"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/widget_diaper_value"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:textColor="#5C4636"
+            android:textSize="11sp"
+            android:maxLines="1" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_actions_row"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/widget_btn_milk"
+            style="@style/WidgetButtonStyle"
+            android:layout_width="0dp"
+            android:layout_weight="1" />
+
+        <Space android:layout_width="6dp" android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/widget_btn_sleep"
+            style="@style/WidgetButtonStyle"
+            android:layout_width="0dp"
+            android:layout_weight="1" />
+
+        <Space android:layout_width="6dp" android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/widget_btn_diaper"
+            style="@style/WidgetButtonStyle"
+            android:layout_width="0dp"
+            android:layout_weight="1" />
+
+        <Space android:layout_width="6dp" android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/widget_btn_more"
+            style="@style/WidgetButtonStyle"
+            android:layout_width="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+</LinearLayout>

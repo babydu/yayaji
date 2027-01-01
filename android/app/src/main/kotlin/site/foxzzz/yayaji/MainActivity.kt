@@ -8,6 +8,9 @@ import androidx.core.app.NotificationManagerCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import site.foxzzz.yayaji.widget.WidgetDeepLink
+import site.foxzzz.yayaji.widget.WidgetSnapshotStore
+import site.foxzzz.yayaji.widget.WidgetUpdateDispatcher
 
 class MainActivity : FlutterActivity() {
     companion object {
@@ -21,6 +24,11 @@ class MainActivity : FlutterActivity() {
 
     /** Dart 还没注册处理器时暂存，等它启动后主动来取。 */
     private var pendingTimerAction: Map<String, String>? = null
+
+    /** 桌面小部件桥（P0 底座）：快照写入与冷启动动作暂存。 */
+    private var widgetChannel: MethodChannel? = null
+    private var pendingWidgetAction: Map<String, String>? = null
+    private var dartWidgetReady = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -44,7 +52,9 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+        setupWidgetChannel(flutterEngine)
         handleTimerAction(intent)
+        handleWidgetAction(intent)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NotifyPlugin.CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -76,6 +86,74 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleTimerAction(intent)
+        handleWidgetAction(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        deliverPendingWidgetAction()
+    }
+
+    private fun setupWidgetChannel(flutterEngine: FlutterEngine) {
+        widgetChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "yayaji/widget",
+        ).apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "widgetReady" -> {
+                        dartWidgetReady = true
+                        deliverPendingWidgetAction()
+                        result.success(true)
+                    }
+                    "takePendingWidgetAction" -> {
+                        val pending = pendingWidgetAction
+                        pendingWidgetAction = null
+                        result.success(pending)
+                    }
+                    "syncSnapshot" -> {
+                        val payload = call.arguments as? Map<*, *> ?: emptyMap<String, Any?>()
+                        // 隐私门禁：未同意时清空旧快照，桌面不残留昵称、统计或封面路径。
+                        if (payload["consentAccepted"] == true) {
+                            WidgetSnapshotStore.save(applicationContext, payload)
+                        } else {
+                            WidgetSnapshotStore.clear(applicationContext)
+                        }
+                        WidgetUpdateDispatcher.updateAll(applicationContext)
+                        result.success(true)
+                    }
+                    "requestPinWidget" -> {
+                        val type = call.argument<String>("type") ?: WidgetUpdateDispatcher.TYPE_QUICK
+                        result.success(
+                            WidgetUpdateDispatcher.requestPin(applicationContext, type)
+                        )
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+    }
+
+    private fun handleWidgetAction(intent: Intent?) {
+        val payload = WidgetDeepLink.fromIntent(intent) ?: return
+        pendingWidgetAction = payload
+        deliverPendingWidgetAction()
+    }
+
+    private fun deliverPendingWidgetAction() {
+        val channel = widgetChannel
+        val pending = pendingWidgetAction ?: return
+        if (channel == null || !dartWidgetReady) return
+        pendingWidgetAction = null
+        channel.invokeMethod("widgetAction", pending, object : MethodChannel.Result {
+            override fun success(result: Any?) = Unit
+            override fun error(code: String, message: String?, details: Any?) {
+                if (pendingWidgetAction == null) pendingWidgetAction = pending
+            }
+            override fun notImplemented() {
+                if (pendingWidgetAction == null) pendingWidgetAction = pending
+            }
+        })
     }
 
     /**

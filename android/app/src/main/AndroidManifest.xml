@@ -47,6 +47,42 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- 桌面小部件：声明式注册，updatePeriodMillis=0，由快照同步与次日闹钟触发刷新 -->
+        <receiver
+            android:name=".widget.QuickStatsWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_quick_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.AgeMilestoneWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_age_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="site.foxzzz.yayaji.action.REFRESH_AGE_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_age_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.AlbumCoverWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_album_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_album_info" />
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

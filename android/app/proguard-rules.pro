@@ -21,3 +21,6 @@
 # 保持行号，崩溃栈仍可定位
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# 桌面小部件 Provider 由系统通过 manifest 反射实例化
+-keep public class site.foxzzz.yayaji.widget.** extends android.appwidget.AppWidgetProvider { *; }

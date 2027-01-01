@@ -11,6 +11,7 @@ import 'l10n/tr.dart';
 import 'state/app_state.dart';
 import 'state/reminder_controller.dart';
 import 'state/timer_notification_controller.dart';
+import 'services/widget_bridge.dart';
 
 /// 启动入口：先确认隐私同意，再初始化数据库与全局状态。
 ///
@@ -35,6 +36,7 @@ class _BootstrapAppState extends State<BootstrapApp> {
   AppState? _state;
   ReminderController? _reminders;
   TimerNotificationController? _timers;
+  WidgetBridge? _widgets;
   Object? _error;
 
   @override
@@ -70,6 +72,7 @@ class _BootstrapAppState extends State<BootstrapApp> {
         _state = state;
         _reminders = ReminderController(state);
         _timers = TimerNotificationController(state);
+        _widgets = WidgetBridge(state);
         _phase = _Phase.ready;
       });
     } catch (e) {
@@ -89,6 +92,7 @@ class _BootstrapAppState extends State<BootstrapApp> {
           state: _state!,
           reminders: _reminders,
           timers: _timers,
+          widgets: _widgets,
         );
       case _Phase.consent:
         return _shell(ConsentPage(onAccept: _acceptConsent, onExit: exitApp));
