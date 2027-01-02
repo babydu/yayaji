@@ -1,6 +1,13 @@
 /// 个人中心、设置、语言与通知设置等界面文案的英文表。
 const Map<String, String> kEnMe = <String, String>{
   // 宝宝档案
+  '已出生': 'Born',
+  '未出生': 'Not born yet',
+  '请选择预产期': 'Select a due date',
+  '已存在同名或同出生日期的宝宝档案': 'A profile with the same name or birth date already exists',
+  '出生日期不能晚于今天': 'Birth date cannot be in the future',
+  '预产期须早于出生日期': 'Due date must be earlier than birth date',
+  '日期格式不正确': 'Invalid date format',
   '宝宝档案': 'Baby profiles',
   '{a} / {b} 个档案': '{a} / {b} profiles',
   '未建档案': 'No profile',

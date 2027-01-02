@@ -347,7 +347,13 @@ class AppState extends ChangeNotifier {
   String get ageLabel {
     final b = _baby;
     if (b == null) return '';
-    return b.birth.isEmpty ? tr('未填生日') : fmtAgeDays(ageDays);
+    if (b.birth.isEmpty) {
+      final due = DateTime.tryParse(b.dueDate);
+      final today = DateTime(now.year, now.month, now.day);
+      if (due != null && !due.isBefore(today)) return tr('未出生');
+      return tr('未填生日');
+    }
+    return fmtAgeDays(ageDays);
   }
 
   String setting(String key, [String fallback = '']) =>
@@ -1051,6 +1057,7 @@ class AppState extends ChangeNotifier {
     _customList = await _customDao.all();
     _attrOptionList = await _attrOptionDao.all();
     _babyList = await _babies.all();
+    await _normalizeUnbornBabies();
     final currentId = _settingMap['currentBabyId'];
     final idx = _babyList.indexWhere((b) => b.id == currentId);
     Baby? current = idx >= 0 ? _babyList[idx] : null;
@@ -1503,6 +1510,7 @@ class AppState extends ChangeNotifier {
   }
 
   /// 当前宝宝 + 颜色取色位。出生日期用 yyyy-MM-dd，空串表示未填。
+  /// 已出生填 birth（不得晚于今天），未出生只填 dueDate（birth 留空），两者互斥。
   Future<String?> addBaby({
     required String name,
     required String birth,
@@ -1510,10 +1518,17 @@ class AppState extends ChangeNotifier {
     String gender = '女宝',
   }) async {
     final trimmed = name.trim();
+    final birthKey = birth.trim();
+    final dueKey = dueDate.trim();
     if (trimmed.isEmpty) return tr('请填写宝宝名字');
     if (trimmed.length > 12) return tr('名字最多 12 个字');
     if (_babyList.length >= maxBabies) {
       return tr('最多 {n} 个宝宝档案', {'n': maxBabies});
+    }
+    final dateErr = _validateBabyDates(birth: birthKey, dueDate: dueKey);
+    if (dateErr != null) return dateErr;
+    if (_isDuplicateBaby(name: trimmed, birth: birthKey, excludeId: '')) {
+      return tr('已存在同名或同出生日期的宝宝档案');
     }
     final id = 'baby-${DateTime.now().microsecondsSinceEpoch}';
     await _babies.insert(
@@ -1521,8 +1536,8 @@ class AppState extends ChangeNotifier {
         id: id,
         name: trimmed,
         gender: gender,
-        birth: birth,
-        dueDate: dueDate,
+        birth: birthKey,
+        dueDate: dueKey,
         color: kBabyColors[_babyList.length % kBabyColors.length],
         sortOrder: _babyList.length,
       ),
@@ -1534,9 +1549,88 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  Future<void> updateBaby(Baby baby) async {
-    await _babies.update(baby);
+  Future<String?> updateBaby(Baby baby) async {
+    final trimmed = baby.name.trim();
+    if (trimmed.isEmpty) return tr('请填写宝宝名字');
+    if (trimmed.length > 12) return tr('名字最多 12 个字');
+    final birthKey = baby.birth.trim();
+    final dueKey = baby.dueDate.trim();
+    final dateErr = _validateBabyDates(birth: birthKey, dueDate: dueKey);
+    if (dateErr != null) return dateErr;
+    if (_isDuplicateBaby(name: trimmed, birth: birthKey, excludeId: baby.id)) {
+      return tr('已存在同名或同出生日期的宝宝档案');
+    }
+    await _babies.update(
+      Baby(
+        id: baby.id,
+        name: trimmed,
+        gender: baby.gender,
+        birth: birthKey,
+        dueDate: dueKey,
+        avatarPath: baby.avatarPath,
+        color: baby.color,
+        sortOrder: baby.sortOrder,
+      ),
+    );
     await load();
+    return null;
+  }
+
+  /// 旧版选预产期会隐式把预产期写进 birth，导致 birth == dueDate 且晚于今天；
+  /// 这里自动归位为「未出生」（birth 置空、保留 dueDate），不删除任何档案。
+  Future<void> _normalizeUnbornBabies() async {
+    final today = DateTime(now.year, now.month, now.day);
+    for (var i = 0; i < _babyList.length; i++) {
+      final b = _babyList[i];
+      if (b.birth.isEmpty || b.birth != b.dueDate) continue;
+      final d = DateTime.tryParse(b.birth);
+      if (d == null || d.isBefore(today)) continue;
+      final fixed = Baby(
+        id: b.id,
+        name: b.name,
+        gender: b.gender,
+        birth: '',
+        dueDate: b.dueDate,
+        avatarPath: b.avatarPath,
+        color: b.color,
+        sortOrder: b.sortOrder,
+      );
+      await _babies.update(fixed);
+      _babyList[i] = fixed;
+    }
+  }
+
+  String? _validateBabyDates({required String birth, required String dueDate}) {
+    final now = this.now;
+    final today = DateTime(now.year, now.month, now.day);
+    DateTime? parse(String key) {
+      if (key.isEmpty) return null;
+      if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(key)) return DateTime(1970);
+      return DateTime.tryParse(key);
+    }
+
+    final bDate = parse(birth);
+    final due = parse(dueDate);
+    if ((birth.isNotEmpty && (bDate == null || calendarKey(bDate) != birth)) ||
+        (dueDate.isNotEmpty && (due == null || calendarKey(due) != dueDate))) {
+      return tr('日期格式不正确');
+    }
+    if (bDate != null && bDate.isAfter(today)) {
+      return tr('出生日期不能晚于今天');
+    }
+    if (bDate != null && due != null && !due.isBefore(bDate)) {
+      return tr('预产期须早于出生日期');
+    }
+    return null;
+  }
+
+  bool _isDuplicateBaby({required String name, required String birth, required String excludeId}) {
+    for (final b in _babyList) {
+      if (b.id == excludeId) continue;
+      if (b.name.trim() == name) return true;
+      if (birth.isNotEmpty && b.birth == birth) return true;
+    }
+    return false;
   }
 
   /// 保存头像：先写文件再改库，写失败时旧头像原样保留。
