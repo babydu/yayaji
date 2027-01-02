@@ -41,11 +41,14 @@ class _HomeShellState extends State<HomeShell>
     parent: _pageAnim,
     curve: Curves.easeOutCubic,
   );
-  late final Animation<double> _pageOpacity =
-      Tween<double>(begin: 0.72, end: 1).animate(_pageCurve);
-  late final Animation<Offset> _pageSlide =
-      Tween<Offset>(begin: const Offset(0, 0.012), end: Offset.zero)
-          .animate(_pageCurve);
+  late final Animation<double> _pageOpacity = Tween<double>(
+    begin: 0.72,
+    end: 1,
+  ).animate(_pageCurve);
+  late final Animation<Offset> _pageSlide = Tween<Offset>(
+    begin: const Offset(0, 0.012),
+    end: Offset.zero,
+  ).animate(_pageCurve);
 
   VoidCallback? _widgetHomeListener;
   WidgetBridge? _widgetBridge;
@@ -61,6 +64,7 @@ class _HomeShellState extends State<HomeShell>
         void listener() {
           if (mounted) _goHome();
         }
+
         _widgetBridge = widgets;
         _widgetHomeListener = listener;
         widgets.homeTabSignal.addListener(listener);
@@ -121,7 +125,7 @@ class _HomeShellState extends State<HomeShell>
     if (!mounted) return;
     final state = AppScope.of(context);
     if (!state.needsSamplePrompt) return;
-    await showDialog<void>(
+    final loadSample = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
@@ -130,23 +134,33 @@ class _HomeShellState extends State<HomeShell>
           tr(
             '芽芽记会把喂奶、睡眠、尿裤、成长与健康记录都留在本机，'
             '不需要账号，也不需要联网。\n\n'
-            '先在「我的」里填好宝宝信息，就可以开始记录了。'
-            '所有数据只保存在这台设备上，换机前记得在'
-            '「我的 → 备份与导出」导出完整备份。',
+            '可以先加载一份示例数据看看效果，也可以从空白档案开始。'
+            '示例记录带独立标记，之后随时能在「我的 → 数据 → 示例数据」'
+            '导入或清除，不会影响自己记录的内容。',
           ),
         ),
         actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(tr('从空白开始')),
+          ),
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(tr('开始使用')),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(tr('加载示例数据')),
           ),
         ],
       ),
     );
     if (!mounted) return;
-    await state.startBlankData();
-    if (!mounted) return;
-    showPhaseToast(context, tr('已创建宝宝档案，可在「我的」里完善信息'));
+    if (loadSample == true) {
+      final count = await state.loadSampleData();
+      if (!mounted) return;
+      showPhaseToast(context, tr('已加载 {n} 条示例记录', {'n': count}));
+    } else {
+      await state.startBlankData();
+      if (!mounted) return;
+      showPhaseToast(context, tr('已创建宝宝档案，可在「我的」里完善信息'));
+    }
   }
 
   static const _tabs = [

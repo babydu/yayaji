@@ -5,7 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../helpers/test_env.dart';
+
 import 'package:yayaji/data/attachment/attachment_store.dart';
+import 'package:yayaji/data/categories.dart';
+import 'package:yayaji/data/models/custom_category.dart';
 import 'package:yayaji/data/db/app_database.dart';
 import 'package:yayaji/state/app_state.dart';
 
@@ -21,10 +24,7 @@ void main() {
 
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('yaya_sample_');
-    db = await AppDatabase.open(
-      path: inMemoryDatabasePath,
-      enableSeed: false,
-    );
+    db = await AppDatabase.open(path: inMemoryDatabasePath, enableSeed: false);
     state = AppState(
       db,
       clock: () => kTestNow,
@@ -80,11 +80,11 @@ void main() {
       expect(set, contains(key), reason: '示例数据缺少 $key');
     }
 
+    expect(state.customCategories.any((c) => c.label == '拍嗝'), isTrue);
     expect(
-      state.customCategories.any((c) => c.label == '拍嗝'),
-      isTrue,
+      state.milestones.where((m) => m.done).length,
+      greaterThanOrEqualTo(6),
     );
-    expect(state.milestones.where((m) => m.done).length, greaterThanOrEqualTo(6));
 
     final attachments = await db.db.rawQuery(
       'SELECT COUNT(*) AS c FROM attachments',
@@ -110,7 +110,9 @@ void main() {
 
     final files = <String>[];
     await for (final entity in temp.list(recursive: true)) {
-      if (entity is File && entity.path.endsWith('.jpg')) files.add(entity.path);
+      if (entity is File && entity.path.endsWith('.jpg')) {
+        files.add(entity.path);
+      }
     }
     expect(files, isEmpty, reason: '附件与头像文件不应残留');
   });
@@ -161,5 +163,62 @@ void main() {
     // 再加载一次仍然不覆盖。
     await state.loadSampleData();
     expect(state.baby!.avatarPath, own);
+  });
+
+  test('自有记录与里程碑在导入重载和清除示例后都完整保留', () async {
+    await state.startBlankData();
+    await state.quickAdd(kCategories['milk']!);
+    await state.saveMilestone(name: '第一次叫妈妈', done: true, date: '2026-04-01');
+    final ownEntryId = (await db.db.rawQuery('SELECT id FROM entries'))
+        .single['id'];
+    expect(ownEntryId.toString(), isNot(startsWith('sample-')));
+
+    await state.loadSampleData();
+    expect(state.sampleEntryCount, greaterThan(300));
+    await state.loadSampleData(); // 重复导入不叠加
+
+    var allIds = await db.db.rawQuery('SELECT id FROM entries');
+    expect(
+      allIds.where((r) => r['id'] == ownEntryId).length,
+      1,
+      reason: '自有记录不能被清除或重载示例影响',
+    );
+
+    final removed = await state.clearSampleData();
+    expect(removed, greaterThan(300));
+    allIds = await db.db.rawQuery('SELECT id FROM entries');
+    expect(allIds.map((r) => r['id']).toList(), [ownEntryId]);
+    final milestones = await db.db.rawQuery('SELECT name FROM milestones');
+    expect(milestones.map((r) => r['name']).toList(), ['第一次叫妈妈']);
+  });
+
+  test('自定义类别满 12 个时导入示例不覆盖也不挤占用户类别', () async {
+    await state.startBlankData();
+    for (var i = 0; i < kMaxCustomCategories; i++) {
+      final err = await state.addCustomCategory(
+        label: '自定义$i',
+        icon: '⭐',
+        color: 'care',
+        measure: 'count',
+        unit: '次',
+        step: 1,
+        amount: 1,
+        span: false,
+        presets: const [],
+        home: false,
+      );
+      expect(err, isNull);
+    }
+    expect(state.customCategories.length, kMaxCustomCategories);
+
+    await state.loadSampleData();
+    expect(state.customCategories.length, kMaxCustomCategories);
+    expect(state.hasSampleData, isTrue);
+
+    await state.clearSampleData();
+    expect(state.customCategories.length, kMaxCustomCategories);
+    for (var i = 0; i < kMaxCustomCategories; i++) {
+      expect(state.customCategories.any((c) => c.label == '自定义$i'), isTrue);
+    }
   });
 }

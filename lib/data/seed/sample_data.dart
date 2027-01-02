@@ -34,6 +34,7 @@ class SampleData {
     required String babyId,
     AttachmentStore? store,
     String operator = '妈妈',
+    bool insertCustomCategory = true,
   }) async {
     final gen = now.millisecondsSinceEpoch;
     var seq = 0;
@@ -105,27 +106,29 @@ class SampleData {
     }
 
     final nowMs = now.millisecondsSinceEpoch;
-    await CustomCategoryDao(db).insert(
-      CustomCategory(
-        id: customCategoryId,
-        label: tr('拍嗝'),
-        icon: '🫧',
-        color: 'milk',
-        measure: 'count',
-        unit: '次',
-        amount: 1,
-        step: 1,
-        minValue: 0,
-        maxValue: 5,
-        decimals: 0,
-        span: false,
-        home: false,
-        sortOrder: 90,
-        presets: const [1, 2, 3],
-        createdAt: nowMs,
-        updatedAt: nowMs,
-      ),
-    );
+    if (insertCustomCategory) {
+      await CustomCategoryDao(db).insert(
+        CustomCategory(
+          id: customCategoryId,
+          label: tr('拍嗝'),
+          icon: '🫧',
+          color: 'milk',
+          measure: 'count',
+          unit: '次',
+          amount: 1,
+          step: 1,
+          minValue: 0,
+          maxValue: 5,
+          decimals: 0,
+          span: false,
+          home: false,
+          sortOrder: 90,
+          presets: const [1, 2, 3],
+          createdAt: nowMs,
+          updatedAt: nowMs,
+        ),
+      );
+    }
 
     const brands = ['爱他美', '美素佳儿', '飞鹤', 'A2'];
     const solids = [

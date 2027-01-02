@@ -110,12 +110,15 @@ const Map<String, String> kEnShell = <String, String>{
 
   // ---- 首次启动欢迎 ----
   '欢迎使用芽芽记': 'Welcome to Yaya Journal',
-  '芽芽记会把喂奶、睡眠、尿裤、成长与健康记录都留在本机，不需要账号，也不需要联网。\n\n先在「我的」里填好宝宝信息，就可以开始记录了。所有数据只保存在这台设备上，换机前记得在「我的 → 备份与导出」导出完整备份。':
+  '芽芽记会把喂奶、睡眠、尿裤、成长与健康记录都留在本机，不需要账号，也不需要联网。\n\n可以先加载一份示例数据看看效果，也可以从空白档案开始。示例记录带独立标记，之后随时能在「我的 → 数据 → 示例数据」导入或清除，不会影响自己记录的内容。':
       'Yaya Journal keeps feeding, sleep, diaper, growth, and health records on '
-          'this device. No account and no network needed.\n\nFill in the baby '
-          'profile under "Me" to start. All data stays on this device; export a '
-          'full backup under "Me → Backup & export" before switching devices.',
-  '开始使用': 'Get started',
+          'this device. No account and no network needed.\n\nLoad sample data '
+          'to explore first, or start with a blank profile. Sample records are '
+          'tagged and can be imported or cleared anytime under "Me → Data → Sample data" '
+          'without affecting your own entries.',
+  '从空白开始': 'Start blank',
+  '加载示例数据': 'Load sample data',
+  '已加载 {n} 条示例记录': 'Loaded {n} sample records',
   '已创建宝宝档案，可在「我的」里完善信息':
       'Baby profile created. You can complete it under "Me".',
 
