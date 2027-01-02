@@ -196,8 +196,9 @@ void main() {
 
       final b = state.baby!;
       expect(await state.updateBaby(b), isNull);
+      final other = state.babies.firstWhere((baby) => baby.id != b.id);
       expect(
-        await state.updateBaby(Baby(id: b.id, name: '芽芽', gender: b.gender, birth: b.birth)),
+        await state.updateBaby(Baby(id: b.id, name: other.name, gender: b.gender, birth: other.birth)),
         isNotNull,
       );
     });
