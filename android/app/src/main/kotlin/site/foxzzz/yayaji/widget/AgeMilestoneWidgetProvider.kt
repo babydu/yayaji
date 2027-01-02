@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import site.foxzzz.yayaji.R
@@ -53,7 +54,7 @@ class AgeMilestoneWidgetProvider : AppWidgetProvider() {
             if (!WidgetSnapshotStore.isReady(context)) {
                 views.setTextViewText(R.id.widget_age_baby, context.getString(R.string.app_name_short))
                 views.setTextViewText(R.id.widget_age_title, context.getString(R.string.widget_init_hint))
-                views.setTextSize(R.id.widget_age_title, 16f)
+                views.setTextViewTextSize(R.id.widget_age_title, TypedValue.COMPLEX_UNIT_SP, 16f)
                 views.setViewVisibility(R.id.widget_ms_row, View.GONE)
                 views.setViewVisibility(R.id.widget_age_badge, View.GONE)
                 views.setTextViewText(R.id.widget_ms_label, "")
@@ -61,7 +62,7 @@ class AgeMilestoneWidgetProvider : AppWidgetProvider() {
                 manager.updateAppWidget(widgetId, views)
                 return
             }
-            views.setTextSize(R.id.widget_age_title, 22f)
+            views.setTextViewTextSize(R.id.widget_age_title, TypedValue.COMPLEX_UNIT_SP, 22f)
 
             val babyName = WidgetSnapshotStore.string(context, "babyName")
             // 每次渲染都按出生日期 / 预产期基于当前日历日重算，避免快照未同步时年龄滞留。
