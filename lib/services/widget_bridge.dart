@@ -138,7 +138,6 @@ class WidgetBridge {
       'babyId': baby?.id ?? '',
       'babyName': baby?.name ?? '',
       'birth': baby?.birth ?? '',
-      'dueDate': baby?.dueDate ?? '',
       'feedLabel': displayCategoryLabel('milk'),
       'feedValue': fmtCount(totals.feedCount),
       'sleepLabel': displayCategoryLabel('sleep'),
@@ -149,9 +148,8 @@ class WidgetBridge {
       'moreLabel': tr('更多'),
     };
 
-    // 年龄 / 纪念日 / 预产期倒计时。
+    // 年龄 / 纪念日倒计时。
     final birth = baby?.birth ?? '';
-    final dueDate = baby?.dueDate ?? '';
     final b = parseDayKey(birth);
     final today = DateTime(now.year, now.month, now.day);
     var ageTitle = '';
@@ -166,14 +164,6 @@ class WidgetBridge {
         milestoneLabel = tr(ms.labelKey, ms.labelArgs);
         milestoneDays = ms.daysLeft;
         milestoneDaysText = _daysLeftText(ms.daysLeft);
-      }
-    } else {
-      final due = parseDayKey(dueDate);
-      if (due != null && !today.isAfter(due)) {
-        ageTitle = tr('未出生');
-        milestoneLabel = tr('预产期');
-        milestoneDays = due.difference(today).inDays;
-        milestoneDaysText = _daysLeftText(milestoneDays);
       }
     }
     payload['ageTitle'] = ageTitle;

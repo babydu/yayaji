@@ -3,5 +3,5 @@
 // 由 `dart run tool/gen_version.dart` 从 pubspec.yaml 生成。
 // 改版本号只改 pubspec.yaml 的 `version:`，然后重新运行该脚本。
 
-const String kVersionName = '1.1.2';
-const int kVersionCode = 10003;
+const String kVersionName = '1.1.3';
+const int kVersionCode = 10004;

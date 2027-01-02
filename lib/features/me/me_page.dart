@@ -1916,7 +1916,7 @@ class MePage extends StatelessWidget {
     if (context.mounted) showToast(context, tr('已移除照片'));
   }
 
-  /// 新建 / 编辑宝宝档案。已出生填出生日期，未出生只填预产期，二者互斥。
+  /// 新建 / 编辑宝宝档案。名字必填，仅填写出生日期（可留空，不能晚于今天）。
   Future<void> _openBabyDialog(
     BuildContext context,
     AppState state, {
@@ -1924,16 +1924,7 @@ class MePage extends StatelessWidget {
   }) async {
     final nameCtrl = TextEditingController(text: baby?.name ?? '');
     var gender = baby?.gender ?? '女宝';
-    var unborn = baby != null &&
-        baby.birth.isEmpty &&
-        baby.dueDate.isNotEmpty &&
-        DateTime.tryParse(baby.dueDate) != null &&
-        !DateTime.tryParse(baby.dueDate)!.isBefore(
-          DateTime(state.now.year, state.now.month, state.now.day),
-        );
     var birth = baby?.birth ?? '';
-    var dueDate = baby?.dueDate ?? '';
-    if (unborn) birth = '';
     var error = '';
     final saved = await showDialog<bool>(
       context: context,
@@ -1970,106 +1961,36 @@ class MePage extends StatelessWidget {
                       ],
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  SegmentedButton<bool>(
-                    segments: [
-                      ButtonSegment(value: false, label: Text(tr('已出生'))),
-                      ButtonSegment(value: true, label: Text(tr('未出生'))),
-                    ],
-                    selected: {unborn},
-                    onSelectionChanged: (sel) => setLocal(() {
-                      unborn = sel.first;
-                      error = '';
-                      birth = '';
-                      dueDate = '';
-                    }),
-                  ),
-                  const SizedBox(height: 8),
-                  if (!unborn)
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            birth.isEmpty
-                                ? tr('未填出生日期')
-                                : tr('出生 {date}', {'date': birth}),
-                            style: YayaText.body(t, 12.5, color: t.muted),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () async {
-                            final now = state.now;
-                            final picked = await showDatePicker(
-                              context: ctx,
-                              initialDate: parseDayKey(birth) ?? now,
-                              firstDate: DateTime(now.year - 10),
-                              lastDate: now,
-                              helpText: tr('选择出生日期'),
-                            );
-                            if (picked != null) {
-                              setLocal(() => birth = calendarKey(picked));
-                            }
-                          },
-                          child: Text(tr('选择日期')),
-                        ),
-                        if (birth.isNotEmpty)
-                          TextButton(
-                            onPressed: () => setLocal(() {
-                              birth = '';
-                            }),
-                            child: Text(tr('清除')),
-                          ),
-                      ],
-                    ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Row(
                     children: [
                       Expanded(
                         child: Text(
-                          dueDate.isEmpty
-                              ? (unborn
-                                  ? tr('请选择预产期')
-                                  : tr('未填预产期（早产儿可填）'))
-                              : tr('预产期 {date}', {'date': dueDate}),
+                          birth.isEmpty
+                              ? tr('未填出生日期')
+                              : tr('出生 {date}', {'date': birth}),
                           style: YayaText.body(t, 12.5, color: t.muted),
                         ),
                       ),
                       TextButton(
                         onPressed: () async {
                           final now = state.now;
-                          final today = DateTime(now.year, now.month, now.day);
-                          final bDate = DateTime.tryParse(birth);
-                          final DateTime first;
-                          final DateTime last;
-                          if (unborn) {
-                            first = today;
-                            last = DateTime(now.year + 1, 12, 31);
-                          } else {
-                            // 已出生时预产期仅作早产补充，必须早于出生日期。
-                            final ref = bDate ?? today;
-                            first = DateTime(ref.year - 2, ref.month, ref.day);
-                            last = ref.subtract(const Duration(days: 1));
-                          }
-                          final currentDue = DateTime.tryParse(dueDate);
-                          var initial = currentDue ?? last;
-                          if (initial.isBefore(first)) initial = first;
-                          if (initial.isAfter(last)) initial = last;
                           final picked = await showDatePicker(
                             context: ctx,
-                            initialDate: initial,
-                            firstDate: first,
-                            lastDate: last,
-                            helpText: tr('选择预产期'),
+                            initialDate: parseDayKey(birth) ?? now,
+                            firstDate: DateTime(now.year - 10),
+                            lastDate: now,
+                            helpText: tr('选择出生日期'),
                           );
                           if (picked != null) {
-                            setLocal(() => dueDate = calendarKey(picked));
+                            setLocal(() => birth = calendarKey(picked));
                           }
                         },
                         child: Text(tr('选择日期')),
                       ),
-                      if (dueDate.isNotEmpty)
+                      if (birth.isNotEmpty)
                         TextButton(
-                          onPressed: () => setLocal(() => dueDate = ''),
+                          onPressed: () => setLocal(() => birth = ''),
                           child: Text(tr('清除')),
                         ),
                     ],
@@ -2096,13 +2017,10 @@ class MePage extends StatelessWidget {
                 onPressed: () async {
                   final name = nameCtrl.text.trim();
                   String? err;
-                  if (unborn && dueDate.isEmpty) {
-                    err = tr('请选择预产期');
-                  } else if (baby == null) {
+                  if (baby == null) {
                     err = await state.addBaby(
                       name: name,
-                      birth: unborn ? '' : birth,
-                      dueDate: dueDate,
+                      birth: birth,
                       gender: gender,
                     );
                   } else {
@@ -2111,8 +2029,7 @@ class MePage extends StatelessWidget {
                         id: baby.id,
                         name: name,
                         gender: gender,
-                        birth: unborn ? '' : birth,
-                        dueDate: dueDate,
+                        birth: birth,
                         avatarPath: baby.avatarPath,
                         color: baby.color,
                         sortOrder: baby.sortOrder,

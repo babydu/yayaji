@@ -46,7 +46,7 @@ void main() {
     expect(env.state.totalEntries, 0);
   });
 
-  test('清除示例与移除头像都保留预产期与自定义配色', () async {
+  test('清除示例与移除头像保留自定义配色，编辑档案会清空历史预产期', () async {
     final env = await createTestEnv();
     addTearDown(env.dispose);
     final state = env.state;
@@ -65,7 +65,7 @@ void main() {
     );
 
     await state.clearSampleData();
-    expect(state.baby!.dueDate, '2026-01-10');
+    expect(state.baby!.dueDate, isEmpty);
     expect(state.baby!.color, '#123456');
     expect(state.baby!.avatarPath, isEmpty);
 
@@ -82,7 +82,7 @@ void main() {
       ),
     );
     await state.removeBabyAvatar(state.baby!);
-    expect(state.baby!.dueDate, '2026-01-10');
+    expect(state.baby!.dueDate, isEmpty);
     expect(state.baby!.color, '#123456');
   });
 }

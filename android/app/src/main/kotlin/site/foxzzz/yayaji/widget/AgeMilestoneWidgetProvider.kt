@@ -65,11 +65,10 @@ class AgeMilestoneWidgetProvider : AppWidgetProvider() {
             views.setTextViewTextSize(R.id.widget_age_title, TypedValue.COMPLEX_UNIT_SP, 22f)
 
             val babyName = WidgetSnapshotStore.string(context, "babyName")
-            // 每次渲染都按出生日期 / 预产期基于当前日历日重算，避免快照未同步时年龄滞留。
+            // 每次渲染都按出生日期基于当前日历日重算，避免快照未同步时年龄滞留。
             val daily = WidgetDailyCalculator.compute(
                 langCode = WidgetSnapshotStore.string(context, "langCode", "zh"),
                 birthKey = WidgetSnapshotStore.string(context, "birth"),
-                dueKey = WidgetSnapshotStore.string(context, "dueDate"),
             )
             views.setTextViewText(R.id.widget_age_baby, babyName.ifEmpty { context.getString(R.string.app_name_short) })
             views.setTextViewText(

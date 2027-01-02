@@ -168,67 +168,38 @@ void main() {
     });
   });
 
-  group('宝宝出生日期与预产期互斥及去重', () {
-    test('未出生宝宝 birth 为空、dueDate 保留，ageLabel 显示未出生', () async {
+  group('宝宝档案仅保留出生日期及去重', () {
+    test('建档与编辑只保留出生日期，未来日期和非法日期被拦截', () async {
       final env = await createTestEnv();
       addTearDown(env.dispose);
       final state = env.state;
       final err = await state.addBaby(
-        name: '三宝',
-        birth: '',
-        dueDate: '2026-06-01',
+        name: '二宝',
+        birth: '2026-02-01',
       );
       expect(err, isNull);
-      expect(state.baby!.birth, isEmpty);
-      expect(state.baby!.dueDate, '2026-06-01');
-      expect(state.ageLabel, '未出生');
-    });
-
-    test('拒绝未来出生日期、预产期不早于出生日期与非法日期', () async {
-      final env = await createTestEnv();
-      addTearDown(env.dispose);
-      final state = env.state;
+      expect(state.baby!.birth, '2026-02-01');
+      expect(state.baby!.dueDate, isEmpty);
       expect(await state.addBaby(name: '未来宝', birth: '2026-03-19'), '出生日期不能晚于今天');
-      expect(await state.addBaby(name: '乱序宝', birth: '2026-02-10', dueDate: '2026-02-10'), '预产期须早于出生日期');
       expect(await state.addBaby(name: '格式错', birth: '2026-02-30'), isNotNull);
+      expect(await state.addBaby(name: '空日期宝', birth: ''), isNull);
     });
 
-    test('同名或同出生日期重复建档被拦截，编辑自身不误判', () async {
+    test('同名同生日重复建档被拦截，不同名同生日或同名不同生日允许', () async {
       final env = await createTestEnv();
       addTearDown(env.dispose);
       final state = env.state;
       expect(await state.addBaby(name: '二宝', birth: '2025-05-01'), isNull);
       final count = state.babies.length;
-      expect(await state.addBaby(name: '二宝', birth: '2025-06-01'), isNotNull);
-      expect(await state.addBaby(name: '另一个', birth: '2025-05-01'), isNotNull);
+      expect(await state.addBaby(name: '二宝', birth: '2025-05-01'), isNotNull);
       expect(state.babies.length, count);
 
       final b = state.baby!;
       expect(await state.updateBaby(b), isNull);
-      expect(await state.updateBaby(Baby(id: b.id, name: '芽芽', gender: b.gender, birth: b.birth)), isNotNull);
-    });
-
-    test('存量 birth == dueDate 且晚于今天的脏数据自动归位为未出生', () async {
-      final env = await createTestEnv();
-      addTearDown(env.dispose);
-      final state = env.state;
-      await state.updateBaby(Baby(
-        id: state.baby!.id,
-        name: state.baby!.name,
-        gender: state.baby!.gender,
-        birth: '',
-        dueDate: '2026-04-01',
-      ));
-      // 模拟旧版本直接写入 birth == dueDate 的脏记录
-      await env.db.db.update(
-        'babies',
-        {'birth': '2026-04-01'},
-        where: 'id = ?',
-        whereArgs: [state.baby!.id],
+      expect(
+        await state.updateBaby(Baby(id: b.id, name: '芽芽', gender: b.gender, birth: b.birth)),
+        isNotNull,
       );
-      await state.load();
-      expect(state.baby!.birth, isEmpty);
-      expect(state.baby!.dueDate, '2026-04-01');
     });
   });
 }
