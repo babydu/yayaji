@@ -778,8 +778,8 @@ class _GrowthPageState extends State<GrowthPage> {
   String _percentileText(
     _GrowthMetric def,
     _GrowthPoint? latest,
-    int? percentile, {
-  }) {
+    int? percentile,
+  ) {
     if (latest == null) {
       return tr('还没有{v}记录，记一次就能看到百分位。', {'v': displayField(def.label)});
     }
