@@ -34,8 +34,10 @@
     name: flutter test
     script: flutter test --reporter compact
   - &stage_version_consistency
-    name: version consistency
-    script: python3 scripts/check_version_consistency.py
+    name: version consistency and widget layout check
+    script: |
+      python3 scripts/check_version_consistency.py
+      python3 scripts/check_remote_views_layouts.py
   - &stage_android_kotlin_compile
     name: compile debug kotlin
     script: |
