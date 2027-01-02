@@ -364,7 +364,7 @@ v*:
             print(f"已同步附件到 GitHub Release {tag}：{apk_name}（{len(content)} 字节）")
             PY
 
-# NPC 事件：自定义角色「专家」使用 kimi-k3.2-flash
+# NPC 事件：「专家」使用 kimi-k3.2-flash，「免费ds截至1月14日」使用 deepseek-v4.1-flash
 $:
   issue.comment@npc:
     - runner:
@@ -391,6 +391,38 @@ $:
           type: npc:go
           options:
             model: kimi-k3.2-flash
+            contextWindow: 1m
+            maxTokens: 64k
+            thinkingLevel: medium
+            supportImage: true
+
+# 角色名顶层 key 覆盖 $ 下同名事件，仅对该角色生效
+免费ds截至1月14日:
+  issue.comment@npc:
+    - runner:
+        cpus: 2
+      docker:
+        image: cnbcool/default-npc:latest
+      stages:
+        - name: npc go
+          type: npc:go
+          options:
+            model: deepseek-v4.1-flash
+            contextWindow: 1m
+            maxTokens: 64k
+            thinkingLevel: medium
+            supportImage: true
+
+  pull_request.comment@npc:
+    - runner:
+        cpus: 2
+      docker:
+        image: cnbcool/default-npc:latest
+      stages:
+        - name: npc go
+          type: npc:go
+          options:
+            model: deepseek-v4.1-flash
             contextWindow: 1m
             maxTokens: 64k
             thinkingLevel: medium
