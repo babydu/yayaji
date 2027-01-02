@@ -347,7 +347,8 @@ class AppState extends ChangeNotifier {
   String get ageLabel {
     final b = _baby;
     if (b == null) return '';
-    return b.birth.isEmpty ? tr('未填生日') : fmtAgeDays(ageDays);
+    if (b.birth.isEmpty) return tr('未填生日');
+    return fmtAgeDays(ageDays);
   }
 
   String setting(String key, [String fallback = '']) =>
@@ -1502,18 +1503,23 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  /// 当前宝宝 + 颜色取色位。出生日期用 yyyy-MM-dd，空串表示未填。
+  /// 当前宝宝 + 颜色取色位。出生日期用 yyyy-MM-dd，空串表示未填且不得晚于今天。
   Future<String?> addBaby({
     required String name,
     required String birth,
-    String dueDate = '',
     String gender = '女宝',
   }) async {
     final trimmed = name.trim();
+    final birthKey = birth.trim();
     if (trimmed.isEmpty) return tr('请填写宝宝名字');
     if (trimmed.length > 12) return tr('名字最多 12 个字');
     if (_babyList.length >= maxBabies) {
       return tr('最多 {n} 个宝宝档案', {'n': maxBabies});
+    }
+    final dateErr = _validateBirthDate(birthKey);
+    if (dateErr != null) return dateErr;
+    if (_isDuplicateBaby(name: trimmed, birth: birthKey, excludeId: '')) {
+      return tr('已存在同名同生日的宝宝档案');
     }
     final id = 'baby-${DateTime.now().microsecondsSinceEpoch}';
     await _babies.insert(
@@ -1521,8 +1527,8 @@ class AppState extends ChangeNotifier {
         id: id,
         name: trimmed,
         gender: gender,
-        birth: birth,
-        dueDate: dueDate,
+        birth: birthKey,
+        dueDate: '',
         color: kBabyColors[_babyList.length % kBabyColors.length],
         sortOrder: _babyList.length,
       ),
@@ -1534,9 +1540,58 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  Future<void> updateBaby(Baby baby) async {
-    await _babies.update(baby);
+  Future<String?> updateBaby(Baby baby) async {
+    final trimmed = baby.name.trim();
+    final birthKey = baby.birth.trim();
+    if (trimmed.isEmpty) return tr('请填写宝宝名字');
+    if (trimmed.length > 12) return tr('名字最多 12 个字');
+    final dateErr = _validateBirthDate(birthKey);
+    if (dateErr != null) return dateErr;
+    if (_isDuplicateBaby(name: trimmed, birth: birthKey, excludeId: baby.id)) {
+      return tr('已存在同名同生日的宝宝档案');
+    }
+    await _babies.update(
+      Baby(
+        id: baby.id,
+        name: trimmed,
+        gender: baby.gender,
+        birth: birthKey,
+        dueDate: '',
+        avatarPath: baby.avatarPath,
+        color: baby.color,
+        sortOrder: baby.sortOrder,
+      ),
+    );
     await load();
+    return null;
+  }
+
+  String? _validateBirthDate(String birth) {
+    if (birth.isEmpty) return null;
+    final now = this.now;
+    final today = DateTime(now.year, now.month, now.day);
+    final bDate = RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(birth)
+        ? DateTime.tryParse(birth)
+        : null;
+    if (bDate == null || calendarKey(bDate) != birth) {
+      return tr('日期格式不正确');
+    }
+    if (bDate.isAfter(today)) {
+      return tr('出生日期不能晚于今天');
+    }
+    return null;
+  }
+
+  bool _isDuplicateBaby({
+    required String name,
+    required String birth,
+    required String excludeId,
+  }) {
+    for (final b in _babyList) {
+      if (b.id == excludeId) continue;
+      if (b.name.trim() == name && b.birth == birth) return true;
+    }
+    return false;
   }
 
   /// 保存头像：先写文件再改库，写失败时旧头像原样保留。

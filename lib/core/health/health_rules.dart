@@ -460,7 +460,9 @@ HealthResult evaluateHealth({
 }) {
   final young = ageDays < HealthRules.youngMaxDays;
   // 没填出生日期时不落默认婴儿档：年龄相关阈值与疫苗计划都不判断。
-  final ageKnown = birth.trim().isNotEmpty;
+  final birthDate = DateTime.tryParse(birth.trim());
+  final today = DateTime(now.year, now.month, now.day);
+  final ageKnown = birthDate != null && !birthDate.isAfter(today);
   final tempRule = HealthRules.tempFor(young);
   final sleepObserve = HealthRules.sleepObserveH(young);
   final sleepConsult = HealthRules.sleepConsultH(young);

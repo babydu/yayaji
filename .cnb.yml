@@ -34,8 +34,10 @@
     name: flutter test
     script: flutter test --reporter compact
   - &stage_version_consistency
-    name: version consistency
-    script: python3 scripts/check_version_consistency.py
+    name: version consistency and widget layout check
+    script: |
+      python3 scripts/check_version_consistency.py
+      python3 scripts/check_remote_views_layouts.py
   - &stage_android_kotlin_compile
     name: compile debug kotlin
     script: |
@@ -52,20 +54,20 @@
         mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
       fi
       yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
-      "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "platform-tools" >/dev/null
+      "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "platforms;android-35" "build-tools;36.0.0" "build-tools;35.0.0" "platform-tools" "ndk;28.2.13676358" >/dev/null
       printf 'sdk.dir=%s\nflutter.sdk=%s\n' "$ANDROID_HOME" "$FLUTTER_SDK" > android/local.properties
       # 仅为配置阶段准备临时自签名 keystore（不用于签名发布包）。
       keytool -genkeypair -keystore /tmp/ci-dummy.jks -keyalg RSA -keysize 2048 \
         -validity 1 -storepass dummy123 -alias dummy -keypass dummy123 \
         -dname "CN=CI Dummy" >/dev/null 2>&1
       printf 'storeFile=/tmp/ci-dummy.jks\nstorePassword=dummy123\nkeyAlias=dummy\nkeyPassword=dummy123\n' > /tmp/ci-keystore.properties
-      sed -i 's/-Xmx3G/-Xmx1536M/' android/gradle.properties
+      sed -i 's/-Xmx3G/-Xmx1024M/; s/-XX:MaxMetaspaceSize=1G/-XX:MaxMetaspaceSize=512m/' android/gradle.properties
       GRADLE_URL="$(sed -n 's/^distributionUrl=//p' android/gradle/wrapper/gradle-wrapper.properties | sed 's/\\:/:/g')"
       curl -fsSL "$GRADLE_URL" -o /tmp/gradle-dist.zip
       unzip -q -o /tmp/gradle-dist.zip -d /opt/gradle
       GRADLE_BIN="$(find /opt/gradle -path '*/bin/gradle' -type f | head -n 1)"
       chmod +x "$GRADLE_BIN"
-      (cd android && "$GRADLE_BIN" :app:compileDebugKotlin -PkeystoreProperties=/tmp/ci-keystore.properties --no-daemon -Dorg.gradle.jvmargs=-Xmx1536M)
+      (cd android && "$GRADLE_BIN" :app:compileDebugKotlin -PkeystoreProperties=/tmp/ci-keystore.properties --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Dorg.gradle.jvmargs="-Xmx1024M -XX:MaxMetaspaceSize=512m -XX:ReservedCodeCacheSize=128m")
 
 .quality_gate_settings: &quality_gate_settings
   runner:

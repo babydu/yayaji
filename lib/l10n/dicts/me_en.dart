@@ -1,6 +1,9 @@
 /// 个人中心、设置、语言与通知设置等界面文案的英文表。
 const Map<String, String> kEnMe = <String, String>{
   // 宝宝档案
+  '已存在同名同生日的宝宝档案': 'A profile with the same name and birth date already exists',
+  '出生日期不能晚于今天': 'Birth date cannot be in the future',
+  '日期格式不正确': 'Invalid date format',
   '宝宝档案': 'Baby profiles',
   '{a} / {b} 个档案': '{a} / {b} profiles',
   '未建档案': 'No profile',
@@ -483,10 +486,6 @@ const Map<String, String> kEnMe = <String, String>{
   '周六': 'Sat',
   '周日': 'Sun',
 
-  // ---- 预产期 / 早产矫正 ----
-  '未填预产期（早产儿可填）': 'No due date (optional for preemies)',
-  '预产期 {date}': 'Due date {date}',
-  '选择预产期': 'Select the due date',
 
   // ---- 隐私同意与条款 ----
   '本地育儿记录 · 不需要账号': 'Local baby journal · no account needed',

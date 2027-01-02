@@ -3,10 +3,9 @@ package site.foxzzz.yayaji.widget
 import java.util.Calendar
 
 /**
- * 原生按「出生日期 / 预产期 + 今天」重算年龄与纪念倒计时文案。
+ * 原生按「出生日期 + 今天」重算年龄与纪念倒计时文案。
  * 口径与 Dart `WidgetBridge` / `nextWidgetMilestone` 保持一致：
  * - 满月按自然月对日（1月31日收敛到2月末），百天为出生第100天，周岁按公历对日（至18岁）；
- * - 未出生且未过预产期时显示预产期倒计时；
  * - 语言取快照 `langCode`（zh / zh_TW / en），与 App 内词典一致。
  */
 object WidgetDailyCalculator {
@@ -17,7 +16,7 @@ object WidgetDailyCalculator {
         val milestoneDaysText: String,
     )
 
-    fun compute(langCode: String, birthKey: String, dueKey: String, now: Calendar = Calendar.getInstance()): Result {
+    fun compute(langCode: String, birthKey: String, now: Calendar = Calendar.getInstance()): Result {
         val today = midnight(now)
         val birth = parseDay(birthKey)
         if (birth != null && !today.before(birth)) {
@@ -25,16 +24,6 @@ object WidgetDailyCalculator {
             val age = ageText(langCode, birth, today, days)
             val ms = nextMilestone(langCode, birth, today)
             return Result(age, ms?.first.orEmpty(), ms?.second ?: 0, ms?.let { daysLeftText(langCode, it.second) }.orEmpty())
-        }
-        val due = parseDay(dueKey)
-        if (due != null && !today.after(due)) {
-            val left = daysBetween(today, due)
-            return Result(
-                tr(langCode, "未出生", "未出生", "Not born yet"),
-                tr(langCode, "预产期", "預產期", "Due date"),
-                left,
-                daysLeftText(langCode, left),
-            )
         }
         return Result("", "", 0, "")
     }

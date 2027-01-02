@@ -1916,7 +1916,7 @@ class MePage extends StatelessWidget {
     if (context.mounted) showToast(context, tr('已移除照片'));
   }
 
-  /// 新建 / 编辑宝宝档案。名字必填，出生日期可留空。
+  /// 新建 / 编辑宝宝档案。名字必填，仅填写出生日期（可留空，不能晚于今天）。
   Future<void> _openBabyDialog(
     BuildContext context,
     AppState state, {
@@ -1925,7 +1925,6 @@ class MePage extends StatelessWidget {
     final nameCtrl = TextEditingController(text: baby?.name ?? '');
     var gender = baby?.gender ?? '女宝';
     var birth = baby?.birth ?? '';
-    var dueDate = baby?.dueDate ?? '';
     var error = '';
     final saved = await showDialog<bool>(
       context: context,
@@ -1991,52 +1990,7 @@ class MePage extends StatelessWidget {
                       ),
                       if (birth.isNotEmpty)
                         TextButton(
-                          onPressed: () => setLocal(() {
-                            birth = '';
-                            dueDate = '';
-                          }),
-                          child: Text(tr('清除')),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          dueDate.isEmpty
-                              ? tr('未填预产期（早产儿可填）')
-                              : tr('预产期 {date}', {'date': dueDate}),
-                          style: YayaText.body(t, 12.5, color: t.muted),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () async {
-                          final now = state.now;
-                          final earliest =
-                              DateTime.tryParse(birth) ??
-                              DateTime(now.year - 10);
-                          final picked = await showDatePicker(
-                            context: ctx,
-                            initialDate:
-                                DateTime.tryParse(dueDate) ??
-                                (earliest.isAfter(now) ? earliest : now),
-                            firstDate: earliest,
-                            lastDate: DateTime(now.year + 1, 12, 31),
-                            helpText: tr('选择预产期'),
-                          );
-                          if (picked != null) {
-                            setLocal(() {
-                              dueDate = calendarKey(picked);
-                              if (birth.isEmpty) birth = calendarKey(picked);
-                            });
-                          }
-                        },
-                        child: Text(tr('选择日期')),
-                      ),
-                      if (dueDate.isNotEmpty)
-                        TextButton(
-                          onPressed: () => setLocal(() => dueDate = ''),
+                          onPressed: () => setLocal(() => birth = ''),
                           child: Text(tr('清除')),
                         ),
                     ],
@@ -2067,19 +2021,15 @@ class MePage extends StatelessWidget {
                     err = await state.addBaby(
                       name: name,
                       birth: birth,
-                      dueDate: dueDate,
                       gender: gender,
                     );
-                  } else if (name.isEmpty) {
-                    err = tr('请填写宝宝名字');
                   } else {
-                    await state.updateBaby(
+                    err = await state.updateBaby(
                       Baby(
                         id: baby.id,
                         name: name,
                         gender: gender,
                         birth: birth,
-                        dueDate: dueDate,
                         avatarPath: baby.avatarPath,
                         color: baby.color,
                         sortOrder: baby.sortOrder,

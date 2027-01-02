@@ -132,8 +132,6 @@ const Map<String, String> kEnShell = <String, String>{
   '{y} 岁 {m} 个月 {d} 天': '{y}y {m}m {d}d',
   '{y} 岁 {m} 个月': '{y}y {m}m',
   '出生 {n} 天': '{n} days old',
-  '未出生': 'Not born yet',
-  '预产期': 'Due date',
   '就在今天': 'Today!',
   '还有 {n} 天': '{n} days to go',
   '暂无照片': 'No photos yet',

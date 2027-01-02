@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import site.foxzzz.yayaji.R
@@ -53,26 +54,30 @@ class AgeMilestoneWidgetProvider : AppWidgetProvider() {
             if (!WidgetSnapshotStore.isReady(context)) {
                 views.setTextViewText(R.id.widget_age_baby, context.getString(R.string.app_name_short))
                 views.setTextViewText(R.id.widget_age_title, context.getString(R.string.widget_init_hint))
+                views.setTextViewTextSize(R.id.widget_age_title, TypedValue.COMPLEX_UNIT_SP, 16f)
                 views.setViewVisibility(R.id.widget_ms_row, View.GONE)
+                views.setViewVisibility(R.id.widget_age_badge, View.GONE)
                 views.setTextViewText(R.id.widget_ms_label, "")
                 views.setTextViewText(R.id.widget_ms_days, "")
                 manager.updateAppWidget(widgetId, views)
                 return
             }
+            views.setTextViewTextSize(R.id.widget_age_title, TypedValue.COMPLEX_UNIT_SP, 22f)
 
             val babyName = WidgetSnapshotStore.string(context, "babyName")
-            // 每次渲染都按出生日期 / 预产期基于当前日历日重算，避免快照未同步时年龄滞留。
+            // 每次渲染都按出生日期基于当前日历日重算，避免快照未同步时年龄滞留。
             val daily = WidgetDailyCalculator.compute(
                 langCode = WidgetSnapshotStore.string(context, "langCode", "zh"),
                 birthKey = WidgetSnapshotStore.string(context, "birth"),
-                dueKey = WidgetSnapshotStore.string(context, "dueDate"),
             )
             views.setTextViewText(R.id.widget_age_baby, babyName.ifEmpty { context.getString(R.string.app_name_short) })
             views.setTextViewText(
                 R.id.widget_age_title,
                 daily.ageTitle.ifEmpty { context.getString(R.string.widget_no_birthday) },
             )
-            views.setViewVisibility(R.id.widget_ms_row, if (daily.milestoneLabel.isEmpty()) View.GONE else View.VISIBLE)
+            val hasMilestone = daily.milestoneLabel.isNotEmpty()
+            views.setViewVisibility(R.id.widget_ms_row, if (hasMilestone) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widget_age_badge, if (hasMilestone) View.VISIBLE else View.GONE)
             views.setTextViewText(R.id.widget_ms_label, daily.milestoneLabel)
             views.setTextViewText(R.id.widget_ms_days, daily.milestoneDaysText)
             manager.updateAppWidget(widgetId, views)

@@ -27,8 +27,7 @@ class Baby {
   /// 出生日期 yyyy-MM-dd；空串表示未填写。
   final String birth;
 
-  /// 预产期 yyyy-MM-dd；空串表示足月或未填。晚于出生日期时按早产处理，
-  /// 成长页可用矫正月龄。只作参考，不构成医学结论。
+  /// 历史字段：预产期 yyyy-MM-dd。建档与编辑已不再填写，仅保留兼容旧数据与备份。
   final String dueDate;
   final String avatarPath;
   final String color;

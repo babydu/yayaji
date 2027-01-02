@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yayaji/core/time/day_window.dart';
 import 'package:yayaji/data/categories.dart';
 import 'package:yayaji/data/dao/entry_dao.dart';
+import 'package:yayaji/data/models/baby.dart';
 import 'package:yayaji/data/models/entry.dart';
 import 'package:yayaji/features/record/record_logic.dart';
 
@@ -164,6 +165,42 @@ void main() {
       final kept = breastMeta(typeValue: '母乳双侧', minutes: 9, old: old);
       expect(kept.leftSec, 300);
       expect(kept.rightSec, 240);
+    });
+  });
+
+  group('宝宝档案仅保留出生日期及去重', () {
+    test('建档与编辑只保留出生日期，未来日期和非法日期被拦截', () async {
+      final env = await createTestEnv();
+      addTearDown(env.dispose);
+      final state = env.state;
+      final err = await state.addBaby(
+        name: '二宝',
+        birth: '2026-02-01',
+      );
+      expect(err, isNull);
+      expect(state.baby!.birth, '2026-02-01');
+      expect(state.baby!.dueDate, isEmpty);
+      expect(await state.addBaby(name: '未来宝', birth: '2026-03-19'), '出生日期不能晚于今天');
+      expect(await state.addBaby(name: '格式错', birth: '2026-02-30'), isNotNull);
+      expect(await state.addBaby(name: '空日期宝', birth: ''), isNull);
+    });
+
+    test('同名同生日重复建档被拦截，不同名同生日或同名不同生日允许', () async {
+      final env = await createTestEnv();
+      addTearDown(env.dispose);
+      final state = env.state;
+      expect(await state.addBaby(name: '二宝', birth: '2025-05-01'), isNull);
+      final count = state.babies.length;
+      expect(await state.addBaby(name: '二宝', birth: '2025-05-01'), isNotNull);
+      expect(state.babies.length, count);
+
+      final b = state.baby!;
+      expect(await state.updateBaby(b), isNull);
+      final other = state.babies.firstWhere((baby) => baby.id != b.id);
+      expect(
+        await state.updateBaby(Baby(id: b.id, name: other.name, gender: b.gender, birth: other.birth)),
+        isNotNull,
+      );
     });
   });
 }
